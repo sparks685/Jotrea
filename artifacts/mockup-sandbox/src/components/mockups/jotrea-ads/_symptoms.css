@@ -1,0 +1,128 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap');
+
+.jotrea-symptoms-art {
+  --symptoms-sage: #86a89a;
+  --symptoms-navy: #1a1d3d;
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--symptoms-sage);
+  color: var(--symptoms-navy);
+  font-family: 'Inter', sans-serif;
+  isolation: isolate;
+}
+
+.jotrea-symptoms-art,
+.jotrea-symptoms-art * {
+  box-sizing: border-box;
+}
+
+.jotrea-symptoms-logo {
+  position: absolute;
+  top: 5.6vh;
+  right: 5.8vw;
+  width: 10.5vw;
+  height: 10.5vw;
+  display: block;
+}
+
+.jotrea-symptoms-headline {
+  position: absolute;
+  top: 5.2vh;
+  left: 6vw;
+  margin: 0;
+  font-family: 'Instrument Serif', serif;
+  font-size: 11.5vw;
+  line-height: .94;
+  letter-spacing: -.035em;
+  font-weight: 400;
+}
+
+.jotrea-symptoms-headline span {
+  display: block;
+}
+
+.jotrea-symptoms-support {
+  position: absolute;
+  top: 31.5vh;
+  left: 6.3vw;
+  margin: 0;
+  font-size: 2.35vw;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -.025em;
+}
+
+.jotrea-symptoms-capture {
+  position: absolute;
+  left: 15vw;
+  top: 40.5vh;
+  width: 70vw;
+  aspect-ratio: 619 / 477;
+  overflow: hidden;
+  border-radius: 4.25vw;
+}
+
+.jotrea-symptoms-capture img {
+  position: absolute;
+  display: block;
+  width: 110.016155%;
+  max-width: none;
+  height: auto;
+  left: -5.008078%;
+  top: -36.477987%;
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .jotrea-symptoms-logo {
+    top: 4.6vh;
+    left: 6vw;
+    right: auto;
+    width: 11.5vw;
+    height: 11.5vw;
+  }
+  .jotrea-symptoms-headline {
+    top: 18vh;
+    font-size: 13vw;
+    line-height: .98;
+  }
+  .jotrea-symptoms-support {
+    top: 41vh;
+    font-size: 2.65vw;
+  }
+  .jotrea-symptoms-capture {
+    top: 48vh;
+    left: 10vw;
+    width: 80vw;
+    border-radius: 5vw;
+  }
+}
+
+@media (min-aspect-ratio: 3/2) {
+  .jotrea-symptoms-logo {
+    top: 6.3vh;
+    right: 5vw;
+    width: 7.8vw;
+    height: 7.8vw;
+  }
+  .jotrea-symptoms-headline {
+    top: 32vh;
+    left: 57vw;
+    font-size: 7.4vw;
+    line-height: .98;
+  }
+  .jotrea-symptoms-support {
+    top: 74vh;
+    left: 57.4vw;
+    width: 35vw;
+    font-size: 2.05vw;
+    line-height: 1.45;
+  }
+  .jotrea-symptoms-capture {
+    top: 15vh;
+    left: 4.8vw;
+    width: 47.5vw;
+    border-radius: 2.9vw;
+  }
+}

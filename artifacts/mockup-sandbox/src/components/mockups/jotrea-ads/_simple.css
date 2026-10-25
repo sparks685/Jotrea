@@ -1,0 +1,116 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap');
+
+.jotrea-simple {
+  --cream: #fffdf7;
+  --navy: #1a1d3d;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--navy);
+  font-family: 'Inter', sans-serif;
+  isolation: isolate;
+}
+
+.jotrea-simple * { box-sizing: border-box; }
+
+.jotrea-simple__logo {
+  position: absolute;
+  top: 5.5%;
+  left: 6%;
+  width: 10%;
+  height: auto;
+  display: block;
+}
+
+.jotrea-simple__copy {
+  position: absolute;
+  top: 21%;
+  left: 6%;
+  z-index: 1;
+}
+
+.jotrea-simple__headline {
+  margin: 0;
+  font-family: 'Instrument Serif', serif;
+  font-weight: 400;
+  font-size: 9.1vw;
+  line-height: .99;
+  letter-spacing: -.025em;
+}
+
+.jotrea-simple__headline span { display: block; }
+
+.jotrea-simple__support {
+  margin: 2.5vw 0 0;
+  font-size: 2.35vw;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+
+.jotrea-simple__capture {
+  position: absolute;
+  width: 68%;
+  aspect-ratio: 1080 / 800;
+  bottom: 3%;
+  right: 3%;
+  overflow: hidden;
+  margin: 0;
+}
+
+.jotrea-simple__capture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  transform: translateY(-18.46%);
+}
+
+@media (min-aspect-ratio: 3/2) {
+  .jotrea-simple__logo {
+    width: 8%;
+    top: 8%;
+    left: 5%;
+  }
+  .jotrea-simple__copy {
+    top: 34%;
+    left: 5%;
+  }
+  .jotrea-simple__headline {
+    font-size: 6.15vw;
+    line-height: 1.03;
+  }
+  .jotrea-simple__support {
+    margin-top: 2.2vw;
+    font-size: 1.8vw;
+  }
+  .jotrea-simple__capture {
+    width: 47%;
+    right: 2%;
+    bottom: 14%;
+  }
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .jotrea-simple__logo {
+    width: 12%;
+    top: 5%;
+  }
+  .jotrea-simple__copy {
+    top: 18%;
+  }
+  .jotrea-simple__headline {
+    font-size: 10.8vw;
+    line-height: 1.02;
+  }
+  .jotrea-simple__support {
+    margin-top: 3.2vw;
+    font-size: 2.7vw;
+  }
+  .jotrea-simple__capture {
+    width: 91%;
+    right: 4.5%;
+    bottom: 5%;
+  }
+}

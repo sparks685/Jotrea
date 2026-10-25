@@ -1,0 +1,164 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap');
+
+.jotrea-history {
+  --cream: #fffdf7;
+  --navy: #1a1d3d;
+  --sage: #86a89a;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--navy);
+  color: var(--cream);
+  font-family: 'Inter', sans-serif;
+  isolation: isolate;
+}
+
+.jotrea-history,
+.jotrea-history * {
+  box-sizing: border-box;
+}
+
+.jotrea-history__logo {
+  position: absolute;
+  top: 5.5%;
+  left: 5.5%;
+  width: 10%;
+  height: auto;
+  display: block;
+  border-radius: 20%;
+}
+
+.jotrea-history__copy {
+  position: absolute;
+  left: 5.5%;
+  top: 32%;
+  width: 43%;
+}
+
+.jotrea-history__headline {
+  font-family: 'Instrument Serif', serif;
+  font-size: 8.7vw;
+  font-weight: 400;
+  letter-spacing: -.035em;
+  line-height: .99;
+  margin: 0;
+}
+
+.jotrea-history__headline span {
+  display: block;
+}
+
+.jotrea-history__headline span:last-child {
+  color: #d4a574;
+  margin-top: .14em;
+}
+
+.jotrea-history__support {
+  font-size: 1.9vw;
+  line-height: 1.6;
+  font-weight: 400;
+  max-width: 18em;
+  margin: 2.7vw 0 0;
+  color: var(--cream);
+}
+
+.jotrea-history__capture {
+  position: absolute;
+  right: 4.8%;
+  top: 15%;
+  width: 44%;
+  margin: 0;
+  padding: .75vw;
+  background: var(--sage);
+  border-radius: 3.5vw;
+  overflow: hidden;
+}
+
+.jotrea-history__capture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2.8vw;
+}
+
+@media (min-aspect-ratio: 3/2) {
+  .jotrea-history__logo {
+    top: 8%;
+    width: 7.5%;
+  }
+
+  .jotrea-history__copy {
+    top: 34%;
+    width: 54%;
+  }
+
+  .jotrea-history__headline {
+    font-size: 7.15vw;
+    line-height: 1.02;
+  }
+
+  .jotrea-history__headline span:first-child {
+    white-space: nowrap;
+  }
+
+  .jotrea-history__support {
+    font-size: 1.7vw;
+    margin-top: 2vw;
+    max-width: none;
+  }
+
+  .jotrea-history__capture {
+    width: 30.3%;
+    top: 5%;
+    right: 5%;
+    padding: .55vw;
+    border-radius: 2.6vw;
+  }
+
+  .jotrea-history__capture img {
+    border-radius: 2.05vw;
+  }
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .jotrea-history__logo {
+    top: 4%;
+    width: 8.5%;
+  }
+
+  .jotrea-history__copy {
+    top: 14%;
+    width: 89%;
+  }
+
+  .jotrea-history__headline {
+    font-size: 10vw;
+    line-height: 1.03;
+  }
+
+  .jotrea-history__headline span:first-child {
+    white-space: nowrap;
+  }
+
+  .jotrea-history__headline span:last-child {
+    margin-top: 0;
+  }
+
+  .jotrea-history__support {
+    font-size: 2.25vw;
+    margin-top: 1.6vw;
+    max-width: none;
+  }
+
+  .jotrea-history__capture {
+    width: 53.5%;
+    top: 35%;
+    right: 9%;
+    border-radius: 4vw;
+    padding: .8vw;
+  }
+
+  .jotrea-history__capture img {
+    border-radius: 3.2vw;
+  }
+}

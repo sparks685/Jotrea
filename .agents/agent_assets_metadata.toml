@@ -512,3 +512,31 @@ mtime_ms = 1790431945200
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/f0371133-36e7-4068-b833-93643682d9f8/57c6ce68-3e16-48cd-bab6-96c14c00a9fd"
 storage_version_token = "1790432064571620"
 content_type = "image/png"
+
+[[outputs]]
+id = "rh3JXUnZvCuxsUyxPZ-nX"
+uri = "file://generated-artifacts/jotrea-google-ads/Jotrea-Google-Ads-9-Images.zip"
+type = "unspecified"
+title = "Jotrea — 9 Google Ads Images"
+description = "Download and unzip: three concepts, each in square, landscape and portrait. Upload the nine PNG files under Images in Google Ads."
+logical_id = "c7e6754a-90c6-400e-aa40-603b852f1c82"
+content_hash = "sha256:f11436a4fdc95fda2a29c6cf1e00dfbfeef9c4368dd98190a95da189eb477118"
+size = 887185
+mtime_ms = 1792959004505
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/c7e6754a-90c6-400e-aa40-603b852f1c82/603ada8c-a254-4fc9-ad5e-a9efb731aafe"
+storage_version_token = "1792959024621710"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "lkrBZdPAuFufPkIasYTAN"
+uri = "file://generated-artifacts/jotrea-google-ads/review-sheet.jpg"
+type = "image"
+title = "Preview all nine ad images"
+description = "Overview only—not intended for uploading as an ad."
+logical_id = "f2f5e6d9-f85b-467b-9a29-57b2822bccd3"
+content_hash = "sha256:47ff22df973a4084bbcea18768acdcb24d3cdc83e5413fbcc599e9366b00a2ee"
+size = 238677
+mtime_ms = 1792958978609
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/f2f5e6d9-f85b-467b-9a29-57b2822bccd3/b446e9ef-33c7-46f1-b7d0-b4a40282e4eb"
+storage_version_token = "1792959025611233"
+content_type = "image/jpeg"
