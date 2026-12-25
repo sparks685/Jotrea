@@ -568,3 +568,31 @@ mtime_ms = 1798216449182
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/6031a219-52ac-4ee1-b21f-892ecdd97482/3b6e8e54-3743-48d9-ab0b-ab9e1580cd65"
 storage_version_token = "1798216452857513"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "LvAZFQZAMp2b5BErzh1pL"
+uri = "file://marketing/screenshots/iphone/Review.jpg"
+type = "image"
+title = "Jotrea iPhone screenshot review sheet"
+description = "Free tracking on top, paid Plus features below."
+logical_id = "53d2d8f3-b444-4b1b-86a6-c1a310d9b599"
+content_hash = "sha256:7bab4368e1814cc0d812159d56e23f1759ad72e724b3ab91a656bcb61d0e34a1"
+size = 482142
+mtime_ms = 1798216660596
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/53d2d8f3-b444-4b1b-86a6-c1a310d9b599/830dc638-c9bf-4afb-94c9-28fd167e765d"
+storage_version_token = "1798216670571118"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "Yuh40jQmK8pMBPNduSAPk"
+uri = "file://marketing/screenshots/iphone/Jotrea-iPhone-6.9.zip"
+type = "unspecified"
+title = "Jotrea iPhone App Store screenshots"
+description = "Six numbered 1320 × 2868 JPEG images, in listing order."
+logical_id = "508087bd-8254-4757-a103-659e4cd6b322"
+content_hash = "sha256:f7d4480cc184749df6e6c037421e2d21e554e31647a1d4efff70b021277333b8"
+size = 794096
+mtime_ms = 1798216660644
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/508087bd-8254-4757-a103-659e4cd6b322/6e443338-125f-41bd-a26d-88a5adc47c7c"
+storage_version_token = "1798216671061222"
+content_type = "application/octet-stream"

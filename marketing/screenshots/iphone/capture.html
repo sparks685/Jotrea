@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;background:#1A1D3D;color:#FFFDF7;font-family:Inter,Arial,sans-serif;text-align:center;overflow:hidden}
+body.plus{background:#E4EFE9;color:#1A1D3D}
+header{height:568px;padding-top:96px;box-sizing:border-box}
+b{display:inline-block;background:#F1CDA5;color:#1A1D3D;font-size:49px;line-height:92px;padding:0 48px;border-radius:54px;letter-spacing:1px}
+.plus b{background:#1A1D3D;color:#FFFDF7}
+h1{margin:55px auto 0;font-size:117px;letter-spacing:-4px;line-height:1.08;font-weight:800}
+main{margin:auto;width:1200px;height:2580px;border:9px solid #D4A574;border-radius:100px;overflow:hidden;background:#FFFDF7;box-shadow:0 24px 90px #12193833}
+.plus main{border-color:#86A89A}
+iframe{border:none;display:block;width:400px;height:860px;transform-origin:0 0;transform:scale(3)}
+</style>
+</head><body><header><b></b><h1></h1></header><main><iframe></iframe></main>
+<script>
+const slides=[
+ ['/', 'Track your GLP-1<br>for free'],
+ ['/calendar','See your full<br>dose history'],
+ ['/weight','Follow your<br>weight trend'],
+ ['/visit-summary','Share a PDF at<br>your next visit'],
+ ['/visit-notes','Keep your visit<br>notes together'],
+ ['/medication-cabinet','Organize multiple<br>medications'],
+];
+const n=Number(location.search.slice(1));
+const paid=n>=4;
+document.body.classList.toggle('plus',paid);
+document.querySelector('b').textContent=paid?'Jotrea Plus · Paid subscription':'Jotrea · Free tracking';
+document.querySelector('h1').innerHTML=slides[n-1][1];
+document.querySelector('iframe').src='fictional.html?'+slides[n-1][0];
+</script>
+</body></html>
