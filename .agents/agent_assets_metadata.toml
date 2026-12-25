@@ -554,3 +554,17 @@ mtime_ms = 1798216100936
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/75b79dc5-16a7-4586-924d-71b9d3b8893a/f0618d93-cc84-46c7-a74d-bb8a7192af3c"
 storage_version_token = "1798216130796656"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "g_8lstqhDiGHoGlnLgbNa"
+uri = "file://marketing/plus-guide-release.md"
+type = "text"
+title = "Jotrea Plus guide release notes and device checks"
+description = "App Store and Google Play copy, version numbers, bundle checks and test steps for purchases and restore."
+logical_id = "6031a219-52ac-4ee1-b21f-892ecdd97482"
+content_hash = "sha256:2c6643fed0b42321e41606b954017c4c544cbb999653e2897453e620c735c86d"
+size = 4787
+mtime_ms = 1798216449182
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/6031a219-52ac-4ee1-b21f-892ecdd97482/3b6e8e54-3743-48d9-ab0b-ab9e1580cd65"
+storage_version_token = "1798216452857513"
+content_type = "text/markdown"

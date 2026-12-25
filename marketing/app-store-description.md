@@ -1,10 +1,10 @@
-# Jotrea — App Store Description (Version 1.1)
+# Jotrea — App Store Description (Version 1.2)
 
 ## App Name
 Jotrea: GLP-1 Dose Tracker
 
 ## Subtitle (30 chars max)
-Jot your dose. Read your progress.
+Track doses and progress.
 
 ---
 

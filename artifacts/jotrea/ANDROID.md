@@ -1,7 +1,7 @@
 # Jotrea Android
 
-Package: `com.sparky.jotrea`. Android release: version name **1.3**, version code **6**
-(`@workspace/jotrea` package version **1.3.0**).
+Package: `com.sparky.jotrea`. Android release: version name **1.4**, version code **10**
+(`@workspace/jotrea` package version **1.4.0**).
 This is the existing Capacitor app, not an Expo or React Native rewrite.
 
 ## Mac prerequisites
