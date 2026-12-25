@@ -5,6 +5,7 @@ const { purchases } = vi.hoisted(() => ({
   purchases: {
     configure: vi.fn(),
     getOfferings: vi.fn(),
+    checkTrialOrIntroductoryPriceEligibility: vi.fn(),
     getCustomerInfo: vi.fn(),
     invalidateCustomerInfoCache: vi.fn(),
     purchasePackage: vi.fn(),
@@ -12,8 +13,8 @@ const { purchases } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@revenuecat/purchases-capacitor", () => ({ Purchases: purchases }));
-vi.mock("@capacitor/core", () => ({ Capacitor: { getPlatform: vi.fn() } }));
+vi.mock("@revenuecat/purchases-capacitor", async original => ({ ...await original<typeof import("@revenuecat/purchases-capacitor")>(), Purchases: purchases }));
+vi.mock("@capacitor/core", async original => ({ ...await original<typeof import("@capacitor/core")>(), Capacitor: { getPlatform: vi.fn() } }));
 
 import {
   FALLBACK_PRODUCTS,
@@ -29,7 +30,8 @@ const monthlyPackage = {
     identifier: "jotrea_plus_monthly",
     priceString: "$4.99",
     subscriptionPeriod: "P1M",
-    introductoryPrice: { periodNumber: 14, periodUnit: "DAY" },
+    price: 4.99, currencyCode: "USD",
+    introPrice: { price: 0, periodNumberOfUnits: 2, periodUnit: "WEEK", cycles: 1 },
   },
 };
 
@@ -50,6 +52,7 @@ const activeCustomerInfo = {
 describe("RevenueCat subscription service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    purchases.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({ jotrea_plus_monthly: {status: 2} });
     vi.stubEnv("VITE_REVENUECAT_IOS_API_KEY", "appl_test_key");
     vi.stubEnv("VITE_REVENUECAT_ANDROID_API_KEY", "goog_test_key");
     vi.mocked(Capacitor.getPlatform).mockReturnValue("ios");
@@ -100,7 +103,7 @@ describe("RevenueCat subscription service", () => {
       interval: "month",
       displayName: "Monthly",
       displayPrice: "$4.99",
-      trialDays: 14,
+      trialDays: 14, price: 4.99, currencyCode: "USD", trialAvailability: "eligible",
     }]);
     await expect(subscriptionService.purchase("jotrea_plus_monthly")).resolves.toMatchObject({
       state: "trial",
@@ -110,6 +113,49 @@ describe("RevenueCat subscription service", () => {
     expect(purchases.configure).toHaveBeenCalledTimes(1);
     expect(purchases.configure).toHaveBeenCalledWith({ apiKey: "appl_test_key" });
     expect(purchases.purchasePackage).toHaveBeenCalledWith({ aPackage: monthlyPackage });
+  });
+
+  it.each([[1, "unavailable"], [3, "unavailable"], [0, "unknown"]])("does not promise a trial for iOS status %s", async (status, expected) => {
+    Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
+    purchases.getOfferings.mockResolvedValue({ current: { availablePackages: [monthlyPackage] } });
+    purchases.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({ jotrea_plus_monthly: {status} });
+    const [plan] = await subscriptionService.getProducts();
+    expect(plan.trialAvailability).toBe(expected);
+    expect(plan.trialDays).toBeUndefined();
+  });
+
+  it("keeps real prices without promising a trial when eligibility fails", async () => {
+    Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
+    purchases.getOfferings.mockResolvedValue({ current: { availablePackages: [monthlyPackage] } });
+    purchases.checkTrialOrIntroductoryPriceEligibility.mockRejectedValueOnce(new Error("offline"));
+    const [plan] = await subscriptionService.getProducts();
+    expect(plan).toMatchObject({trialAvailability: "unknown", displayPrice: "$4.99"});
+    expect(plan.trialDays).toBeUndefined();
+  });
+
+  it("does not treat an eligible paid Apple intro as a free trial", async () => {
+    Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
+    const product = {...monthlyPackage.product, introPrice: {...monthlyPackage.product.introPrice, price: 1}};
+    purchases.getOfferings.mockResolvedValue({ current: { availablePackages: [{...monthlyPackage, product}] } });
+    expect((await subscriptionService.getProducts())[0].trialDays).toBeUndefined();
+  });
+
+  it("uses only the Play default offer, and not an unrelated or unavailable trial", async () => {
+    Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
+    vi.mocked(Capacitor.getPlatform).mockReturnValue("android");
+    const trial = { isBasePlan: false, freePhase: { price: {amountMicros: 0}, billingCycleCount: 1, billingPeriod: {unit: "DAY", value: 7} } };
+    for (const [option, days] of [[trial, 7], [{isBasePlan: true}, undefined], [null, undefined]] as const) {
+      const product = {...monthlyPackage.product, defaultOption: option, subscriptionOptions: [trial]};
+      purchases.getOfferings.mockResolvedValue({ current: { availablePackages: [{...monthlyPackage, product}] } });
+      expect((await subscriptionService.getProducts())[0].trialDays).toBe(days);
+    }
+    expect(purchases.checkTrialOrIntroductoryPriceEligibility).not.toHaveBeenCalled();
+  });
+
+  it("does not substitute demo products on native", async () => {
+    Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
+    purchases.getOfferings.mockResolvedValue({ current: null });
+    await expect(subscriptionService.getProducts()).rejects.toThrow("No subscription plans");
   });
 
   it("maps restored and current customer entitlement status", async () => {

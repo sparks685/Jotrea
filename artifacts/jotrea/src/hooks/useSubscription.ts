@@ -20,14 +20,22 @@ export function useSubscription() {
     setLoading(true);
     setError(null);
     try {
-      const [nextProducts, nextStatus] = await Promise.all([
+      const [plans, access] = await Promise.allSettled([
         subscriptionService.getProducts(),
         subscriptionService.getStatus(),
       ]);
-      setProducts(nextProducts);
+      if (access.status === "rejected") throw access.reason;
+      const nextStatus = access.value;
       setStatus(nextStatus);
       setUserRef.current((current) => applySubscriptionStatus(current, nextStatus));
+      if (plans.status === "rejected") {
+        if (!nextStatus.isPlus) throw plans.reason;
+        setProducts([]);
+      } else {
+        setProducts(plans.value);
+      }
     } catch (cause) {
+      setProducts([]);
       setError(cause instanceof Error ? cause.message : "Unable to load subscription details.");
     } finally {
       setLoading(false);

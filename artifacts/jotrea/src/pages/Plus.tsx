@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, ChevronLeft, Crown, Loader2, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
+import { annualComparison } from "@/services/subscriptionPlans";
+import "./plus.css";
 import { PageContainer } from "@/components/PageContainer";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/hooks/useMedication";
@@ -26,17 +28,17 @@ export function resolvePlusAccess({
 }
 
 const BENEFITS = [
-  "Medication Cabinet for multiple prescribed medications",
-  "Additional reminder times for each cabinet medication",
-  "Private visit notes and personal follow-up checklists",
-  "Provider visit summaries",
-  "PDF reports and CSV data export",
+  "Track multiple prescribed medications",
+  "Set extra reminders for each medication",
+  "Save private visit notes and follow-up checklists",
+  "Prepare provider visit summaries",
+  "Export PDF reports and CSV data",
 ];
 
 export default function Plus() {
   const { user } = useUser();
   const [, setLocation] = useLocation();
-  const { products, status, loading, pending, error, purchase, restore } = useSubscription();
+  const { products, status, loading, pending, error, purchase, restore, refresh } = useSubscription();
   const { isActive: hasReviewerAccess } = useReviewerAccess();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const native = isNativeCapacitor();
@@ -53,7 +55,7 @@ export default function Plus() {
   const benefits = isIosCapacitor()
     ? [
         ...BENEFITS.slice(0, 2),
-        "Apple Health weight sync",
+        "Sync weight with Apple Health",
         ...BENEFITS.slice(2),
       ]
     : BENEFITS;
@@ -64,16 +66,16 @@ export default function Plus() {
     [products]
   );
 
-  useEffect(() => {
-    if (!selectedId && sortedProducts.length > 0) {
-      setSelectedId(sortedProducts.find((product) => product.interval === "year")?.id ?? sortedProducts[0].id);
-    }
-  }, [selectedId, sortedProducts]);
+  const selectedPlan = sortedProducts.find(plan => plan.id === selectedId) ?? sortedProducts[0];
+  const monthly = sortedProducts.find(plan => plan.interval === "month");
+  const trialDays = selectedPlan?.trialAvailability === "eligible" ? selectedPlan.trialDays : undefined;
+  const action = trialDays ? `Start ${trialDays}-Day Free Trial`
+    : selectedPlan?.trialAvailability === "unavailable" ? "Subscribe Now" : "Continue";
 
   const handlePurchase = async () => {
-    if (!selectedId) return;
+    if (!selectedPlan || pending || loading) return;
     try {
-      await purchase(selectedId);
+      await purchase(selectedPlan.id);
     } catch {
       // The hook exposes a clear, user-visible error.
     }
@@ -88,10 +90,10 @@ export default function Plus() {
   };
 
   return (
-    <PageContainer className="space-y-5">
+    <PageContainer className="space-y-4">
       <button
         type="button"
-        className="flex min-h-11 items-center gap-0.5 rounded-xl px-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex min-h-11 items-center gap-0.5 rounded-xl px-2 text-sm font-semibold text-foreground transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         onClick={() => setLocation("/settings")}
         aria-label="Back to Settings"
         data-testid="button-back-to-settings"
@@ -99,16 +101,14 @@ export default function Plus() {
         <ChevronLeft size={22} aria-hidden="true" />
         Settings
       </button>
-      <section className="plus-hero relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-primary/70 px-6 py-7 text-primary-foreground shadow-lg">
-        <div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" />
-        <div className="relative">
-          <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-widest">
-            <Crown size={13} /> Jotrea Plus
+      <section className="plus-hero overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-primary/70">
+        <div className="plus-intro">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
+            <Crown size={18} aria-hidden /> Jotrea Plus
           </div>
-          <h1 className="text-2xl font-bold">More organization for your prescribed-information tracking</h1>
-          <p className="mt-2 text-sm leading-relaxed text-primary-foreground/85">
-            Keep the essential tracker free. Add expanded organization and provider-ready reporting when you need it.
-          </p>
+          <Sparkles className="plus-glint" size={48} strokeWidth={1.5} aria-hidden />
+          <h1>More insight. <br />Less to remember.</h1>
+          <p className="text-sm leading-relaxed">Keep your medications organized, prepare for appointments and share your progress with your care team.</p>
         </div>
       </section>
 
@@ -129,11 +129,11 @@ export default function Plus() {
 
       <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
         <h2 className="font-bold text-foreground">Everything in Plus</h2>
-        <div className="mt-4 space-y-3">
+        <div className="mt-3 space-y-2">
           {benefits.map((benefit) => (
             <div key={benefit} className="flex gap-3 text-sm text-foreground">
-              <span className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full bg-primary/10">
-                <Check size={13} className="text-primary" />
+              <span className="plus-check">
+                <Check size={13} strokeWidth={3} aria-hidden />
               </span>
               {benefit}
             </div>
@@ -144,56 +144,49 @@ export default function Plus() {
       {!paidSubscriptionActive && (
         <div className="space-y-3">
           {loading ? (
-            <div className="flex justify-center py-7" data-testid="status-products-loading">
-              <Loader2 className="animate-spin text-primary" />
+            <div className="flex justify-center py-7" data-testid="status-products-loading" role="status">
+              <Loader2 className="animate-spin" /><span className="sr-only">Checking your plans…</span>
             </div>
+          ) : !selectedPlan ? (
+            <Button variant="outline" className="w-full" disabled={pending} onClick={() => void refresh()}>Reload plans</Button>
           ) : (
-            sortedProducts.map((product) => {
-              const selected = selectedId === product.id;
-              return (
-                <button
-                  key={product.id}
-                  onClick={() => setSelectedId(product.id)}
-                  className={`w-full rounded-2xl border p-4 text-left transition-all ${
-                    selected ? "border-primary bg-primary/5 ring-2 ring-primary/10" : "border-border bg-card"
-                  }`}
-                  data-testid={`button-product-${product.interval}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-foreground">{product.displayName}</span>
-                        {product.interval === "year" && (
-                          <span className="rounded-full bg-secondary/15 px-2 py-0.5 text-[10px] font-bold uppercase text-secondary">
-                            Best value
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {product.trialDays ? `${product.trialDays}-day free trial, then ` : ""}
-                        billed {product.interval === "year" ? "annually" : "monthly"}
-                      </p>
-                    </div>
-                    <span className="text-lg font-bold text-foreground" data-testid={`text-price-${product.interval}`}>
-                      {product.displayPrice}
+            <>
+              {sortedProducts.map(product => {
+                const comparison = annualComparison(product, monthly);
+                const selected = selectedPlan.id === product.id;
+                return (
+                  <button key={product.id} type="button" aria-pressed={selected} disabled={pending}
+                    onClick={() => setSelectedId(product.id)} className="plus-option bg-card border-border"
+                    data-testid={`button-product-${product.interval}`}>
+                    <span className="plus-radio">{selected && <Check size={13} strokeWidth={3} aria-hidden />}</span>
+                    <span className="flex flex-1 flex-wrap items-center justify-between gap-1">
+                      <span className="flex flex-wrap items-center gap-2 font-bold">
+                        {product.displayName}
+                        {comparison && comparison.savings > 0 && <span className="plus-save">Save {comparison.savings}%</span>}
+                      </span>
+                      <span className="text-lg font-bold" data-testid={`text-price-${product.interval}`}>
+                        {product.displayPrice}<span className="text-xs font-medium">/{product.interval}</span>
+                      </span>
+                      {comparison && <span className="w-full text-xs leading-relaxed">≈ {comparison.equivalent}/month, billed annually</span>}
                     </span>
-                  </div>
-                </button>
-              );
-            })
+                  </button>
+                );
+              })}
+              <div aria-live="polite" className="space-y-3">
+                <Button className="plus-checkout h-auto min-h-13 w-full rounded-2xl gap-2 whitespace-normal text-base font-bold"
+                  disabled={pending || !native} onClick={handlePurchase} data-testid="button-start-plus">
+                  {pending ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={17} aria-hidden />}
+                  {native ? action : "Available in the mobile app"}
+                </Button>
+                {native && <p className="px-2 text-center text-xs leading-relaxed text-muted-foreground">
+                  {trialDays ? `${trialDays} days free, then ` : "Regular price: "}{selectedPlan.displayPrice} per {selectedPlan.interval}.
+                  {" "}Your {storeName} subscription renews automatically until canceled.
+                  {platform === "ios" ? " Cancel at least 24 hours before renewal in your Apple account." : " Cancel before renewal in Google Play."}
+                  {!trialDays && action === "Continue" && " Check the final offer before confirming."}
+                </p>}
+              </div>
+            </>
           )}
-          <Button
-            className="h-12 w-full rounded-xl gap-2"
-            disabled={!selectedId || pending || loading}
-            onClick={handlePurchase}
-            data-testid="button-start-plus"
-          >
-            {pending ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-            Start free trial
-          </Button>
-          <p className="px-3 text-center text-[11px] leading-relaxed text-muted-foreground">
-            Payment is charged to your {storeName} account. Subscription renews unless canceled at least 24 hours before renewal.
-          </p>
         </div>
       )}
 
@@ -206,7 +199,7 @@ export default function Plus() {
       <Button
         variant="outline"
         className="w-full rounded-xl gap-2"
-        disabled={pending}
+        disabled={pending || loading || !native}
         onClick={handleRestore}
         data-testid="button-restore-purchases"
       >

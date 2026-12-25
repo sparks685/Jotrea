@@ -10,3 +10,6 @@ Launch pricing is $4.99 monthly or $39.99 annually, with a 14-day free trial.
 **Why:** The free core builds trust and preserves access to essential personal records inside Jotrea, while Plus charges for private visit organization, external sharing, native integrations, and higher-value reporting.
 
 **How to apply:** Use these boundaries for RevenueCat entitlements, paywalls, App Store products, screenshots, and marketing copy. Never restrict in-app history; gate every PDF/CSV export at tap time while leaving its button visible.
+A configured introductory offer is not proof that a particular customer can redeem it.
+**Why:** Both Apple products had two weeks free configured, yet the annual sandbox sheet showed only the renewal price. The reason was not verified.
+**How to apply:** Never infer eligibility from the offer setup alone. Compare the paywall to the actual store confirmation on eligible and returning test accounts before submitting.

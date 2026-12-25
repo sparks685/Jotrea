@@ -596,3 +596,31 @@ mtime_ms = 1798216724247
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/508087bd-8254-4757-a103-659e4cd6b322/2c4955b8-d735-444c-9111-e5f34c5a556c"
 storage_version_token = "1798216887938163"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "fQKUMJHosf0XpnwS6R1xc"
+uri = "file://generated-artifacts/jotrea-plus-plans.jpg"
+type = "image"
+title = "Jotrea Plus · Eligible trial"
+description = "iPhone layout preview with simulated US pricing and a confirmed 14-day offer. Not a live purchase."
+logical_id = "fcf2c3bb-120d-42ce-a11f-876114dc9884"
+content_hash = "sha256:d93a58d60a295b5b8be6c27cf01dab97f0af74ca1f2e4d168db687c49e5fde1f"
+size = 63153
+mtime_ms = 1798224329019
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/fcf2c3bb-120d-42ce-a11f-876114dc9884/4b5a724b-e6b7-4cb6-80ec-bb07353ecf2c"
+storage_version_token = "1798224401406729"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "hPL0dTOqOZs0dqqc-rYSU"
+uri = "file://generated-artifacts/jotrea-plus-android.jpg"
+type = "image"
+title = "Jotrea Plus · No trial"
+description = "Small Android layout preview with simulated US prices and a standard subscription."
+logical_id = "83fd8299-1b14-49d7-b078-aa3708592017"
+content_hash = "sha256:0f266b9d5cc290e6b5959d2458e0db6f01f4e38dc3cff9b70c1a7592fd91a8cd"
+size = 55739
+mtime_ms = 1798224341748
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/83fd8299-1b14-49d7-b078-aa3708592017/2d3840a0-c14b-423c-8071-5b918447fcf3"
+storage_version_token = "1798224401952683"
+content_type = "image/jpeg"

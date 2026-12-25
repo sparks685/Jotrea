@@ -42,7 +42,11 @@ export interface SubscriptionProduct {
   interval: "month" | "year";
   displayName: string;
   displayPrice: string;
+  price?: number;
+  currencyCode?: string;
+  pricePerMonthString?: string;
   trialDays?: number;
+  trialAvailability?: "eligible" | "unavailable" | "unknown";
 }
 
 export interface SubscriptionStatus {

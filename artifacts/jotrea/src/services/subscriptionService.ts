@@ -1,13 +1,15 @@
-import { Purchases } from "@revenuecat/purchases-capacitor";
+import { Purchases, type PurchasesPackage, type IntroEligibility } from "@revenuecat/purchases-capacitor";
+import { mapPlan } from "./subscriptionPlans";
 import { Capacitor } from "@capacitor/core";
 import type { SubscriptionProduct, SubscriptionStatus } from "@/types";
 import { isNativeCapacitor } from "@/utils/capacitor";
 
 export const PLUS_ENTITLEMENT = "jotrea_plus";
 
+// Preview only. Native checkout always requires live store products.
 const FALLBACK_PRODUCTS: SubscriptionProduct[] = [
-  { id: "jotrea_plus_monthly", interval: "month", displayName: "Monthly", displayPrice: "$4.99", trialDays: 14 },
-  { id: "jotrea_plus_annual", interval: "year", displayName: "Annual", displayPrice: "$39.99", trialDays: 14 },
+  { id: "jotrea_plus_monthly", interval: "month", displayName: "Monthly", displayPrice: "$4.99", price: 4.99, currencyCode: "USD" },
+  { id: "jotrea_plus_annual", interval: "year", displayName: "Annual", displayPrice: "$39.99", price: 39.99, currencyCode: "USD" },
 ];
 
 export interface SubscriptionProvider {
@@ -17,17 +19,7 @@ export interface SubscriptionProvider {
   restore(): Promise<SubscriptionStatus>;
 }
 
-type RevenueCatPackage = {
-  identifier: string;
-  packageType?: string;
-  product: {
-    identifier: string;
-    priceString: string;
-    subscriptionPeriod?: string | null;
-    introductoryPrice?: unknown;
-    discounts?: unknown[];
-  };
-};
+type RevenueCatPackage = PurchasesPackage;
 
 type RevenueCatEntitlement = {
   productIdentifier?: string;
@@ -66,36 +58,6 @@ async function configurePurchases(): Promise<void> {
   return configurePromise;
 }
 
-function intervalFor(aPackage: RevenueCatPackage): "month" | "year" {
-  const packageType = aPackage.packageType?.toLowerCase() ?? "";
-  const period = aPackage.product.subscriptionPeriod?.toLowerCase() ?? "";
-  return packageType.includes("annual") || period.includes("year") || period.includes("p1y")
-    ? "year"
-    : "month";
-}
-
-function trialDaysFor(aPackage: RevenueCatPackage): number | undefined {
-  const intro = aPackage.product.introductoryPrice as Record<string, unknown> | null | undefined;
-  if (!intro) return undefined;
-  const periodNumber = Number(intro.periodNumber ?? intro.periodCount ?? 0);
-  const periodUnit = String(intro.periodUnit ?? intro.subscriptionPeriod ?? "").toLowerCase();
-  if (!Number.isFinite(periodNumber) || periodNumber <= 0) return undefined;
-  if (periodUnit.includes("day")) return periodNumber;
-  if (periodUnit.includes("week")) return periodNumber * 7;
-  return undefined;
-}
-
-function mapPackage(aPackage: RevenueCatPackage): SubscriptionProduct {
-  const interval = intervalFor(aPackage);
-  return {
-    id: aPackage.product.identifier,
-    interval,
-    displayName: interval === "year" ? "Annual" : "Monthly",
-    displayPrice: aPackage.product.priceString,
-    trialDays: trialDaysFor(aPackage),
-  };
-}
-
 function mapCustomerInfo(customerInfo: RevenueCatCustomerInfo): SubscriptionStatus {
   const active = customerInfo.entitlements.active[PLUS_ENTITLEMENT];
   const entitlement = active ?? customerInfo.entitlements.all?.[PLUS_ENTITLEMENT];
@@ -120,7 +82,7 @@ function mapCustomerInfo(customerInfo: RevenueCatCustomerInfo): SubscriptionStat
 async function getCurrentPackages(): Promise<RevenueCatPackage[]> {
   await configurePurchases();
   const offerings = await Purchases.getOfferings();
-  const packages = ((offerings.current?.availablePackages ?? []) as unknown) as RevenueCatPackage[];
+  const packages = offerings.current?.availablePackages ?? [];
   packagesByProductId = new Map(packages.map((aPackage) => [aPackage.product.identifier, aPackage]));
   return packages;
 }
@@ -129,7 +91,20 @@ export const subscriptionService: SubscriptionProvider = {
   async getProducts() {
     if (!isNativeCapacitor()) return FALLBACK_PRODUCTS;
     const packages = await getCurrentPackages();
-    return packages.length > 0 ? packages.map(mapPackage) : FALLBACK_PRODUCTS;
+    if (!packages.length) throw new Error("No subscription plans are available from the store right now.");
+    const platform = Capacitor.getPlatform();
+    let offers: Record<string, IntroEligibility> = {};
+    if (platform === "ios") {
+      try {
+        offers = await Purchases.checkTrialOrIntroductoryPriceEligibility({
+          productIdentifiers: packages.map(({ product }) => product.identifier),
+        });
+      } catch {
+        // Keep regular pricing accessible without promising an unverified trial.
+        console.warn("Could not verify introductory offer eligibility.");
+      }
+    }
+    return packages.map(pkg => mapPlan(pkg, platform, offers[pkg.product.identifier]?.status));
   },
   async getStatus() {
     if (!isNativeCapacitor()) return { state: "free", isPlus: false };
@@ -146,7 +121,7 @@ export const subscriptionService: SubscriptionProvider = {
       aPackage = packagesByProductId.get(productId);
     }
     if (!aPackage) throw new Error("That subscription option is no longer available. Please try again.");
-    const { customerInfo } = await Purchases.purchasePackage({ aPackage: aPackage as never });
+    const { customerInfo } = await Purchases.purchasePackage({ aPackage });
     return mapCustomerInfo(customerInfo as unknown as RevenueCatCustomerInfo);
   },
   async restore() {
