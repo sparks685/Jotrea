@@ -8,7 +8,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { useMedication, useOralDoseMigration, useUser } from "@/hooks/useMedication";
 import { initGA, pageView } from "@/lib/analytics";
 import { subscriptionService } from "@/services/subscriptionService";
-import { isAndroidCapacitor, isNativeCapacitor } from "@/utils/capacitor";
+import { isAndroidCapacitor, isIosCapacitor, isNativeCapacitor } from "@/utils/capacitor";
 import { registerNotificationSW } from "@/utils/notifications";
 import {
   applySubscriptionStatus,
@@ -187,6 +187,14 @@ function AppRoutes() {
     <>
       <RouteTracker />
       <NativeSubscriptionSync onFreeConfirmed={setFreeConfirmed} />
+      {/* Keep the status bar opaque outside the animated page and its scroller. */}
+      {isIosCapacitor() && (
+        <div
+          aria-hidden="true"
+          data-ios-status-bar
+          className="pointer-events-none fixed inset-x-0 top-0 z-[49] h-[env(safe-area-inset-top,0px)] bg-background"
+        />
+      )}
       <div
         ref={scrollRef}
         data-jotrea-page-scroll

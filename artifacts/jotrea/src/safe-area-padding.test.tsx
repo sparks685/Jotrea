@@ -11,12 +11,13 @@ import { render, screen } from "@testing-library/react";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import React from "react";
 
-const platform = vi.hoisted(() => ({ android: false }));
+const platform = vi.hoisted(() => ({ android: false, ios: false }));
 
 vi.mock("@/utils/capacitor", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/utils/capacitor")>();
   return {
     ...actual,
+    isIosCapacitor: () => platform.ios,
     isAndroidCapacitor: () => platform.android,
     isNativeCapacitor: () => false,
   };
@@ -126,9 +127,21 @@ describe("App scroll container safe-area padding", () => {
     seedMedication();
   });
 
+  it("keeps an opaque status bar outside the scroller only on iOS", () => {
+    platform.ios = true;
+    const ios = render(<App />);
+    platform.ios = false;
+    const bar = ios.container.querySelector("[data-ios-status-bar]");
+    expect(bar).toHaveClass("fixed", "bg-background", "pointer-events-none", "h-[env(safe-area-inset-top,0px)]");
+    expect(bar?.closest("[data-jotrea-page-scroll]")).toBeNull();
+    ios.unmount();
+    expect(render(<App />).container.querySelector("[data-ios-status-bar]")).toBeNull();
+  });
+
   it("renders the shared route wrapper without page-wide animation on native Android only", () => {
     platform.android = true;
     const android = render(<App />);
+    expect(android.container.querySelector("[data-ios-status-bar]")).toBeNull();
     expect(android.container.querySelector(".min-h-full.w-full")).not.toHaveClass("page-enter");
     android.unmount();
 

@@ -624,3 +624,31 @@ mtime_ms = 1798224341748
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/83fd8299-1b14-49d7-b078-aa3708592017/2d3840a0-c14b-423c-8071-5b918447fcf3"
 storage_version_token = "1798224401952683"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "B8vRXtvs_K59zRKw6iKae"
+uri = "file://generated-artifacts/ios-launch-preview.png"
+type = "image"
+title = "Jotrea iPhone launch preview"
+description = "Size illustration of the new 96-point artwork on a cream background, not an iPhone capture."
+logical_id = "1c671404-f45b-4b1a-a386-405240600485"
+content_hash = "sha256:a8804d5cfacc97823d15ed80cae46cbbea13b371578149584d5400fa0f87f268"
+size = 43740
+mtime_ms = 1798225878292
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/1c671404-f45b-4b1a-a386-405240600485/31434038-5cd6-433f-9cc5-be97286cfd85"
+storage_version_token = "1798225937901214"
+content_type = "image/png"
+
+[[outputs]]
+id = "4Q3PYlaWou2Y85PJB6ZyW"
+uri = "file://generated-artifacts/JotreaLaunch.zip"
+type = "unspecified"
+title = "Jotrea launch icon for Xcode"
+description = "Includes 1×, 2× and 3× images in one asset set. Already included in the updated project."
+logical_id = "ff708751-c0e6-424d-ab8e-1857c3e3c57e"
+content_hash = "sha256:a57215021ae0bc6179c488b45e833c761f68b4bd5da54c1241547089a23355f2"
+size = 109875
+mtime_ms = 1798225866011
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/ff708751-c0e6-424d-ab8e-1857c3e3c57e/b7ee425f-b909-480f-8254-4d16b1e87607"
+storage_version_token = "1798225938429607"
+content_type = "application/octet-stream"
