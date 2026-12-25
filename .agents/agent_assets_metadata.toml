@@ -540,3 +540,17 @@ mtime_ms = 1792958978609
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/f2f5e6d9-f85b-467b-9a29-57b2822bccd3/b446e9ef-33c7-46f1-b7d0-b4a40282e4eb"
 storage_version_token = "1792959025611233"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "l_0-5g-D7XeLv1a-VOJPP"
+uri = "file://generated-artifacts/plus-guide.jpg"
+type = "image"
+title = "Jotrea Plus popup preview"
+description = "Phone-sized web preview of the new dashboard guide. iPhone also includes Apple Health weight sync."
+logical_id = "75b79dc5-16a7-4586-924d-71b9d3b8893a"
+content_hash = "sha256:1604733961a4cfd84378d70e21309f73bddca4e822eb7cc1013ad9eb6382b2e6"
+size = 43844
+mtime_ms = 1798216100936
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/75b79dc5-16a7-4586-924d-71b9d3b8893a/f0618d93-cc84-46c7-a74d-bb8a7192af3c"
+storage_version_token = "1798216130796656"
+content_type = "image/jpeg"

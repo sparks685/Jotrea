@@ -1,4 +1,4 @@
-import { useEffect, useRef, Component } from "react";
+import { useEffect, useRef, useState, Component } from "react";
 import type { ReactNode, ErrorInfo } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
 import { SpeedInsights } from "@vercel/speed-insights/react";
@@ -111,7 +111,7 @@ function RouteTracker() {
   return null;
 }
 
-export function NativeSubscriptionSync() {
+export function NativeSubscriptionSync({ onFreeConfirmed }: { onFreeConfirmed?: (free: boolean) => void } = {}) {
   const { setUser } = useUser();
   const setUserRef = useRef(setUser);
   setUserRef.current = setUser;
@@ -123,6 +123,7 @@ export function NativeSubscriptionSync() {
 
     const syncSubscription = () => {
       if (syncInFlight) return syncInFlight;
+      onFreeConfirmed?.(false);
       // Never leave an already-expired cached entitlement unlocked while a
       // network or StoreKit refresh is pending or unavailable.
       setUserRef.current((current) => removeExpiredCachedPlus(current));
@@ -130,6 +131,7 @@ export function NativeSubscriptionSync() {
         .then((status) => {
           if (!active) return;
           setUserRef.current((current) => applySubscriptionStatus(current, status));
+          onFreeConfirmed?.(!status.isPlus);
         })
         .catch((error) => {
           if (!active) return;
@@ -154,12 +156,13 @@ export function NativeSubscriptionSync() {
       active = false;
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, []);
+  }, [onFreeConfirmed]);
 
   return null;
 }
 
 function AppRoutes() {
+  const [freeConfirmed, setFreeConfirmed] = useState(() => !isNativeCapacitor());
   const { medication } = useMedication();
   const [location] = useLocation();
   useOralDoseMigration();
@@ -183,7 +186,7 @@ function AppRoutes() {
   return (
     <>
       <RouteTracker />
-      <NativeSubscriptionSync />
+      <NativeSubscriptionSync onFreeConfirmed={setFreeConfirmed} />
       <div
         ref={scrollRef}
         data-jotrea-page-scroll
@@ -201,7 +204,7 @@ function AppRoutes() {
               <Switch>
                 <Route path="/onboarding"><Onboarding /></Route>
                 <Route path="/">
-                  {!medication ? <Redirect to="/onboarding" /> : <Dashboard />}
+                  {!medication ? <Redirect to="/onboarding" /> : <Dashboard freeConfirmed={freeConfirmed} />}
                 </Route>
                 <Route path="/calendar">
                   {!medication ? <Redirect to="/onboarding" /> : <DoseLog />}

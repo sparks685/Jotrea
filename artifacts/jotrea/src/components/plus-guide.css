@@ -1,0 +1,27 @@
+.plus-discover, .plus-guide header {
+  background: radial-gradient(ellipse at 100% 110%, #92dfcc, transparent 55%), linear-gradient(110deg,#ffe0b4,#ffbca9 45%,#e4ccff 88%);
+  color: #202042;
+}
+.plus-discover {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  border-radius: 21px; text-align: left; line-height: 1.2;
+}
+.plus-medallion {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 14px; background: #fff7e3; color: #27234b;
+}
+.plus-veil { position: fixed; inset: 0; z-index: 90; background: rgba(14,16,44,.59); }
+.plus-guide {
+  position: fixed; z-index: 91; left: 50%; transform: translate(-50%,-50%);
+  top: calc(50% + (env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 2);
+  width: min(394px, calc(100% - 28px)); border-radius: 28px;
+  max-height: calc(100% - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 18px 50px #10102a40;
+}
+.plus-guide header { position: relative; padding: 21px 24px; overflow: hidden; }
+.plus-guide header h2 { font-size: clamp(26px,8vw,34px); line-height: 1.04; letter-spacing: -.04em; font-weight: 700; margin-top: 14px; }
+.plus-close { position: absolute; top: 8px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.plus-stars { position: absolute; right: 9%; bottom: 16%; color: #fffceb; transform: rotate(9deg); }
+.plus-guide-body { display: grid; gap: 18px; padding: 18px 22px 6px; }
+.plus-plans { display: flex; align-items: center; justify-content: center; gap: 10px; background: #353070; color: white; width: 100%; min-height: 52px; border-radius: 17px; font-weight: 700; }
+@media (max-width: 360px) { .plus-stars { display: none; } .plus-guide-body { padding-inline: 16px; } }

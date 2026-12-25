@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import "./dashboard-layout.css";
+import { PlusGuide } from "@/components/PlusGuide";
 import { createPortal } from "react-dom";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
@@ -49,7 +50,7 @@ const SIDE_EFFECTS_LIST = [
   { id: "low_appetite", label: "Low appetite", emoji: "🍽️" },
 ];
 
-export default function Dashboard() {
+export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: boolean } = {}) {
   const { medication } = useMedication();
   const { doses, setDoses } = useDoses();
   const { weights, setWeights } = useWeights();
@@ -423,6 +424,13 @@ export default function Dashboard() {
           </button> to repair.
         </p>
       )}
+
+      <PlusGuide
+        freeConfirmed={freeConfirmed}
+        subscription={user.subscription}
+        hasDose={doses.length > 0}
+        busy={showLogForm || showWeightForm}
+      />
 
       {/* Stats row */}
       <div className="grid grid-cols-3 gap-3">
