@@ -1,7 +1,11 @@
+import { Studio, Monthly, useStyle } from "./Studio";
+import { useUser } from "@/hooks/useMedication";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 export const visibilityKey = "jotrea_bloom_visible";
 export const hapticKey = "jotrea_bloom_haptics";
 export function BloomSettings() {
+  const { user } = useUser();
+  const { plus } = useStyle(user);
   const [visible, show] = useLocalStorage(visibilityKey, true);
   const [haptics, toggle] = useLocalStorage(hapticKey, true);
   const [seasonal, setSeasonal] = useLocalStorage("jotrea_seasonal", true);
@@ -34,6 +38,8 @@ export function BloomSettings() {
           onChange={(e) => setSeasonal(e.target.checked)}
         />
       </label>
+      <Studio key={String(plus)} user={user} />
+      {plus && <Monthly />}
     </>
   );
 }

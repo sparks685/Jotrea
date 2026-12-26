@@ -32,6 +32,7 @@ const BENEFITS = [
   "Track multiple prescribed medications",
   "Set extra reminders for each medication",
   "Save private visit notes and follow-up checklists",
+  "Choose Joti outfits and garden skies, and see monthly recaps",
   "Prepare provider visit summaries",
   "Export PDF reports and CSV data",
 ];

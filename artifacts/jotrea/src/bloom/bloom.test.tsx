@@ -234,3 +234,23 @@ describe('Joti daily welcome',()=>{
     v.unmount();render(renderHome());expect(document.querySelector('.jb-confetti')).toBeNull();
   });
 });
+
+describe('Joti Plus collection',()=>{
+ it('allows free previews, saves offline, restores after expiry and resets',async()=>{
+  const {Studio}=await import('./Studio');const premium={...user,subscription:'premium' as const};
+  const view=render(<Studio user={user}/>);click('Joti’s wardrobe & garden · Plus');click('Mint');click('Sunset');
+  expect(screen.getByText('Preview · Mint & Sunset')).toBeTruthy();expect(screen.queryByText('Save look')).toBeNull();
+  view.rerender(<Studio user={premium}/>);click('Save look');view.unmount();
+  const home=render(<Bloom medication={medication} user={{...premium,subscriptionExpiresAt:'2026-12-01'}}/>);
+  expect(screen.getByRole('img').getAttribute('src')).not.toContain('mint');home.rerender(renderHome(true));
+  expect(screen.getByRole('img').getAttribute('src')).toContain('mint-hello');home.unmount();
+  render(<Studio user={premium}/>);click('Joti’s wardrobe & garden · Plus');click('Reset to original');expect(screen.getByText('Preview · Cream & Meadow')).toBeTruthy();
+ });
+ it('keeps the monthly journal separate from doses and free weekly history',()=>{
+  localStorage.setItem(key,JSON.stringify(record(base,today,['c0-0'],'09:30',false)));
+  localStorage.setItem('jotrea_doses',JSON.stringify([{date:'2026-11-03',taken:true},{date:today,taken:false}]));
+  const v=render(renderHome(true));click('Monthly recap');expect(screen.getByText(/1 check-in across 1 day/)).toBeTruthy();expect(screen.getByText(/No doses recorded/)).toBeTruthy();
+  fireEvent.click(screen.getByLabelText('Previous month'));expect(screen.getByText(/1 recorded dose/)).toBeTruthy();expect(screen.getByText(/No check-ins recorded/)).toBeTruthy();
+  v.rerender(renderHome());expect(screen.queryByText('Monthly recap')).toBeNull();expect(screen.getByText('Logged at 09:30')).toBeTruthy();
+ });
+});

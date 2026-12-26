@@ -11,6 +11,7 @@ const seenKey = "jotrea_plus_guide_seen";
 const benefits = [
   { icon: NotebookPen, title: "Prepare for your next visit", detail: "Save questions in Visit Notes and bring a Provider Visit Summary.", path: "Jotrea Plus", color: "#ffdacf" },
   { icon: Pill, title: "Track more than one medication", detail: "Add prescribed medications and extra reminders in Medication Cabinet.", path: "Jotrea Plus", color: "#c8f1e2" },
+  { icon: Sparkles, title: "Personalize Bloom", detail: "Preview Joti’s wardrobe and garden skies, and revisit monthly recaps.", path: "Appearance", color: "#fff0cf" },
   { icon: FileDown, title: "Take your history with you", detail: "Share PDF reports or save your data as a CSV spreadsheet.", path: "Export & Share", color: "#e1dcff" },
 ];
 const health = { icon: HeartPulse, title: "Sync your weight", detail: "Import and export weight entries with Apple Health.", path: "Apple Health", color: "#ffd8e8" };

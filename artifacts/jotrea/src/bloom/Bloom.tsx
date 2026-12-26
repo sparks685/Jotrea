@@ -1,3 +1,4 @@
+import { portrait, useStyle, Monthly } from "./Studio";
 import { milestone } from "@/lib/milestones";
 import { useEffect, useRef, useState } from "react";
 import { addWeeks, format, getISODay, parseISO } from "date-fns";
@@ -118,7 +119,7 @@ function Week({
   }, []);
   const lock = useRef(0);
   const panel = useRef<HTMLDivElement>(null);
-  const plus = isPremium(removeExpiredCachedPlus(user).subscription);
+  const { plus, saved } = useStyle(user);
   const { companions } = useCompanionMedications();
   const blocked = [medication, ...(Array.isArray(cabinet) ? cabinet : [])]
     .flatMap((c) => [c?.brandName, c?.genericName])
@@ -266,7 +267,11 @@ function Week({
   if (!first)
     return (
       <>
-        <Welcome start={() => configure(true)} hide={hide} />
+        <Welcome
+          shirt={saved.shirt}
+          start={() => configure(true)}
+          hide={hide}
+        />
         {dialog}
       </>
     );
@@ -326,7 +331,7 @@ function Week({
                 className={
                   pose === "hello" && selected === today ? "jb-wave" : undefined
                 }
-                src={`${IMG}${pose}.webp`}
+                src={portrait(saved.shirt, pose)}
                 alt={POSES[pose]}
                 width={460}
                 height={460}
@@ -579,6 +584,7 @@ function Week({
         counts={week.map((d) => d.done)}
       />
       <Garden
+        look={saved}
         week={week}
         onPick={(i) => {
           choose(dates[i]);
@@ -587,6 +593,7 @@ function Week({
           });
         }}
       />
+      {plus && <Monthly />}
       <div className="jb-status">
         <p>Restore anytime in Settings → Appearance.</p>
         <button onClick={hide}>Hide Bloom</button>

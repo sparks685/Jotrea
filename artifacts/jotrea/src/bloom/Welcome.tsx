@@ -1,3 +1,4 @@
+import { portrait } from "./Studio";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { useEffect, useState } from "react";
 import { Leaf, Snowflake, Sun, Flower2 } from "lucide-react";
@@ -17,9 +18,11 @@ export function inviteJoti() {
   }
 }
 export function Welcome({
+  shirt,
   start,
   hide,
 }: {
+  shirt: number;
   start: () => void;
   hide: () => void;
 }) {
@@ -40,7 +43,11 @@ export function Welcome({
   }, [intro]);
   return (
     <section className="jb jb-intro" aria-label="Bloom pillbox">
-      <img className="jb-wave" src={IMG + "hello.webp"} alt={POSES.hello} />
+      <img
+        className="jb-wave"
+        src={portrait(shirt, "hello")}
+        alt={POSES.hello}
+      />
       <div>
         <h2>{intro ? "Hi, I’m Joti!" : "Bloom pillbox"}</h2>
         <p>
@@ -108,7 +115,12 @@ export function useGreeting(today: string) {
     };
   }, [today]);
   return {
-    greeting: hour < 12 ? "Morning sunshine!" : hour < 18 ? "Hello, afternoon!" : "Evening, friend!",
+    greeting:
+      hour < 12
+        ? "Morning sunshine!"
+        : hour < 18
+          ? "Hello, afternoon!"
+          : "Evening, friend!",
     returning,
   };
 }

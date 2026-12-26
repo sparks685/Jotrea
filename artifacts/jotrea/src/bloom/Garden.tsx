@@ -1,9 +1,12 @@
+import { portrait, scenery } from "./Studio";
 import { DAYS, IMG, POSES, Plant } from "./Art";
 import type { dayRecord } from "./records";
 export function Garden({
   week,
+  look,
   onPick,
 }: {
+  look: { shirt: number; garden: number };
   week: ReturnType<typeof dayRecord>[];
   onPick: (i: number) => void;
 }) {
@@ -11,7 +14,10 @@ export function Garden({
     bloomed = week.filter((d) => d.stage === 4).length;
   return (
     <section className="jb-garden" aria-labelledby="jb-garden-title">
-      <div className="jb-garden-sky">
+      <div
+        className="jb-garden-sky"
+        style={look.garden ? scenery(look.garden) : undefined}
+      >
         <div className="jb-garden-copy">
           <h2 id="jb-garden-title">Your week in flower</h2>
           <p>
@@ -20,7 +26,7 @@ export function Garden({
           </p>
         </div>
         <img
-          src={`${IMG}garden.webp`}
+          src={portrait(look.shirt, "garden")}
           alt={POSES.garden}
           width={460}
           height={460}
