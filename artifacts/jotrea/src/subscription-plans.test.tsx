@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { annualComparison } from "@/services/subscriptionPlans";
 import type { SubscriptionProduct } from "@/types";
@@ -93,6 +93,7 @@ it('previews real looks and a separate sample recap without writes or purchase',
   fireEvent.click(screen.getByRole('button',{name:'Gardens'}));
   fireEvent.click(screen.getByRole('button',{name:'Lilac'}));
   expect(screen.getByText(/Mint tee & Lilac sky/)).toBeVisible();
+  expect(screen.queryByText("Save this look")).toBeNull();
   expect(screen.getByRole('img').getAttribute('src')).toContain('mint-garden.webp');
   fireEvent.click(screen.getByRole('button',{name:'Monthly'}));
   expect(screen.getByText(/Example month/)).toBeVisible();
@@ -103,6 +104,50 @@ it('previews real looks and a separate sample recap without writes or purchase',
   expect(screen.getByRole('link',{name:'Terms of Service'})).toBeVisible();
   expect(actions.purchase).not.toHaveBeenCalled();expect(actions.restore).not.toHaveBeenCalled();
   localStorage.clear();
+});
+
+describe("Plus preview saves", () => {
+  const key = "jotrea_bloom_style";
+  const previous = JSON.stringify({ shirt: 2, garden: 1 });
+  const click = (name: string) => fireEvent.click(
+    within(screen.getByRole("region", { name: "Explore Plus" })).getByRole("button", { name })
+  );
+
+  it.each(["online", "offline", "expired", "storage failure"])("protects the saved combination: %s", scenario => {
+    actions.active = true;
+    const expiry = Date.now() + 60000;
+    try {
+      localStorage.setItem(key, previous);
+      localStorage.setItem("jotrea_user", JSON.stringify({
+        subscription: "premium", units: "lbs", name: "Test", subscriptionExpiresAt: new Date(expiry).toISOString(),
+      }));
+      render(<Plus />);
+      expect(screen.getByText(/Iris tee & Sunset sky/)).toBeVisible();
+      click("Mint");
+      click("Gardens");
+      click("Lilac");
+      expect(localStorage.getItem(key)).toBe(previous);
+      if (scenario === "offline") vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+      if (scenario === "expired") vi.spyOn(Date, "now").mockReturnValue(expiry);
+      if (scenario === "storage failure") vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
+        throw new DOMException("Full", "QuotaExceededError");
+      });
+      click("Save this look");
+      if (scenario === "online") {
+        expect(screen.getByText("Look saved on this device.")).toBeVisible();
+        expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ shirt: 1, garden: 2 });
+        fireEvent.click(screen.getByText("Joti’s wardrobe & garden · Plus"));
+        expect(screen.getByText("Preview · Mint & Lilac")).toBeVisible();
+      } else {
+        expect(screen.getByText(scenario === "offline" ? /offline/ : /Look not saved/)).toBeVisible();
+        expect(localStorage.getItem(key)).toBe(previous);
+      }
+    } finally {
+      vi.restoreAllMocks();
+      actions.active = false;
+      localStorage.clear();
+    }
+  });
 });
 
 it('gives members access to actual looks, history and visit tools without a checkout',()=>{

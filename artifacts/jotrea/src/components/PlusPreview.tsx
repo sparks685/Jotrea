@@ -14,11 +14,28 @@ const colors = [
   ["#8ed9ba", "#ffad86", "#b9a2ef"],
 ];
 
-// Deliberately isolated from saved looks, health records and store actions.
-export function PlusPreview() {
+type Look = { shirt: number; garden: number };
+
+export function PlusPreview({ saved, onSave, accessUnavailable }: {
+  saved?: Look;
+  onSave?: (look: Look) => boolean;
+  accessUnavailable: boolean;
+}) {
   const [view, show] = useState(0);
-  const [shirt, dress] = useState(0);
-  const [garden, grow] = useState(0);
+  const [draft, setDraft] = useState<Look | null>(null);
+  const [note, setNote] = useState("");
+  const { shirt, garden } = draft ?? saved ?? { shirt: 0, garden: 0 };
+  function savePreview() {
+    if (!onSave) return;
+    if (navigator.onLine === false) {
+      setNote("You’re offline. Reconnect to save this look.");
+    } else if (!onSave({ shirt, garden })) {
+      setNote("Look not saved. Check your Plus access and device storage.");
+    } else {
+      setDraft(null);
+      setNote("Look saved on this device.");
+    }
+  }
   const choices = view === 0 ? shirts : gardens;
   const selected = view === 0 ? shirt : garden;
   return (
@@ -96,7 +113,10 @@ export function PlusPreview() {
                   type="button"
                   key={name}
                   aria-pressed={selected === i}
-                  onClick={() => (view ? grow(i) : dress(i))}
+                  onClick={() => {
+                    setNote("");
+                    setDraft(view ? { shirt, garden: i } : { shirt: i, garden });
+                  }}
                 >
                   <span style={{ background: colors[view][i] }}>
                     {i === selected && (
@@ -111,7 +131,19 @@ export function PlusPreview() {
               aria-live="polite"
               className="text-xs text-center text-muted-foreground"
             >
-              Preview only · {shirts[shirt]} tee & {gardens[garden]} sky
+              {onSave ? "Preview" : "Preview only"} · {shirts[shirt]} tee & {gardens[garden]} sky
+            </p>
+            {onSave && (
+              <button
+                type="button"
+                className="mt-3 w-full min-h-11 rounded-xl bg-[#224d44] text-white text-sm font-semibold"
+                onClick={savePreview}
+              >
+                Save this look
+              </button>
+            )}
+            <p role="status" className="mt-2 empty:hidden text-center text-xs text-foreground">
+              {accessUnavailable ? "Active Plus access is required to save a look." : onSave && note}
             </p>
           </>
         )}

@@ -44,7 +44,7 @@ const BENEFITS = [
 export default function Plus() {
   const { user } = useUser();
   const [animated] = useLocalStorage(motionKey, true);
-  const { plus: canUseBloom } = useStyle(user);
+  const { plus: canUseBloom, saved, save } = useStyle(user);
   const [, setLocation] = useLocation();
   const { products, status, loading, pending, error, purchase, restore, refresh } = useSubscription();
   const { isActive: hasReviewerAccess } = useReviewerAccess();
@@ -129,7 +129,11 @@ export default function Plus() {
         <button className="min-h-11 px-2 text-sm font-semibold" onClick={() => setLocation("/")}>Back to Home</button>
       </div>
       <section className="plus-hero plus-showcase border border-border bg-gradient-to-br from-primary to-primary/70" aria-label="Explore Plus">
-        <PlusPreview />
+        <PlusPreview
+          saved={isPlus && canUseBloom ? saved : undefined}
+          onSave={isPlus && canUseBloom ? save : undefined}
+          accessUnavailable={isPlus && !canUseBloom}
+        />
       </section>
 
       {isPlus && (
