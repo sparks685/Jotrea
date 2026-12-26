@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>Jotrea • Store scorecard</title>
+<style>body{background:#fffcf4;color:#1c2141;font:16px/1.5 system-ui;max-width:940px;margin:auto;padding:3vw}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.05em;line-height:1}h2{margin:0}section{border:1px solid #dfdcd0;border-radius:22px;padding:22px;background:white;margin-top:24px}fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));border:none;gap:12px;padding:12px 0}label{font-size:13px;font-weight:600}input,textarea,button{box-sizing:border-box;padding:10px;font:inherit;border:1px solid #ccc;border-radius:9px;color:inherit;background:white}input,textarea{width:100%;display:block;font-size:16px}button{font-weight:700;cursor:pointer;margin:3px 0}button:first-child{background:#1c2141;color:white}output{display:block;background:#def2ea;color:#133c34;padding:14px;border-radius:12px;font-weight:600;white-space:pre-line}strong{color:#884816}legend{font-weight:700}textarea{min-height:90px}small{display:block;margin-top:14px}@media print{section{break-before:page}button{display:none}textarea{height:140px}}</style>
+<b>JOTREA / STORE EXPERIMENTS</b><h1>Joti first or tracker first?</h1><p>A opens with the pillbox. B opens with the GLP-1 tracker. Compare the first two panels as a pair. Keep panels 3–6, version, language, price, icon, video, text, audience and ad spend fixed. Run independent 50:50 randomized tests after approval. No live data connection.</p>
+<p>Plan at least 14 days. Set a powered minimum per arm before launch. Score once at the planned end after reporting settles. Enter only exact unique counts, not scaled estimates. If only a store proxy is available, leave counts blank and record that metric, denominator, lift and confidence in notes. Do not combine stores.</p>
+<p>Day 7 here means a distinct reopen 168 to &lt;192 hours after first open. Use only authorized arm-linked cohorts after the last cohort matures. A retained install is not a return. Calendar-day device milestones are private and not interchangeable. Leave missing data blank.</p>
+<nav><button id="example">Load fictional low volume</button> <button onclick="location.reload()">Clear both</button> <button onclick="print()">Print or save PDF</button></nav><small>Loading replaces entries. No autosave. Record plans and results in separate PDFs. Never enter individual data.</small><main></main>
+<p>Evidence rule: 95% Newcombe difference intervals from Wilson bounds, independent arms, fixed horizon. Require the lower conversion bound to exceed the useful lift and the lower D7 bound to exclude the tolerated loss. Treat each store as a separate decision. A candidate still needs human review and authorization.</p>
+<script>
+function wilson(k,n){const p=k/n,z=1.959964,c=z*z/n,m=(p+c/2)/(1+c),h=z*Math.sqrt(p*(1-p)/n+c/(4*n))/(1+c);return [m-h,m+h]}
+function compare([a,n,b,m]){
+ if([a,n,b,m].some(v=>v===''||v==null))return null;
+ if(![a,n,b,m].every(v=>Number.isSafeInteger(+v)&&+v>=0)||+a>+n||+b>+m||!+n||!+m)throw Error();
+ const x=a/n,y=b/m,[xl,xh]=wilson(+a,+n),[yl,yh]=wilson(+b,+m),delta=y-x;
+ const lower=100*(delta-Math.hypot(y-yl,xh-x)),upper=100*(delta+Math.hypot(yh-y,x-xl));
+ return {lower,upper,min:Math.min(n,m),text:`A ${(100*x).toFixed(2)}% · B ${(100*y).toFixed(2)}% · B − A ${(100*delta).toFixed(2)} pp (95% interval ${lower.toFixed(2)} to ${upper.toFixed(2)} pp)`};
+}
+function decision(v){
+ const [start,end,target,lift,loss]=v,c=compare(v.slice(5,9)),r=compare(v.slice(9,13));
+ let verdict='Not scored · provide plan and conversion counts.';
+ if(c&&start&&end&&target&&lift!==''&&loss!==''){
+ if(!(Number.isSafeInteger(+target)&&+target>0&&+lift>0&&+lift<=100&&+loss>=0&&+loss<=100))throw Error();
+ verdict=Date.parse(end)-Date.parse(start)<13*86400000?'Inconclusive · plan at least two weeks.':c.min<+target?'Inconclusive · low volume. Keep A.':c.lower<=+lift?'Lift not established. Keep A.':!r?'Acquisition lift only · retention unresolved. Keep A.':r.min<+target?'Inconclusive · not enough mature returns data. Keep A.':r.lower<= -Number(loss)?'Return guardrail not cleared. Keep A.':'B qualifies for review, not automatic rollout.';
+ }
+ return `Conversion: ${c?.text??'Unavailable'}\nDay 7: ${r?.text??'Unavailable'}\n${verdict}`;
+}
+const cards=['Apple · Product Page Optimization','Google Play · Store listing experiment'].map((name,i)=>{
+ const s=document.createElement('section');document.querySelector('main').append(s);
+ s.innerHTML=`<h2>${name}</h2><strong></strong><p>${i?'Use first-time installers. Record Play’s estimate interval separately.':'Check whether downloads include redownloads. Report that metric only as a proxy.'}</p>`;
+ for(const [title,labels] of [['Plan · threshold fixed at 95%',['Start','End','Minimum per arm','Useful lift (pp)','D7 loss limit (pp)']],['Install conversion',['A installs','A exposed','B installs','B exposed']],['Day 7 · only if linked and mature',['A returned','A mature','B returned','B mature']]]){
+ s.innerHTML+=`<fieldset><legend>${title}</legend>${labels.map(k=>`<label>${k}<input type="${['Start','End'].includes(k)?'date':'number'}" min="0" step="any"></label>`).join('')}</fieldset>`}
+ s.innerHTML+='<output></output><label>Locale, build, store metric and interval, exclusions, cutoff, approvals and decision<textarea></textarea></label>';
+ const inputs=[...s.querySelectorAll('input')];s.oninput=()=>{try{s.querySelector('output').value=decision(inputs.map(x=>x.value))}catch{s.querySelector('output').value='Check counts or thresholds. No decision.'}};s.oninput();return ()=>{s.querySelector('strong').textContent='FICTIONAL EXAMPLE · not store results';s.querySelector('textarea').value='';inputs.forEach((x,j)=>x.value=['2026-09-01','2026-09-21',1000,2,3,4,20,7,22,'','','',''][j]);s.oninput()};
+});document.getElementById('example').onclick=()=>cards.forEach(f=>f());
+</script></html>

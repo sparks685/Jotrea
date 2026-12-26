@@ -18,7 +18,7 @@ Record doses, dates, times and notes for one medication at no cost. Save injecti
 MEET JOTI IN BLOOM
 Set up a colorful Monday-to-Sunday pillbox for everyday check-ins. Pick your days and set a count for morning, lunch, evening or bedtime. Log one entry at a time or confirm the remaining entries for that period together. You can correct a time or undo an entry.
 
-Joti, a little honey bear, tends a garden that grows as you record check-ins. The garden and count-only pillbox are free. Prefer a simpler Home screen? Hide Bloom anytime.
+Joti, a little honey bear, tends a garden that grows as you record check-ins. The garden, Sunday recap and count-only pillbox are free. Prefer a simpler Home screen? Hide Bloom anytime.
 
 Bloom counts check-ins, not pills. A check-in does not record a GLP-1 dose, change your schedule or confirm that you took medication. Use the separate dose log for your prescription history.
 
@@ -26,6 +26,7 @@ WEIGHT AND SYMPTOMS
 Record weight in pounds or kilograms, review your trend and note symptoms alongside your dose history. These tools are included without a subscription.
 
 OPTIONAL JOTREA PLUS SUBSCRIPTION
+• Dress Joti in new two-leaf tees, change your garden sky and revisit monthly recaps of check-ins and dose records, shown separately.
 • Give Bloom entries names. Choose eligible routine items from Medication Cabinet or enter them manually, then review the list before saving.
 • Organize multiple medications and set additional reminders.
 • Save questions in Visit Notes, prepare a Provider Visit Summary and export PDF reports or CSV files.

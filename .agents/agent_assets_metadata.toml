@@ -784,13 +784,13 @@ id = "gU0XvDpeFdfFRz6X0u606"
 uri = "file://marketing/bloom/Comparison.jpg"
 type = "image"
 title = "Joti first vs. tracker first"
-description = "Compare both six-panel sequences for iPhone, iPad and Google Play."
+description = "Review the two openings for iPhone, iPad and Google Play. These are real app renders with fictional records."
 logical_id = "1d79907b-a9f1-47b6-ae65-0da4af42ba4c"
-content_hash = "sha256:95a9a1baf7a69ffbb0e112ccb7217f31cb78284615724f762f80ef7583ec2088"
-size = 1033486
-mtime_ms = 1798280441664
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/1d79907b-a9f1-47b6-ae65-0da4af42ba4c/51d07660-1294-4db0-9d5d-e8b6bda743c9"
-storage_version_token = "1798280455864471"
+content_hash = "sha256:3a3734be0d1b71f3ec623dd520c8d35610f9e3e360f1d5cac77515e44b7f4c18"
+size = 1030074
+mtime_ms = 1798283480859
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/1d79907b-a9f1-47b6-ae65-0da4af42ba4c/9a257ff3-93ed-4222-98aa-686c2de517e3"
+storage_version_token = "1798283518209378"
 content_type = "image/jpeg"
 
 [[outputs]]
@@ -833,4 +833,32 @@ size = 9403
 mtime_ms = 1798282454895
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/55baaa10-5be2-45d0-9e7b-4cefa9a72491/dfd90060-04c9-4dd4-838a-574da7ea9288"
 storage_version_token = "1798282481952316"
+content_type = "text/html"
+
+[[outputs]]
+id = "YbKXxFmy0wtXt0wxQ41az"
+uri = "file://generated-artifacts/store/Jotrea-release-kit.zip"
+type = "unspecified"
+title = "Jotrea • Apple and Google release kit"
+description = "36 verified panels, listing text, side-by-side preview, release decision, device checklist and offline worksheets. Start with Release.md."
+logical_id = "0397b536-8d2b-42ba-8690-e009c694bf8d"
+content_hash = "sha256:73ada8312982e75f21451008b797864e734d63e949e1071e67a9b2710073fbed"
+size = 29084319
+mtime_ms = 1798283502847
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/0397b536-8d2b-42ba-8690-e009c694bf8d/229d5547-018b-40f3-8fdc-d013bc174c4b"
+storage_version_token = "1798283517731954"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "hGBEXBeocSCnbtDbF06SI"
+uri = "file://marketing/bloom/Scorecard.html"
+type = "html"
+title = "Apple and Google experiment scorecard"
+description = "Plan and score each store independently. Includes an explicitly fictional low-volume example."
+logical_id = "343c71fd-a2d4-4178-a9b9-229daf38eacc"
+content_hash = "sha256:76847710cc88a1944631ab7406d3ea0a5fad8c3d91ee5dd7c7607ff99a2fe53e"
+size = 6109
+mtime_ms = 1798283453104
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/343c71fd-a2d4-4178-a9b9-229daf38eacc/6c49e2c4-8362-4c00-88ad-0ce199661746"
+storage_version_token = "1798283518711795"
 content_type = "text/html"

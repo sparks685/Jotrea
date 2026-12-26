@@ -32,7 +32,7 @@ for platform,w,h in [('iPhone',1320,2868),('iPad',2064,2752),('Google-Play',1080
      copyfile(destination/'A-Joti'/f'{platform}-{i+1:02}-{name}.png',out)
      continue
     a,b='Track your','GLP-1 doses'
-   sw=570 if pad else 648; sh=([826,713,707,810,702,701] if pad else [1236,897,1086,1080,1080,952])[i]
+   sw=570 if pad else 648; sh=([826,713,722,810,702,701] if pad else [1236,897,1084,1080,1080,952])[i]
    x=i%3*(768 if pad else 648)+(99 if pad else 0);y=i//3*(1024 if pad else 1236)
    scale=min(w*.93/sw,h*(.798 if play else .772)/sh);tw=int(sw*scale);th=int(sh*scale);top=int(h*(.185 if play else .206)+(h*(.798 if play else .772)-th)/2)
    if i in (1,5) and not pad:top=int(h*(.22 if play else .26))
