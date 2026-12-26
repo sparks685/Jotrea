@@ -778,3 +778,31 @@ mtime_ms = 1798278084812
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/276ed4e7-a271-4318-a416-ca5e0d366e99/a19f525f-1ed4-4354-819d-8dbfa8a15c00"
 storage_version_token = "1798278101069687"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "gU0XvDpeFdfFRz6X0u606"
+uri = "file://marketing/bloom/Comparison.jpg"
+type = "image"
+title = "Joti first vs. tracker first"
+description = "Compare both six-panel sequences for iPhone, iPad and Google Play."
+logical_id = "1d79907b-a9f1-47b6-ae65-0da4af42ba4c"
+content_hash = "sha256:95a9a1baf7a69ffbb0e112ccb7217f31cb78284615724f762f80ef7583ec2088"
+size = 1033486
+mtime_ms = 1798280441664
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/1d79907b-a9f1-47b6-ae65-0da4af42ba4c/51d07660-1294-4db0-9d5d-e8b6bda743c9"
+storage_version_token = "1798280455864471"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "rXRGyhumDK0s4zPvuqaqV"
+uri = "file://generated-artifacts/store/comparison/Jotrea-Comparison.zip"
+type = "unspecified"
+title = "Offline comparison and experiment checklist"
+description = "Both full-resolution sets, comparison sheet and Experiment.md with separate install conversion and day-7 return scorecards."
+logical_id = "1c0cec74-faf5-45c8-bfe2-ad3213afd011"
+content_hash = "sha256:124c72cdc7287799c086f679ad18ea4eee715e338e1959d22a7f50ece48c6e2d"
+size = 28935594
+mtime_ms = 1798280441756
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/1c0cec74-faf5-45c8-bfe2-ad3213afd011/df33309f-fde8-4e99-b1ff-202a2d64a7de"
+storage_version_token = "1798280456694506"
+content_type = "application/octet-stream"

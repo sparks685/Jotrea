@@ -15,3 +15,6 @@ Size references: https://developer.apple.com/help/app-store-connect/reference/ap
 
 ## Regeneration from the repository root
 With a fresh root-base Vite production build and preview running, run `node marketing/bloom/prepare.mjs`. Capture `/capture.html` at 1944x2316 and `/capture.html?tablet` at 2304x2048 as phone.jpg and tablet.jpg in generated-artifacts/store. Inspect for missing artwork or development banners. Remove the temporary public/capture.html, public/fictional.html and public/store-assets under artifacts/jotrea immediately after capture and before building again. Run `python marketing/bloom/export.py` with ImageMagick 7 and DejaVu Sans installed. Recheck crops if the layout changes.
+
+## Offline comparison
+[Compare the two openings](Comparison.jpg) and use the [experiment checklist](Experiment.md). With the same capture sheets, run `python marketing/bloom/export.py --compare` from the repository root. This refreshes the review image and builds `generated-artifacts/store/comparison/Jotrea-Comparison.zip` with both six-panel sequences per format and the checklist, without replacing the standard listing exports. Without the flag, the original Joti-first workflow remains the default.
