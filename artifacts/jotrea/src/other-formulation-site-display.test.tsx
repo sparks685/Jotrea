@@ -90,6 +90,7 @@ vi.mock("@/utils/notifications", () => ({
 }));
 
 vi.mock("@/utils/featureGates", () => ({
+  isPremium: (subscription: string) => subscription === "premium",
   buildDoseCSV: vi.fn(() => ""),
   buildWeightCSV: vi.fn(() => ""),
   downloadCSV: vi.fn(),

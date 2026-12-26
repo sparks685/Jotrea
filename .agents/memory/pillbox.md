@@ -8,4 +8,4 @@ Joti is the honey bear with two little sage-green leaves on a plain cream T-shir
 
 The owner meant Monday through Sunday and favors a premium-looking, playful pillbox with positive reinforcement.
 **Why:** The goal is to make Jotrea worth returning to daily or weekly beyond paid acquisition.
-**How to apply:** When exploring this idea, consider prefilling from Medication Cabinet, then asking whether anything is missing with reselect and manual entry options. An animated pet is an optional idea, not a requirement.
+**How to apply:** Celebrate keeping records, never taking medication. Keep the bear and garden optional, and preserve the distinction between a count-only check-in and a dose record. The user wants people to enjoy coming back without losing access to the weekly tracker.

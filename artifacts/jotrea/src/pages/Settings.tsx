@@ -1,3 +1,4 @@
+import { BloomSettings } from "@/bloom/Settings";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useLocation } from "wouter";
 import {
@@ -937,6 +938,7 @@ export default function Settings() {
 
       {/* Appearance */}
       <SettingsSection title="Appearance" icon={<Sun size={14} className="text-muted-foreground" />}>
+        <BloomSettings />
         <SettingsRow label="Theme">
           <div className="flex items-center gap-1 bg-muted rounded-xl p-0.5">
             {(

@@ -1,3 +1,4 @@
+import { Bloom } from "@/bloom/Bloom";
 import { useState, useEffect } from "react";
 import "./dashboard-layout.css";
 import { PlusGuide } from "@/components/PlusGuide";
@@ -341,8 +342,9 @@ export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: b
         </div>
       </div>
 
+      <Bloom user={user} medication={medication} />
       {/* Countdown ring + primary CTA */}
-      <div className="bg-card rounded-3xl p-5 shadow-md border border-border flex flex-col items-center gap-4">
+      <div id="dose-countdown" style={{scrollMarginTop:"calc(env(safe-area-inset-top) + 16px)"}} className="bg-card rounded-3xl p-5 shadow-md border border-border flex flex-col items-center gap-4">
         <p className="text-sm font-medium text-muted-foreground">
           {isDueToday ? "Your tracked dose is due today" : "Next tracked dose in"}
         </p>
