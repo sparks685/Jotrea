@@ -1,3 +1,4 @@
+- [Pillbox concept](pillbox.md) — seven-day routine, optional guide and positive feedback; exploration, not a release commitment.
 - [IIFE-in-JSX anti-pattern](iife-render-antipattern.md) — side-effectful IIFEs inside Switch JSX run on every render; use a component + useEffect instead.
 - [useLocalStorage cross-component sync](localstorage-cross-component-sync.md) — dispatch a synthetic StorageEvent after every write so same-page consumers stay in sync.
 - [Feature gates pattern](feature-gates.md) — all free-tier enforcement lives in `src/utils/featureGates.ts`; import from there, never inline.
