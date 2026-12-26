@@ -680,3 +680,31 @@ mtime_ms = 1798274288461
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/a73608d7-bf78-4aca-85ef-9d49b5a1bf03/f87fa071-c393-4b33-ac33-f05b4ffeff79"
 storage_version_token = "1798274293959651"
 content_type = "image/png"
+
+[[outputs]]
+id = "QoW3ByVUs6nlCG1sobbqU"
+uri = "file://generated-artifacts/Joti-Collection.jpg"
+type = "image"
+title = "Joti the Honey Bear · Eight poses"
+description = "Top row: Hello, Pillbox, Celebration, Garden. Bottom row: Heart, Reading, Clipboard, Bedtime."
+logical_id = "9195b411-2ea7-4331-9ff8-7bc3c62b92c0"
+content_hash = "sha256:7e26711a49159bd0b433f50cc4ddfb2fb355481acdec15e83ec1962d9e3d855a"
+size = 854607
+mtime_ms = 1798274559229
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/9195b411-2ea7-4331-9ff8-7bc3c62b92c0/f8bcc5ed-7eef-4c08-b602-b2cffbae6a83"
+storage_version_token = "1798274564644449"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "hb1NbPs1BihCbdr_Mcjd2"
+uri = "file://generated-artifacts/Joti-Eight-Poses.zip"
+type = "unspecified"
+title = "Joti · Full-resolution character collection"
+description = "Eight individual 1024 × 1024 PNGs with warm cream backgrounds, plus the comparison sheet."
+logical_id = "12e6283f-1cb5-42f2-88cd-b8727b475520"
+content_hash = "sha256:9b8e050035634835f446cd45b9a4ebdf41b2007c8c095ab91659f84f02cb5c85"
+size = 12372591
+mtime_ms = 1798274559293
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/12e6283f-1cb5-42f2-88cd-b8727b475520/3323f799-4960-4529-a0e7-8cc86a1f273e"
+storage_version_token = "1798274565937326"
+content_type = "application/octet-stream"
