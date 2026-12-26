@@ -131,6 +131,7 @@ it('previews real looks and a separate sample recap without writes or purchase',
   fireEvent.click(screen.getByRole('button',{name:'Lilac'}));
   expect(screen.getByText(/Mint tee & Lilac sky/)).toBeVisible();
   expect(screen.queryByText("Save this look")).toBeNull();
+  expect(screen.queryByText("Discard preview")).toBeNull();
   expect(screen.getByRole('img').getAttribute('src')).toContain('mint-garden.webp');
   fireEvent.click(screen.getByRole('button',{name:'Monthly'}));
   expect(screen.getByText(/Example month/)).toBeVisible();
@@ -149,6 +150,39 @@ describe("Plus preview saves", () => {
   const click = (name: string) => fireEvent.click(
     within(screen.getByRole("region", { name: "Explore Plus" })).getByRole("button", { name })
   );
+
+  it("discards both preview colors in place without writing storage", () => {
+    actions.active = true;
+    try {
+      localStorage.setItem(key, previous);
+      localStorage.setItem("jotrea_user", JSON.stringify({ subscription: "premium", units: "lbs", name: "Test" }));
+      render(<Plus />);
+      expect(screen.queryByText("Discard preview")).toBeNull();
+      click("Mint");
+      expect(screen.getByText("Discard preview")).toBeVisible();
+      click("Iris");
+      expect(screen.queryByText("Discard preview")).toBeNull();
+      click("Mint");
+      click("Gardens");
+      click("Lilac");
+      vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+      click("Save this look");
+      expect(screen.getByText(/offline/)).toBeVisible();
+      const writes = vi.spyOn(Storage.prototype, "setItem");
+      click("Discard preview");
+      expect(writes).not.toHaveBeenCalled();
+      expect(localStorage.getItem(key)).toBe(previous);
+      expect(screen.queryByText(/offline/)).toBeNull();
+      expect(screen.queryByText("Discard preview")).toBeNull();
+      expect(screen.getByText(/Iris tee & Sunset sky/)).toBeVisible();
+      const preview = within(screen.getByRole("region", { name: "Explore Plus" }));
+      expect(preview.getByRole("button", { name: "Sunset", pressed: true })).toBeVisible();
+    } finally {
+      vi.restoreAllMocks();
+      actions.active = false;
+      localStorage.clear();
+    }
+  });
 
   it.each(["online", "offline", "expired", "storage failure"])("protects the saved combination: %s", scenario => {
     actions.active = true;

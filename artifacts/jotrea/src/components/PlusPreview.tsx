@@ -25,6 +25,7 @@ export function PlusPreview({ saved, onSave, accessUnavailable }: {
   const [draft, setDraft] = useState<Look | null>(null);
   const [note, setNote] = useState("");
   const { shirt, garden } = draft ?? saved ?? { shirt: 0, garden: 0 };
+  const hasChanges = saved && (shirt !== saved.shirt || garden !== saved.garden);
   function savePreview() {
     if (!onSave) return;
     if (navigator.onLine === false) {
@@ -140,6 +141,18 @@ export function PlusPreview({ saved, onSave, accessUnavailable }: {
                 onClick={savePreview}
               >
                 Save this look
+              </button>
+            )}
+            {hasChanges && (
+              <button
+                type="button"
+                className="w-full min-h-11 text-sm font-semibold text-foreground"
+                onClick={() => {
+                  setDraft(null);
+                  setNote("");
+                }}
+              >
+                Discard preview
               </button>
             )}
             <p role="status" className="mt-2 empty:hidden text-center text-xs text-foreground">
