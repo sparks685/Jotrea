@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { annualComparison } from "@/services/subscriptionPlans";
-import type { SubscriptionProduct } from "@/types";
+import type { MedicationData, SubscriptionProduct, UserData } from "@/types";
+import { Bloom } from "@/bloom/Bloom";
+import { blank, todayKey } from "@/bloom/records";
+import { portrait, scenery } from "@/bloom/Studio";
 import Plus from "@/pages/Plus";
 
 const actions = vi.hoisted(() => ({ purchase: vi.fn(), restore: vi.fn(), active: false, platform: "ios" }));
@@ -179,6 +182,65 @@ describe("Plus preview saves", () => {
       expect(preview.getByRole("button", { name: "Sunset", pressed: true })).toBeVisible();
     } finally {
       vi.restoreAllMocks();
+      actions.active = false;
+      localStorage.clear();
+    }
+  });
+
+  it("restores the Plus look after Bloom restarts expired and access renews without another save", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    actions.active = true;
+    try {
+      const expiry = Date.now() + 60_000;
+      const member: UserData = {
+        subscription: "premium", units: "lbs", name: "Test", subscriptionExpiresAt: new Date(expiry).toISOString(),
+      };
+      const medication: MedicationData = {
+        id: "wegovy", brandName: "Wegovy", genericName: "semaglutide",
+        dose: 0.25, frequency: "weekly", startDate: todayKey(), active: true,
+      };
+      const routine = blank();
+      routine.groups[0] = { days: [0, 1, 2, 3, 4, 5, 6], count: 1 };
+      localStorage.setItem("jotrea_bloom_v1", JSON.stringify({ plans: { [todayKey()]: routine }, logs: {} }));
+      localStorage.setItem("jotrea_user", JSON.stringify(member));
+      const plus = render(<Plus />);
+      click("Mint");
+      click("Gardens");
+      click("Lilac");
+      click("Save this look");
+      expect(screen.getByText("Look saved on this device.")).toBeVisible();
+      const saved = localStorage.getItem(key);
+      expect(JSON.parse(saved!)).toEqual({ shirt: 1, garden: 2 });
+      const writes = vi.spyOn(Storage.prototype, "setItem");
+      plus.unmount();
+
+      const sky = () => screen.getByRole("region", { name: "Your week in flower" })
+        .querySelector<HTMLElement>(".jb-garden-sky")!;
+      const expectSavedLook = () => {
+        expect(within(sky()).getByRole("img")).toHaveAttribute("src", portrait(1, "garden"));
+        expect(sky().style.background).not.toBe("");
+        expect(sky()).toHaveStyle(scenery(2));
+      };
+      const first = render(<Bloom user={member} medication={medication} />);
+      expectSavedLook();
+      first.unmount();
+
+      actions.active = false;
+      vi.setSystemTime(expiry + 1);
+      const home = render(<Bloom user={member} medication={medication} />);
+      expect(within(sky()).getByRole("img")).toHaveAttribute("src", portrait(0, "garden"));
+      expect(sky().style.background).toBe("");
+      expect(localStorage.getItem(key)).toBe(saved);
+
+      actions.active = true;
+      const renewed = { ...member, subscriptionExpiresAt: new Date(expiry + 60_000).toISOString() };
+      home.rerender(<Bloom user={renewed} medication={medication} />);
+      expectSavedLook();
+      expect(localStorage.getItem(key)).toBe(saved);
+      expect(writes.mock.calls.filter(([name]) => name === key)).toHaveLength(0);
+    } finally {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
       actions.active = false;
       localStorage.clear();
     }
