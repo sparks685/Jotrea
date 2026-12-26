@@ -4,6 +4,7 @@ export const hapticKey = "jotrea_bloom_haptics";
 export function BloomSettings() {
   const [visible, show] = useLocalStorage(visibilityKey, true);
   const [haptics, toggle] = useLocalStorage(hapticKey, true);
+  const [seasonal, setSeasonal] = useLocalStorage("jotrea_seasonal", true);
   return (
     <>
       <label className="flex justify-between items-center text-sm min-h-11">
@@ -22,6 +23,15 @@ export function BloomSettings() {
           type="checkbox"
           checked={haptics}
           onChange={(e) => toggle(e.target.checked)}
+        />
+      </label>
+      <label className="flex justify-between items-center text-sm min-h-11">
+        Seasonal garden accents
+        <input
+          className="size-5"
+          type="checkbox"
+          checked={seasonal}
+          onChange={(e) => setSeasonal(e.target.checked)}
         />
       </label>
     </>

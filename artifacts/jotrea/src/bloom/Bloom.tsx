@@ -18,6 +18,7 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useCompanionMedications } from "@/hooks/useMedication";
 import type { UserData, MedicationData, CabinetMedication } from "@/types";
 import { BloomHalo, Confetti, DAYS, IMG, POSES, SLOTS, tint } from "./Art";
+import { Welcome, Recap, Seasonal, useGreeting } from "./Welcome";
 import { Garden } from "./Garden";
 import { Setup } from "./Setup";
 import { visibilityKey, hapticKey } from "./Settings";
@@ -38,7 +39,11 @@ import {
 } from "./records";
 import "./bloom.css";
 
-type Props = { user: UserData; medication: MedicationData };
+type Props = {
+  openDose?: () => void;
+  user: UserData;
+  medication: MedicationData;
+};
 export function Bloom(props: Props) {
   const [visible, show] = useLocalStorage(visibilityKey, true);
   const store = useBloom();
@@ -62,6 +67,7 @@ export function Bloom(props: Props) {
   );
 }
 function Week({
+  openDose,
   user,
   medication,
   data,
@@ -91,6 +97,11 @@ function Week({
     [undo, setUndo] = useState<string[]>([]);
   const [editing, edit] = useState(""),
     [at, time] = useState("");
+  const { greeting, returning } = useGreeting(today);
+  const [celebrated, markCelebrated] = useLocalStorage(
+    "jotrea_joti_celebration",
+    "",
+  );
   const [haptics] = useLocalStorage(hapticKey, true);
   const [cabinet] = useLocalStorage<CabinetMedication[]>(
     "jotrea_medication_cabinet",
@@ -132,12 +143,16 @@ function Week({
     ? `${dayName} is in full bloom!`
     : current.done
       ? `${dayName} is growing nicely`
-      : `Hello, ${dayName}`;
+      : selected === today
+        ? greeting
+        : `Hello, ${dayName}`;
   const aside = complete
     ? "Nicely recorded!"
     : current.done
       ? "Your garden is growing."
-      : "Hi, I’m Joti. So glad you’re here.";
+      : selected === today && returning
+        ? "Welcome back. It’s good to see you."
+        : "Hi, I’m Joti. So glad you’re here.";
   const entries = current.slots[period],
     pending = entries.filter((e) => !e.time && allowed(e));
   const total = current.all.length;
@@ -185,7 +200,10 @@ function Week({
     if (fresh) milestone("firstSave");
     setUndo(fresh ? ids : []);
     const finished = dayRecord(next, selected).stage === 4;
-    celebrate(fresh && finished);
+    const celebrateToday =
+      fresh && finished && selected === today && celebrated !== today;
+    if (celebrateToday) markCelebrated(today);
+    celebrate(celebrateToday);
     open(!finished);
     say(
       !value
@@ -196,7 +214,7 @@ function Week({
             ? "A flower opened for your check-ins."
             : `Saved · ${value}`,
     );
-    if (fresh && finished)
+    if (celebrateToday)
       panel.current?.scrollIntoView?.({
         behavior: reduced ? "auto" : "smooth",
       });
@@ -247,24 +265,10 @@ function Week({
   );
   if (!first)
     return (
-      <div className="jb jb-intro">
-        <img src={IMG + "hello.webp"} alt={POSES.hello} />
-        <div>
-          <h2>Meet Joti</h2>
-          <p>A colorful pillbox and a garden that grows with your check-ins.</p>
-          <button className="jb-primary" onClick={() => configure(true)}>
-            Set up Bloom
-          </button>
-        </div>
-        <button
-          className="jb-hide"
-          aria-label="Hide Bloom until enabled in Settings"
-          onClick={hide}
-        >
-          <X size={18} />
-        </button>
+      <>
+        <Welcome start={() => configure(true)} hide={hide} />
         {dialog}
-      </div>
+      </>
     );
   const canLog = !future && (selected === today || !!at);
   const selectDay = (i: number) => {
@@ -278,13 +282,16 @@ function Week({
         <div className="jb-line">
           <button
             className="jb-jump"
-            onClick={() =>
-              document
-                .getElementById("dose-countdown")
-                ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" })
+            onClick={
+              openDose ??
+              (() =>
+                document
+                  .getElementById("dose-countdown")
+                  ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" }))
             }
           >
-            Dose tracker <ChevronRight size={16} />
+            {openDose ? "Log GLP-1 dose" : "Dose tracker"}{" "}
+            <ChevronRight size={16} />
           </button>
           <button className="jb-control" onClick={() => configure(true)}>
             <Settings2 size={16} />
@@ -293,14 +300,15 @@ function Week({
         </div>
         <div className="jb-hero">
           <div className="jb-joti">
+            {selected === today && <Seasonal today={today} />}
             <BloomHalo count={current.stage} day={day} />
             <motion.div
               key={`${pose}-${complete ? day : ""}`}
-              initial={reduced ? false : { scale: 0.9, y: 8 }}
+              initial={reduced || !burst ? false : { scale: 0.9, y: 8 }}
               animate={
                 reduced
                   ? { scale: 1, y: 0 }
-                  : complete
+                  : burst
                     ? {
                         scale: [0.9, 1.08, 1, 1.04, 1],
                         y: [8, -22, 0, -10, 0],
@@ -309,12 +317,15 @@ function Week({
                     : { scale: 1, y: 0 }
               }
               transition={
-                complete
+                burst
                   ? { duration: 1.1 }
                   : { type: "spring", stiffness: 260, damping: 16 }
               }
             >
               <img
+                className={
+                  pose === "hello" && selected === today ? "jb-wave" : undefined
+                }
                 src={`${IMG}${pose}.webp`}
                 alt={POSES[pose]}
                 width={460}
@@ -561,6 +572,12 @@ function Week({
         </div>
         {burst && !reduced && <Confetti />}
       </section>
+      <Recap
+        key={dates[0]}
+        dates={dates}
+        today={today}
+        counts={week.map((d) => d.done)}
+      />
       <Garden
         week={week}
         onPick={(i) => {

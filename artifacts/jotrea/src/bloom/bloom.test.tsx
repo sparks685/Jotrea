@@ -198,3 +198,39 @@ describe("Bloom Home", () => {
     expect(localStorage.getItem(key)).toBe("{");
   });
 });
+
+describe('Joti daily welcome',()=>{
+  it('offers a single skippable intro, not on upgrade or after dismissal',async()=>{
+    const {inviteJoti}=await import('./Welcome');
+    const initial=render(renderHome());expect(screen.queryByText('Maybe later')).toBeNull();initial.unmount();
+    inviteJoti();const view=render(renderHome());click('Maybe later');view.unmount();
+    render(<>{renderHome()}<BloomSettings/></>);
+    expect(screen.queryByText('Set up my pillbox')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Show Bloom on Home'));
+    expect(screen.queryByText('Maybe later')).toBeNull();expect(screen.getByText('Set up Bloom')).toBeTruthy();
+  });
+  it('opens the standard setup, marks only a successful save and keeps dose logging separate',async()=>{
+    const {inviteJoti}=await import('./Welcome');const {observeLaunch}=await import('@/lib/milestones');
+    observeLaunch()();inviteJoti();const openDose=vi.fn();
+    render(<Bloom user={user} medication={medication} openDose={openDose}/>);click('Set up my pillbox');
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    fireEvent.click(screen.getByLabelText('Increase Morning'));click('Every day');save();
+    expect(JSON.parse(localStorage.getItem('jotrea_milestones_v1')!).flags).toEqual(['routine']);
+    click('Log GLP-1 dose');expect(openDose).toHaveBeenCalledOnce();expect(screen.getByText('0 of 1 logged')).toBeTruthy();
+  });
+  it('welcomes a return without inferring missed entries and keeps dismissal across remounts',()=>{
+    localStorage.setItem('jotrea_joti_visit','2026-12-20');localStorage.setItem(key,JSON.stringify(base));
+    const view=render(renderHome());expect(screen.getByText(/Welcome back/)).toBeTruthy();
+    expect(screen.getByText(/No check-ins recorded/)).toBeTruthy();
+    fireEvent.click(screen.getAllByText('Log')[0]);expect(screen.getByText(/1 check-in recorded across 1 day/)).toBeTruthy();
+    click('Dismiss');view.unmount();render(renderHome());expect(screen.queryByText('Dismiss')).toBeNull();
+    click('Open');expect(screen.getByText(/1 check-in recorded/)).toBeTruthy();
+  });
+  it('celebrates once after saving, never on undo, re-log or remount',()=>{
+    localStorage.setItem(key,JSON.stringify(base));const v=render(renderHome());
+    click('Log all 2 remaining');click('Yes, log all');expect(document.querySelector('.jb-confetti')).toBeTruthy();
+    click('Undo');expect(document.querySelector('.jb-confetti')).toBeNull();expect(screen.getByText(/No check-ins recorded/)).toBeTruthy();
+    click('Log all 2 remaining');click('Yes, log all');expect(document.querySelector('.jb-confetti')).toBeNull();
+    v.unmount();render(renderHome());expect(document.querySelector('.jb-confetti')).toBeNull();
+  });
+});

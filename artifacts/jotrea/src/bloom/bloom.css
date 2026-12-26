@@ -834,3 +834,66 @@
   outline-style: dashed;
   outline-offset: 3px;
 }
+.jb .jb-later {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.jb .jb-recap {
+  margin: 16px 0 8px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  background: #dff3e6;
+  color: #193d38;
+}
+.jb-recap button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.jb-recap p {
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+.jb-season {
+  position: absolute;
+  top: 6%;
+  right: 2%;
+  z-index: 1;
+  color: #396e56;
+}
+.jb .jb-intro,
+.jb.jb-intro .jb-primary {
+  min-height: 44px;
+}
+.jb-top > .jb-line {
+  flex-wrap: wrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jb-wave {
+    animation: jb-wave 1.25s ease-in-out;
+    transform-origin: 50% 85%;
+  }
+}
+@keyframes jb-wave {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  30%,
+  70% {
+    rotate: -6deg;
+  }
+  50% {
+    rotate: 4deg;
+  }
+}

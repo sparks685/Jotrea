@@ -195,6 +195,21 @@ export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: b
     }
   }
 
+  const openDose = () => {
+    // Only compute injection-site rotation for actual injection formulations
+    if (!isOralMedication(medication, medInfo)) {
+      const history = user?.injectionSiteHistory;
+      const lastSite = history && history.length > 0 ? history[history.length - 1].site : null;
+      const lastIdx = lastSite ? INJECTION_SITES.indexOf(lastSite) : -1;
+      const nextSite = lastIdx >= 0
+        ? INJECTION_SITES[(lastIdx + 1) % INJECTION_SITES.length]
+        : INJECTION_SITES[0];
+      setLogSite(nextSite);
+    }
+    setLogDoseAmount(medication.dose);
+    setShowLogForm(true);
+  };
+
   const handleLogDose = () => {
     // Guard: only use injection site for actual injection formulations (including custom injection)
     const finalSite = isOralMedication(medication, medInfo) ? "oral" : logSite;
@@ -343,7 +358,7 @@ export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: b
         </div>
       </div>
 
-      <Bloom user={user} medication={medication} />
+      <Bloom openDose={openDose} user={user} medication={medication} />
       {/* Countdown ring + primary CTA */}
       <div id="dose-countdown" style={{scrollMarginTop:"calc(env(safe-area-inset-top) + 16px)"}} className="bg-card rounded-3xl p-5 shadow-md border border-border flex flex-col items-center gap-4">
         <p className="text-sm font-medium text-muted-foreground">
@@ -354,18 +369,7 @@ export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: b
           <Button
             className={`w-full h-14 rounded-2xl text-base font-semibold shadow-lg${isDueToday ? " dose-pulse" : ""}`}
             onClick={() => {
-              // Only compute injection-site rotation for actual injection formulations
-              if (!isOralMedication(medication, medInfo)) {
-                const history = user?.injectionSiteHistory;
-                const lastSite = history && history.length > 0 ? history[history.length - 1].site : null;
-                const lastIdx = lastSite ? INJECTION_SITES.indexOf(lastSite) : -1;
-                const nextSite = lastIdx >= 0
-                  ? INJECTION_SITES[(lastIdx + 1) % INJECTION_SITES.length]
-                  : INJECTION_SITES[0];
-                setLogSite(nextSite);
-              }
-              setLogDoseAmount(medication.dose);
-              setShowLogForm(true);
+              openDose();
             }}
             data-testid="log-dose-btn"
           >
