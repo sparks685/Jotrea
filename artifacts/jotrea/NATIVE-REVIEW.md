@@ -1,0 +1,10 @@
+# Native review checks · pending on both devices
+
+[Apple guidance](https://developer.apple.com/app-store/ratings-and-reviews/) and [Google Play guidance](https://developer.android.com/guide/playcore/in-app-review): wait for experience and a natural break. The store controls appearance and quota (Apple up to three prompts per 365 days; Play quota varies). No screening, rating data, redirects, incentives or completion signal.
+
+Use disposable test installs only. Build the web assets first and sync Capacitor on the native build host. The two bridges are registered manually; automated source checks are not a native compilation test.
+
+1. iOS: open App.xcworkspace on a Mac. Run a development build with Xcode, verify the storyboard loads and the plugin is available. StoreKit can show test UI in development; TestFlight suppresses review requests. Do not use a TestFlight nonappearance as evidence of failure.
+2. Android: resolve Play Review 2.0.2, install from a Play internal test track with the tester's Play account selected, app in their library and no previous review. See [Play testing](https://developer.android.com/guide/playcore/in-app-review/test). Do not post a review.
+3. After onboarding navigate between main tabs on four distinct local dates spanning at least seven days. For accelerated testing only, use a disposable debug WebView to set `jotrea_review_window` to JSON containing `first` eight days ago and `last` yesterday (local YYYY-MM-DD), `days` 3. Return from Calendar to Home with no sheet, expanded recap or Plus introduction. Wait 4.5 seconds. Check native invocation with a debugger, not analytics. Play prepares first. Only an attempt timestamp should persist alongside local eligibility counts, even if the OS suppresses the prompt. No second request for 180 days.
+4. Repeat from fresh test state with a scroll, setup, keyboard input, backgrounding, an open dialog, purchase navigation and a check-in. Verify no interruption. Check offline Play preparation failure and unsupported web without visible errors. Never change production records or platform quota settings.

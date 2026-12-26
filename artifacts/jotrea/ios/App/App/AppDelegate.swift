@@ -1,3 +1,4 @@
+import StoreKit
 import UIKit
 import Capacitor
 
@@ -46,4 +47,33 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
+}
+
+final class JotreaBridgeController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        super.capacitorDidLoad()
+        bridge?.registerPluginInstance(JotreaReviewPlugin())
+    }
+}
+
+@objc(JotreaReviewPlugin)
+final class JotreaReviewPlugin: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "JotreaReviewPlugin"
+    let jsName = "JotreaReview"
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "request", returnType: CAPPluginReturnPromise)]
+
+    @objc func request(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            defer { call.resolve() }
+            guard let controller = self.bridge?.viewController,
+                  controller.presentedViewController == nil,
+                  let scene = controller.view.window?.windowScene,
+                  scene.activationState == .foregroundActive else { return }
+            if #available(iOS 18.0, *) {
+                AppStore.requestReview(in: scene)
+            } else if #available(iOS 14.0, *) {
+                SKStoreReviewController.requestReview(in: scene)
+            }
+        }
+    }
 }

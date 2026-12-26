@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BottomNav } from "@/components/BottomNav";
 import { useMedication, useOralDoseMigration, useUser } from "@/hooks/useMedication";
+import { tabVisit } from "@/lib/nativeReview";
 import { initGA, pageView } from "@/lib/analytics";
 import { subscriptionService } from "@/services/subscriptionService";
 import { isAndroidCapacitor, isIosCapacitor, isNativeCapacitor } from "@/utils/capacitor";
@@ -164,6 +165,15 @@ function AppRoutes() {
   const { medication } = useMedication();
   const [location] = useLocation();
   useOralDoseMigration();
+  const previous = useRef(location);
+  const established = !!medication;
+  useEffect(() => {
+    const from = previous.current;
+    previous.current = location;
+    const tabs = ["/", "/weight", "/calendar", "/med-info", "/settings"];
+    if (!established || from === location || !tabs.includes(from) || !tabs.includes(location)) return;
+    return tabVisit(location === "/");
+  }, [location, established]);
 
   const isOnboarding = location === "/onboarding";
 
