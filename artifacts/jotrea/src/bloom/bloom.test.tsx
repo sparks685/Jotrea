@@ -254,3 +254,53 @@ describe('Joti Plus collection',()=>{
   v.rerender(renderHome());expect(screen.queryByText('Monthly recap')).toBeNull();expect(screen.getByText('Logged at 09:30')).toBeTruthy();
  });
 });
+
+describe('Joti interaction safety', () => {
+  it('greets and reacts to a garden selection without adding records',()=>{
+    localStorage.setItem(key,JSON.stringify(base));
+    localStorage.setItem('jotrea_joti_visit','2026-12-21');
+    render(renderHome());
+    const friend = screen.getByRole('button',{name:'Say hello to Joti'});
+    expect(friend.querySelector('[data-arrival="return"]')).toBeTruthy();
+    fireEvent.click(friend);
+    expect(screen.getByText('Hi, friend!')).toBeVisible();
+    fireEvent.click(screen.getByRole('button',{name:/Open Monday,/}));
+    expect(document.querySelector('[data-response="garden"]')).toBeTruthy();
+    expect(document.activeElement?.getAttribute('aria-label')).toContain('Monday');
+    expect(localStorage.getItem(key)).toBe(JSON.stringify(base));
+    expect(localStorage.getItem('jotrea_doses')).toBeNull();
+    expect(localStorage.getItem('jotrea_joti_celebration')).toBeNull();
+  });
+  it('suppresses motion on request while retaining saved status and undo',()=>{
+    localStorage.setItem(key,JSON.stringify(base));
+    render(<>{renderHome()}<BloomSettings/></>);
+    fireEvent.click(screen.getByLabelText('Bloom animations'));
+    expect(document.querySelector('.jb[data-still=true]')).toBeTruthy();
+    click('Log all 2 remaining');click('Yes, log all');
+    expect(document.querySelector('.jb-confetti')).toBeNull();
+    expect(screen.getByText('2 of 2 logged')).toBeVisible();
+    click('Undo');expect(screen.getByText('Check-in removed.')).toBeVisible();
+  });
+  it('also honors system reduce motion even with animations enabled',()=>{
+    vi.stubGlobal('matchMedia',()=>({matches:true}));
+    try {
+      localStorage.setItem(key,JSON.stringify(base));render(renderHome());
+      expect(document.querySelector('.jb[data-still=true]')).toBeTruthy();
+      click('Log all 2 remaining');click('Yes, log all');
+      expect(document.querySelector('.jb-confetti')).toBeNull();
+    } finally {vi.unstubAllGlobals()}
+  });
+  it('acknowledges successful saves but not a silently dropped check-in',()=>{
+    localStorage.setItem(key,JSON.stringify(base));render(renderHome());
+    const spy=vi.spyOn(Storage.prototype,'setItem').mockImplementationOnce(()=>{});
+    try {
+      click('Log all 2 remaining');click('Yes, log all');
+      expect(screen.getByRole('alert')).toHaveTextContent('Not saved');
+      expect(document.querySelector('.jb-confetti,[data-ack=true]')).toBeNull();
+      expect(localStorage.getItem('jotrea_joti_celebration')).toBeNull();
+    } finally {spy.mockRestore()}
+    click('Cancel'); fireEvent.click(screen.getAllByText('Log')[0]);
+    expect(document.querySelector('[data-response=saved]')).toBeTruthy();
+    expect(screen.getByText('1 of 2 logged')).toBeVisible();
+  });
+});

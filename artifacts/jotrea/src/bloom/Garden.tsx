@@ -40,7 +40,7 @@ export function Garden({
             style={{
               left: `${7 + ((i * 13) % 45)}%`,
               top: `${132 + ((i * 29) % 52)}px`,
-              animationDelay: `${i * -0.7}s`,
+              animationDelay: `${i * 0.06}s`,
             }}
           >
             <path

@@ -11,8 +11,8 @@ import { IMG } from "./Art";
 import { dayRecord } from "./records";
 import { useBloom, useLocalToday } from "./useBloom";
 
-const shirts = ["Cream", "Mint", "Iris"];
-const gardens = ["Meadow", "Sunset", "Lilac"];
+export const shirts = ["Cream", "Mint", "Iris"];
+export const gardens = ["Meadow", "Sunset", "Lilac"];
 const skies = [
   ["#a9def0", "#ddf3e6", "#91cf87", "#72bd7c"],
   ["#ffbea6", "#fff5ce", "#e99e66", "#d27d77"],
@@ -188,6 +188,7 @@ export function Monthly() {
         </button>
       </div>
       <div aria-live="polite" aria-atomic="true" className="space-y-2">
+          <div key={prefix} className="jb-month space-y-2">
         <span className="sr-only">{format(month, "MMMM yyyy")}</span>
         <p>
           <strong>Bloom</strong> ·{" "}
@@ -209,6 +210,7 @@ export function Monthly() {
           All trackers on this device. Pillbox check-ins never count as dose
           records.
         </p>
+        </div>
       </div>
     </details>
   );

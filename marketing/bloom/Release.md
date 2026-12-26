@@ -4,9 +4,15 @@
 
 ## Verified here
 
-- 607 Vitest + 28 Node checks passed; five offline package-checker tests passed separately; workspace type checking passed. The prior marketing pass recorded five capture and two scorecard checks; those are separate from this app run. Scope includes simulated onboarding/return, free history, setup and skip, cabinet review, local saves/remount, undo, correction and calendar rollover, celebration limits, monthly totals, expiry/restore and cancellation mocks, platform identifiers and deferred native review timing. This does not verify physical motion, delivery, billing or plugin execution.
+- 613 Vitest + 28 Node checks passed; five offline package-checker tests passed separately; workspace type checking passed. Five capture and two scorecard checks also passed. Scope includes simulated onboarding/return, free history, setup and skip, cabinet review, local saves/remount, undo, correction and calendar rollover, celebration limits, monthly totals, expiry/restore and cancellation mocks, platform identifiers and deferred native review timing. This does not verify physical motion, delivery, billing or plugin execution.
 - Root-base Vite production build copied to iOS and Android preparation completed. Each packaged assets directory matched its build. Both contain all 12 Joti images, monthly recap, welcome, local milestones and review bridge calls. Source checks cover explicit native registration. Neither JS bundle contained the GA loader. Local Speed Insights script requests failed in the browser preview; that is not a network audit of a signed app.
 - All panels: the shared compiled UI in browser frames with isolated fictional data, November 14 demo date. Phone views are shared between stores, not iPhone or Android device proof. Tablet views use the wider layout. The garden panel was captured separately at its revised height to include the recap and every weekday. The appearances shown are free defaults. Panels 5–6 explicitly label Plus. Wardrobe and monthly recap appear in the copy, not as free screenshot promises. Each listing field passed its character cap.
+
+## Joti and Plus
+
+- Browser inspection: light 390px Plus, dark 820px Lilac garden, 320px example recap, 375px Home pillbox and 375px dark Plus in the app shell with Bloom animations off. Used isolated fictional state. Preview taps, member tools, separate counts, interrupted writes, motion preferences and store states were also tested in simulation. The final mobile web copies include the new greeting and Android retains its legacy gradient fallback.
+- The Home panels show settled poses, not transitions. The existing pillbox, garden and separate tracker artwork, layout and captions at rest are unchanged. No panel shows the Plus purchase screen. Retained the existing captures; no store edits.
+- On physical devices test the first hello, return, paw tap, garden focus and save with haptics and motion toggled independently. Confirm tap-only interactions never add records. Check large text and both legal links, including return to the selected plan, before approving checkout. Compare the browser preview with older Android WebView rendering in both themes.
 
 ## Setup and privacy evidence
 

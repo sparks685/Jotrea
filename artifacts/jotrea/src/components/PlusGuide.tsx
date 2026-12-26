@@ -27,10 +27,12 @@ export function PlusGuide({ freeConfirmed, subscription, hasDose, busy }: GuideP
   const mayIntroduce = useRef(hasDose);
   useEffect(() => {
     const cancel = () => { mayIntroduce.current = false; };
+    window.addEventListener("click", cancel, true);
     window.addEventListener("pointerdown", cancel, true);
     window.addEventListener("keydown", cancel, true);
     window.addEventListener("scroll", cancel, true);
     return () => {
+      window.removeEventListener("click", cancel, true);
       window.removeEventListener("pointerdown", cancel, true);
       window.removeEventListener("keydown", cancel, true);
       window.removeEventListener("scroll", cancel, true);

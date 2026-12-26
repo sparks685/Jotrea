@@ -82,3 +82,39 @@ it.each(['trial','active'] as const)('matches Google Play subscription and base 
     await buy();expect(flags()).toEqual(['offers',state==='trial'?'trial':'activePurchase']);
   } finally {annual.id=original;actions.platform='ios';localStorage.clear()}
 });
+
+it('previews real looks and a separate sample recap without writes or purchase',()=>{
+  const saved = JSON.stringify({shirt:2,garden:1});
+  localStorage.setItem('jotrea_bloom_style',saved);
+  actions.purchase.mockClear();actions.restore.mockClear();
+  render(<Plus/>);
+  fireEvent.click(screen.getByRole('button',{name:'Mint'}));
+  expect(screen.getByRole('img').getAttribute('src')).toContain('mint-hello.webp');
+  fireEvent.click(screen.getByRole('button',{name:'Gardens'}));
+  fireEvent.click(screen.getByRole('button',{name:'Lilac'}));
+  expect(screen.getByText(/Mint tee & Lilac sky/)).toBeVisible();
+  expect(screen.getByRole('img').getAttribute('src')).toContain('mint-garden.webp');
+  fireEvent.click(screen.getByRole('button',{name:'Monthly'}));
+  expect(screen.getByText(/Example month/)).toBeVisible();
+  expect(screen.getByText(/counted separately/)).toBeVisible();
+  expect(localStorage.getItem('jotrea_bloom_style')).toBe(saved);
+  expect(localStorage.getItem('jotrea_bloom_v1')).toBeNull();
+  expect(screen.getByRole('link',{name:'Privacy Policy'})).toBeVisible();
+  expect(screen.getByRole('link',{name:'Terms of Service'})).toBeVisible();
+  expect(actions.purchase).not.toHaveBeenCalled();expect(actions.restore).not.toHaveBeenCalled();
+  localStorage.clear();
+});
+
+it('gives members access to actual looks, history and visit tools without a checkout',()=>{
+  actions.active=true;
+  try {
+    localStorage.setItem('jotrea_user',JSON.stringify({subscription:'premium',units:'lbs',name:'Test'}));
+    render(<Plus/>);
+    fireEvent.click(screen.getByText('Monthly recap'));
+    expect(screen.getByText(/No doses recorded/)).toBeVisible();
+    fireEvent.click(screen.getByText('Joti’s wardrobe & garden · Plus'));
+    expect(screen.getByText('Save look')).toBeVisible();
+    expect(screen.getByRole('button',{name:'Visit Notes'})).toBeVisible();
+    expect(screen.queryByTestId('button-start-plus')).toBeNull();
+  } finally {actions.active=false;localStorage.clear()}
+});

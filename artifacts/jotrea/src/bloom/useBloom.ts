@@ -35,6 +35,7 @@ export function useBloom() {
     try {
       const newValue = JSON.stringify(next);
       localStorage.setItem(KEY, newValue);
+      if (read() !== newValue) throw Error("Check-in not persisted");
       window.dispatchEvent(new StorageEvent("storage", { key: KEY, newValue }));
       setError("");
       return true;

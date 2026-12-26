@@ -475,7 +475,7 @@
   position: absolute;
   width: 23px;
   height: 19px;
-  animation: jb-flutter 3.2s ease-in-out infinite alternate;
+  animation: jb-flutter 1.2s ease-in-out 2 alternate;
 }
 @keyframes jb-flutter {
   from {
@@ -879,21 +879,10 @@
   flex-wrap: wrap;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .jb-wave {
-    animation: jb-wave 1.25s ease-in-out;
-    transform-origin: 50% 85%;
-  }
+  .jb .jb-lid { transition: transform .42s cubic-bezier(.26,1.24,.46,1); }
+  .jb .is-open .jb-well i { animation: joti-pop .34s .12s ease-out backwards; }
+  .jb .jb-status p[data-ack=true], .jb-tick { animation: joti-pop .32s ease-out; }
+  .jb-recap p, .jb-month { animation: jb-unfold .3s ease-out; }
+  .jb-bed button:active .jb-plant { rotate:-6deg; transform-origin:bottom; }
 }
-@keyframes jb-wave {
-  0%,
-  100% {
-    rotate: 0deg;
-  }
-  30%,
-  70% {
-    rotate: -6deg;
-  }
-  50% {
-    rotate: 4deg;
-  }
-}
+@keyframes jb-unfold {from{opacity:.25;translate:0 -4px}}

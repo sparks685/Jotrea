@@ -1,3 +1,7 @@
+import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { motionKey } from "@/bloom/Settings";
+import { PlusPreview } from "@/components/PlusPreview";
+import { Monthly, Studio, useStyle } from "@/bloom/Studio";
 import { milestone } from "@/lib/milestones";
 import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronLeft, Crown, Loader2, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
@@ -39,6 +43,8 @@ const BENEFITS = [
 
 export default function Plus() {
   const { user } = useUser();
+  const [animated] = useLocalStorage(motionKey, true);
+  const { plus: canUseBloom } = useStyle(user);
   const [, setLocation] = useLocation();
   const { products, status, loading, pending, error, purchase, restore, refresh } = useSubscription();
   const { isActive: hasReviewerAccess } = useReviewerAccess();
@@ -108,7 +114,8 @@ export default function Plus() {
   };
 
   return (
-    <PageContainer className="space-y-4">
+    <PageContainer className={`plus-page mx-auto w-full max-w-2xl space-y-4${animated ? "" : " plus-still"}`}>
+      <div className="flex items-center justify-between">
       <button
         type="button"
         className="flex min-h-11 items-center gap-0.5 rounded-xl px-2 text-sm font-semibold text-foreground transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -119,15 +126,10 @@ export default function Plus() {
         <ChevronLeft size={22} aria-hidden="true" />
         Settings
       </button>
-      <section className="plus-hero overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-primary/70">
-        <div className="plus-intro">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
-            <Crown size={18} aria-hidden /> Jotrea Plus
-          </div>
-          <Sparkles className="plus-glint" size={48} strokeWidth={1.5} aria-hidden />
-          <h1>More insight. <br />Less to remember.</h1>
-          <p className="text-sm leading-relaxed">Keep your medications organized, prepare for appointments and share your progress with your care team.</p>
-        </div>
+        <button className="min-h-11 px-2 text-sm font-semibold" onClick={() => setLocation("/")}>Back to Home</button>
+      </div>
+      <section className="plus-hero plus-showcase border border-border bg-gradient-to-br from-primary to-primary/70" aria-label="Explore Plus">
+        <PlusPreview />
       </section>
 
       {isPlus && (
@@ -142,11 +144,23 @@ export default function Plus() {
             {!reviewerOnly && (status.expiresAt || user.subscriptionExpiresAt) &&
               ` Access through ${new Date(status.expiresAt ?? user.subscriptionExpiresAt!).toLocaleDateString()}.`}
           </p>
+          <div className="plus-shortcuts">
+            <button onClick={() => setLocation("/medication-cabinet")}>Medication Cabinet</button>
+            <button onClick={() => setLocation("/visit-notes")}>Visit Notes</button>
+            <button onClick={() => setLocation("/visit-summary")}>Visit Summary</button>
+          </div>
+          {canUseBloom && <><Studio user={user}/><Monthly /></>}
         </div>
       )}
 
-      <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
-        <h2 className="font-bold text-foreground">Everything in Plus</h2>
+      <section className="plus-comparison rounded-3xl border border-border bg-card p-5 shadow-sm">
+        <h2 className="font-bold text-foreground">What’s included</h2>
+        <div className="plus-free">
+          <h3>Free</h3>
+          <p>One medication and reminder, weight and symptom tracking, and your full in-app history.</p>
+          <p>Bloom’s weekly pillbox, check-ins, garden and weekly recap.</p>
+        </div>
+        <h3 className="flex items-center gap-2"><Crown size={16} aria-hidden/>Plus adds</h3>
         <div className="mt-3 space-y-2">
           {benefits.map((benefit) => (
             <div key={benefit} className="flex gap-3 text-sm text-foreground">
@@ -157,16 +171,18 @@ export default function Plus() {
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
       {!paidSubscriptionActive && (
         <div className="space-y-3">
+          <h2 className="font-bold text-lg">Choose a plan</h2>
           {loading ? (
             <div className="flex justify-center py-7" data-testid="status-products-loading" role="status">
               <Loader2 className="animate-spin" /><span className="sr-only">Checking your plans…</span>
             </div>
           ) : !selectedPlan ? (
-            <Button variant="outline" className="w-full" disabled={pending} onClick={() => void refresh()}>Reload plans</Button>
+            native ? <Button variant="outline" className="w-full" disabled={pending} onClick={() => void refresh()}>Reload plans</Button>
+              : <p className="text-sm text-muted-foreground">Open Jotrea on iOS or Android to see local prices and available offers.</p>
           ) : (
             <>
               {sortedProducts.map(product => {
@@ -209,7 +225,7 @@ export default function Plus() {
       )}
 
       {error && (
-        <p className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-xs text-destructive" data-testid="status-subscription-error">
+        <p role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-xs text-destructive" data-testid="status-subscription-error">
           {error}
         </p>
       )}
@@ -226,6 +242,10 @@ export default function Plus() {
       <p className="text-center text-xs text-muted-foreground">
         Basic medication, weight, symptom and history tracking, plus one reminder, remain free.
       </p>
+      <div className="flex flex-wrap justify-center gap-x-5 text-xs underline underline-offset-4">
+        <a className="py-4" target="_blank" rel="noreferrer" href="https://jotrea.carrd.co">Privacy Policy</a>
+        <a className="py-4" target="_blank" rel="noreferrer" href="https://jotrea.carrd.co">Terms of Service</a>
+      </div>
     </PageContainer>
   );
 }

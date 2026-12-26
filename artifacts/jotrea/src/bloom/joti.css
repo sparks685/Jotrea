@@ -1,0 +1,162 @@
+.joti-friend {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 40%;
+  background: none;
+  touch-action: manipulation;
+}
+.jb-joti .joti-friend {
+  height: 188px;
+}
+.joti-body {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 85%;
+  pointer-events: none;
+}
+.joti-paw {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.joti-reply {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.joti-reply span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  white-space: nowrap;
+  border-radius: 20px;
+  color: #70234c;
+  background: #fff6fa;
+  font-size: 13px;
+  font-weight: bold;
+  box-shadow: 0 3px 12px #50284e1f;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .joti-body[data-arrival] {
+    animation: joti-sway 1.05s ease-in-out;
+  }
+  .joti-body[data-arrival="first"] {
+    animation: joti-arrive 1s ease-out;
+  }
+  .joti-body[data-arrival="return"] {
+    animation: joti-return 0.95s ease-out;
+  }
+  /* The raised paw pivots at the cuff. At rest the original portrait is intact. */
+  .joti-body[data-arrival]:has(.joti-paw) img:first-child {
+    animation: joti-cut 1.05s linear;
+  }
+  .joti-body[data-arrival] .joti-paw {
+    clip-path: polygon(0 27%, 29% 31%, 29% 40%, 31% 46%, 29% 55%, 0 55%);
+    transform-origin: 29% 49%;
+    animation: joti-wave 1.05s ease-in-out;
+  }
+  .joti-body[data-response="saved"] {
+    animation: joti-nod 0.5s ease-in-out;
+  }
+  .joti-body[data-response="garden"] {
+    animation: joti-return 0.8s ease-out;
+  }
+  .joti-body[data-tap="true"] {
+    animation: joti-return 0.65s ease-out;
+  }
+  .joti-reply span {
+    animation: joti-pop 0.4s ease-out;
+  }
+}
+@keyframes joti-cut {
+  0%,
+  100% {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 55%,
+      29% 55%,
+      31% 46%,
+      29% 40%,
+      29% 31%,
+      0 27%
+    );
+  }
+}
+@keyframes joti-wave {
+  0%,
+  100% {
+    visibility: visible;
+    rotate: 0deg;
+  }
+  25%,
+  65% {
+    rotate: -13deg;
+  }
+  45%,
+  80% {
+    rotate: 9deg;
+  }
+}
+@keyframes joti-sway {
+  30% {
+    rotate: -5deg;
+  }
+  65% {
+    rotate: 4deg;
+  }
+}
+@keyframes joti-return {
+  25% {
+    translate: 0 -7px;
+    rotate: 6deg;
+  }
+  58% {
+    rotate: -4deg;
+  }
+}
+@keyframes joti-arrive {
+  from {
+    scale: 0.8;
+    translate: 0 10px;
+  }
+  40% {
+    scale: 1.05;
+    rotate: -5deg;
+  }
+  70% {
+    rotate: 3deg;
+  }
+}
+@keyframes joti-pop {
+  from {
+    scale: 0.8;
+    opacity: 0;
+  }
+  65% {
+    scale: 1.05;
+  }
+}
+@keyframes joti-nod {
+  45% {
+    scale: 1.025 0.95;
+    translate: 0 3px;
+  }
+}
+
+.jb[data-still="true"] *,
+.plus-still .plus-showcase *,
+.plus-still .jb-month {
+  animation: none !important;
+  transition: none !important;
+}

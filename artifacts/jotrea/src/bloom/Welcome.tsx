@@ -1,9 +1,9 @@
-import { portrait } from "./Studio";
+import { Joti } from "./Joti";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { useEffect, useState } from "react";
 import { Leaf, Snowflake, Sun, Flower2 } from "lucide-react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { IMG, POSES } from "./Art";
+
 
 const invitation = "jotrea_joti_intro";
 export function inviteJoti() {
@@ -18,10 +18,12 @@ export function inviteJoti() {
   }
 }
 export function Welcome({
+  reduced,
   shirt,
   start,
   hide,
 }: {
+  reduced?: boolean;
   shirt: number;
   start: () => void;
   hide: () => void;
@@ -42,12 +44,8 @@ export function Welcome({
       }
   }, [intro]);
   return (
-    <section className="jb jb-intro" aria-label="Bloom pillbox">
-      <img
-        className="jb-wave"
-        src={portrait(shirt, "hello")}
-        alt={POSES.hello}
-      />
+    <section data-still={reduced} className="jb jb-intro" aria-label="Bloom pillbox">
+      <Joti shirt={shirt} pose="hello" greeting={intro ? "first" : "hello"} />
       <div>
         <h2>{intro ? "Hi, I’m Joti!" : "Bloom pillbox"}</h2>
         <p>

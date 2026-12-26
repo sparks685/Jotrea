@@ -1,4 +1,5 @@
-import { portrait, useStyle, Monthly } from "./Studio";
+import { Joti } from "./Joti";
+import { useStyle, Monthly } from "./Studio";
 import { milestone } from "@/lib/milestones";
 import { useEffect, useRef, useState } from "react";
 import { addWeeks, format, getISODay, parseISO } from "date-fns";
@@ -18,11 +19,11 @@ import { removeExpiredCachedPlus } from "@/utils/subscriptionState";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useCompanionMedications } from "@/hooks/useMedication";
 import type { UserData, MedicationData, CabinetMedication } from "@/types";
-import { BloomHalo, Confetti, DAYS, IMG, POSES, SLOTS, tint } from "./Art";
+import { BloomHalo, Confetti, DAYS, SLOTS, tint } from "./Art";
 import { Welcome, Recap, Seasonal, useGreeting } from "./Welcome";
 import { Garden } from "./Garden";
 import { Setup } from "./Setup";
-import { visibilityKey, hapticKey } from "./Settings";
+import { visibilityKey, hapticKey, motionKey } from "./Settings";
 import { useBloom, useLocalToday } from "./useBloom";
 import {
   blank,
@@ -108,7 +109,8 @@ function Week({
     "jotrea_medication_cabinet",
     [],
   );
-  const [reduced, reduce] = useState(
+  const [animated] = useLocalStorage(motionKey, true);
+  const [systemReduced, reduce] = useState(
     () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
   );
   useEffect(() => {
@@ -117,7 +119,14 @@ function Week({
     media?.addEventListener?.("change", sync);
     return () => media?.removeEventListener?.("change", sync);
   }, []);
+  const reduced = !animated || systemReduced;
   const lock = useRef(0);
+  const [reaction, reactTo] = useState<"garden" | "saved" | undefined>();
+  useEffect(() => {
+    if (!reaction) return;
+    const timer = setTimeout(() => reactTo(undefined), 950);
+    return () => clearTimeout(timer);
+  }, [reaction]);
   const panel = useRef<HTMLDivElement>(null);
   const { plus, saved } = useStyle(user);
   const { companions } = useCompanionMedications();
@@ -163,6 +172,7 @@ function Week({
     return () => clearTimeout(t);
   }, [burst]);
   function choose(key: string) {
+    reactTo(undefined);
     time("");
     select(key);
     open(true);
@@ -193,7 +203,13 @@ function Week({
       new Date(),
       correction,
     );
-    if (!save(next) || !next) return;
+    if (!save(next) || !next) {
+      lock.current = 0;
+      say("");
+      reactTo(undefined);
+      celebrate(false);
+      return;
+    }
     edit("");
     confirm(false);
     time("");
@@ -202,8 +218,8 @@ function Week({
     setUndo(fresh ? ids : []);
     const finished = dayRecord(next, selected).stage === 4;
     const celebrateToday =
-      fresh && finished && selected === today && celebrated !== today;
-    if (celebrateToday) markCelebrated(today);
+      fresh && finished && selected === today && celebrated !== today && markCelebrated(today);
+    reactTo(value && !celebrateToday ? "saved" : undefined);
     celebrate(celebrateToday);
     open(!finished);
     say(
@@ -215,10 +231,7 @@ function Week({
             ? "A flower opened for your check-ins."
             : `Saved · ${value}`,
     );
-    if (celebrateToday)
-      panel.current?.scrollIntoView?.({
-        behavior: reduced ? "auto" : "smooth",
-      });
+
     if (fresh && haptics && isNativeCapacitor())
       void Haptics.impact({ style: ImpactStyle.Light }).catch(() =>
         console.warn("Bloom haptics unavailable"),
@@ -268,6 +281,7 @@ function Week({
     return (
       <>
         <Welcome
+          reduced={reduced}
           shirt={saved.shirt}
           start={() => configure(true)}
           hide={hide}
@@ -281,7 +295,7 @@ function Week({
     else choose(dates[i]);
   };
   return (
-    <div className="jb" ref={panel}>
+    <div className="jb" data-still={reduced} ref={panel}>
       {dialog}
       <section className="jb-top" aria-label="Bloom" style={tint(day)}>
         <div className="jb-line">
@@ -322,20 +336,14 @@ function Week({
                     : { scale: 1, y: 0 }
               }
               transition={
-                burst
+                reduced ? {duration:0} : burst
                   ? { duration: 1.1 }
                   : { type: "spring", stiffness: 260, damping: 16 }
               }
             >
-              <img
-                className={
-                  pose === "hello" && selected === today ? "jb-wave" : undefined
-                }
-                src={portrait(saved.shirt, pose)}
-                alt={POSES[pose]}
-                width={460}
-                height={460}
-              />
+              <Joti shirt={saved.shirt} pose={pose}
+                greeting={selected === today && !burst && !current.done && !message && !reaction ? returning ? "return" : "hello" : undefined}
+                response={reaction} />
             </motion.div>
           </div>
           <div className="jb-words">
@@ -450,7 +458,7 @@ function Week({
             })}
           </div>
           <div className="jb-status">
-            <p role="status">
+            <p role="status" data-ack={reaction === "saved" || burst}>
               {message ||
                 (future
                   ? "Preview only · future date"
@@ -588,7 +596,9 @@ function Week({
         week={week}
         onPick={(i) => {
           choose(dates[i]);
-          panel.current?.scrollIntoView({
+          reactTo("garden");
+          panel.current?.querySelectorAll<HTMLButtonElement>(".jb-cell")[i]?.focus({preventScroll:true});
+          panel.current?.scrollIntoView?.({
             behavior: reduced ? "auto" : "smooth",
           });
         }}
