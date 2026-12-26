@@ -146,6 +146,7 @@ function Week({
     return () => clearTimeout(t);
   }, [burst]);
   function choose(key: string) {
+    time("");
     select(key);
     open(true);
     pick(activePeriod(key));

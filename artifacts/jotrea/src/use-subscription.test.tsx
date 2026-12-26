@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { UserData } from "@/types";
 
@@ -50,4 +50,20 @@ describe("useSubscription", () => {
       trialEndDate: "2026-09-09T00:00:00.000Z",
     });
   });
+});
+it('keeps free access when checkout is cancelled and lets a later restore succeed',async()=>{
+  vi.clearAllMocks();
+  getProducts.mockResolvedValue([]);
+  getStatus.mockResolvedValue({state:'free',isPlus:false});
+  purchase.mockRejectedValueOnce(new Error('Purchase cancelled'));
+  restore.mockResolvedValueOnce({state:'active',isPlus:true});
+  const {result}=renderHook(()=>useSubscription());
+  await waitFor(()=>expect(result.current.loading).toBe(false));
+  await act(async()=>{await expect(result.current.purchase('monthly')).rejects.toThrow('cancelled')});
+  expect(result.current.pending).toBe(false);
+  expect(result.current.status.isPlus).toBe(false);
+  expect(setUser).toHaveBeenCalledTimes(1);
+  await act(async()=>{await result.current.restore()});
+  expect(result.current.error).toBeNull();
+  expect(result.current.status.isPlus).toBe(true);
 });

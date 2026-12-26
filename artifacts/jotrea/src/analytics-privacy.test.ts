@@ -72,7 +72,8 @@ describe("analytics privacy boundary", () => {
       ts.forEachChild(node, visit);
     }
     visit(source);
-    expect(calls).toHaveLength(2);
+    // Standard and custom onboarding now share one completion call.
+    expect(calls).toHaveLength(file === "pages/Onboarding.tsx" ? 1 : 2);
     for (const call of calls) {
       expect(call.arguments).toHaveLength(1);
       expect(ts.isStringLiteral(call.arguments[0]) && call.arguments[0].text).toBe(event);

@@ -41,22 +41,6 @@ const STEPS_BY_ACTIVITY: Record<string, number> = {
   very_active: 10000,
 };
 
-/** Seed only the user's real starting weight on their GLP-1 start date. */
-function seedStartingWeight(
-  currentWeight: number,
-  startDateGlp: string,
-  setWeights: (v: any) => void
-) {
-  if (!Number.isFinite(currentWeight) || currentWeight <= 0) return;
-  setWeights([
-    {
-      id: "w0",
-      date: startDateGlp || format(new Date(), "yyyy-MM-dd"),
-      weight: currentWeight,
-    },
-  ]);
-}
-
 // BODY_SVG replaced by inline SVG in the injection site section
 
 const stepVariants = {
@@ -68,7 +52,7 @@ const ease = [0.4, 0, 0.2, 1] as const;
 
 // ── Shared micro-components ────────────────────────────────────────────────
 const BackBtn = ({ onBack }: { onBack: () => void }) => (
-  <button onClick={onBack} className="w-10 h-10 rounded-full bg-card border border-border shadow-sm flex items-center justify-center hover:bg-muted/60 transition-all active:scale-95">
+  <button aria-label="Back" onClick={onBack} className="w-10 h-10 rounded-full bg-card border border-border shadow-sm flex items-center justify-center hover:bg-muted/60 transition-all active:scale-95">
     <ChevronLeft size={20} className="text-foreground" />
   </button>
 );
@@ -81,7 +65,7 @@ const StepBadge = ({ icon }: { icon: React.ReactNode }) => (
 
 const ContinueBtn = ({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: React.ReactNode }) => (
   <Button
-    className="w-full h-14 rounded-2xl text-base font-bold shadow-lg text-white mt-8 disabled:opacity-40 disabled:cursor-not-allowed"
+    className="w-full h-14 rounded-2xl text-base font-bold shadow-lg text-[#1A1D3D] mt-8 disabled:opacity-40 disabled:cursor-not-allowed"
     style={{ backgroundColor: BRAND }}
     disabled={disabled}
     onClick={onClick}
@@ -277,20 +261,24 @@ export default function Onboarding() {
       waterGoalCups: 8,
       proteinGoalG,
       stepsGoal,
-      subscription: "free" as const,
+      subscription: user.subscription ?? "free",
+      subscriptionProductId: user.subscriptionProductId,
+      subscriptionExpiresAt: user.subscriptionExpiresAt,
+      trialEndDate: user.trialEndDate,
     };
     setMedication(med);
-    if (isCustomMed) {
-      setUser(completedUser);
-      seedStartingWeight(cw, startDateGlp, setWeights);
-      trackEvent("onboarding_complete");
-      completedRef.current = true;
-    } else {
-      setUser(completedUser);
-      seedStartingWeight(cw, startDateGlp, setWeights);
-      trackEvent("onboarding_complete");
-      completedRef.current = true;
-    }
+    setUser(completedUser);
+    // A returning user may still have history even if their tracker was lost.
+    const today = format(new Date(), "yyyy-MM-dd");
+    setWeights((previous) => {
+      if (!Array.isArray(previous) || previous.length) return previous;
+      const current = { id: "w0", date: today, weight: cw };
+      return startDateGlp && startDateGlp < today
+        ? [{ id: "w-start", date: startDateGlp, weight: sw }, current]
+        : [current];
+    });
+    trackEvent("onboarding_complete");
+    completedRef.current = true;
     return true;
   };
 
@@ -390,16 +378,16 @@ export default function Onboarding() {
           </div>
         </div>
 
-      <div className="w-full max-w-[480px] flex-1 flex flex-col min-h-0 relative">
+      <div className="w-full max-w-[480px] flex-1 flex flex-col min-h-0 relative overflow-y-auto [&>.justify-center]:shrink-0 [&>.justify-center]:basis-auto">
       <AnimatePresence mode="wait" initial={false} custom={direction}>
 
         {/* ─── Step 0: Welcome ─────────────────────────────────────── */}
         {step === 0 && !showTrackerNotice && (
           <motion.div key="s0" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
-            className="flex-1 flex flex-col items-center justify-center px-7 text-center gap-7">
+            className="flex-1 flex flex-col items-center justify-center px-7 text-center gap-7 py-4 [@media(max-height:650px)]:gap-3 [@media(max-height:650px)]:py-2">
 
             <div className="space-y-3">
-              <div className="w-24 h-24 rounded-[28px] flex items-center justify-center mx-auto shadow-2xl"
+              <div className="w-24 h-24 [@media(max-height:650px)]:size-14 rounded-[28px] flex items-center justify-center mx-auto shadow-2xl"
                 style={{ background:`linear-gradient(135deg, #e8b989, ${BRAND})`, boxShadow:`0 20px 60px ${BRAND}45` }}>
                 <Syringe size={42} className="text-white" strokeWidth={1.8} />
               </div>
@@ -413,7 +401,7 @@ export default function Onboarding() {
                 { icon:<CheckCircle2 size={15}/>, text:"Track doses effortlessly" },
                 { icon:<TrendingDown size={15}/>, text:"Monitor your weight progress" },
                 { icon:<Bell size={15}/>, text:"Dose tracking & scheduling" },
-                { icon:<Heart size={15}/>, text:"Pharmacist-curated guidance" },
+                { icon:<Heart size={15}/>, text:"Record symptoms and notes" },
               ].map(item => (
                 <div key={item.text} className="flex items-center gap-3">
                   <div className="w-7 h-7 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background:`${BRAND}18`, color:BRAND }}>{item.icon}</div>
@@ -423,11 +411,11 @@ export default function Onboarding() {
             </div>
 
             <p className="text-xs text-muted-foreground">
-              ★★★★★&nbsp; Designed alongside pharmacists
+              Created by a pharmacist
             </p>
 
             <div className="w-full max-w-xs">
-              <Button className="w-full h-14 rounded-2xl text-base font-bold text-white shadow-xl"
+              <Button className="w-full h-14 rounded-2xl text-base font-bold text-[#1A1D3D] shadow-xl"
                 style={{ backgroundColor:BRAND, boxShadow:`0 8px 32px ${BRAND}45` }}
                 onClick={() => { haptic(); setDirection(1); setShowTrackerNotice(true); }}>
                 Start Your Journey
@@ -640,12 +628,12 @@ export default function Onboarding() {
             <div className="space-y-5">
               <div className="space-y-2">
                 <label className="text-sm font-bold text-foreground">Starting Weight ({heightUnit==="imperial"?"lbs":"kg"})</label>
-                <Input type="number" value={startWeight} onChange={e=>setStartWeight(e.target.value)} placeholder={currentWeight}
+                <Input type="number" aria-label="Starting Weight" value={startWeight} onChange={e=>setStartWeight(e.target.value)} placeholder={currentWeight}
                   className="h-14 rounded-2xl text-lg px-4 bg-card shadow-sm border-border/60 font-bold" />
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-bold text-foreground">GLP-1 Start Date</label>
-                <Input type="date" value={startDateGlp} onChange={e=>setStartDateGlp(e.target.value)}
+                <Input type="date" aria-label="GLP-1 Start Date" value={startDateGlp} onChange={e=>setStartDateGlp(e.target.value)}
                   className="h-14 rounded-2xl text-base px-4 bg-card shadow-sm border-border/60" />
               </div>
             </div>
@@ -1134,7 +1122,7 @@ export default function Onboarding() {
                     </div>
 
                     <Button
-                      className="w-full h-14 rounded-2xl text-base font-bold shadow-lg text-white mt-2 disabled:opacity-40"
+                      className="w-full h-14 rounded-2xl text-base font-bold shadow-lg text-[#1A1D3D] mt-2 disabled:opacity-40"
                       style={{ backgroundColor:BRAND }}
                       disabled={!customBrand.trim()}
                       onClick={() => { haptic(); nav(11); }}>
@@ -1613,7 +1601,7 @@ export default function Onboarding() {
               </p>
             )}
 
-            <Button className="w-full h-14 rounded-2xl text-base font-bold text-white"
+            <Button className="w-full h-14 rounded-2xl text-base font-bold text-[#1A1D3D]"
               style={{ backgroundColor:BRAND, boxShadow:`0 8px 32px ${BRAND}45` }}
               onClick={() => nav(14)}>Let's Get Started →</Button>
           </motion.div>
@@ -1649,7 +1637,7 @@ export default function Onboarding() {
             <div className="w-full max-w-xs space-y-3">
               {isNotificationSupported() ? (
                 <>
-                  <Button className="w-full h-14 rounded-2xl text-base font-bold text-white shadow-xl"
+                  <Button className="w-full h-14 rounded-2xl text-base font-bold text-[#1A1D3D] shadow-xl"
                     style={{ backgroundColor:BRAND, boxShadow:`0 8px 32px ${BRAND}45` }}
                     onClick={async () => {
                       if (finishingRef.current) return;
@@ -1682,7 +1670,7 @@ export default function Onboarding() {
                   </Button>
                 </>
               ) : (
-                <Button className="w-full h-14 rounded-2xl text-base font-bold text-white shadow-xl"
+                <Button className="w-full h-14 rounded-2xl text-base font-bold text-[#1A1D3D] shadow-xl"
                   style={{ backgroundColor:BRAND, boxShadow:`0 8px 32px ${BRAND}45` }}
                   data-testid="onboarding-continue-btn"
                   onClick={() => {

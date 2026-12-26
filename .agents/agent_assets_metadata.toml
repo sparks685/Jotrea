@@ -806,3 +806,17 @@ mtime_ms = 1798280441756
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/1c0cec74-faf5-45c8-bfe2-ad3213afd011/df33309f-fde8-4e99-b1ff-202a2d64a7de"
 storage_version_token = "1798280456694506"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "DLe5rdGPJG8WSwgg6056X"
+uri = "file://marketing/Jotrea-release-audit.html"
+type = "html"
+title = "Jotrea release audit and device checklist"
+description = "Confirmed fixes, test evidence, remaining risks and iPhone and Android sign-off steps."
+logical_id = "128e48e6-f5e9-4a9a-b0b8-71e06ccecd6f"
+content_hash = "sha256:524e9bf540b4fe90f9d7dc8ef580bcb208e80d1bc3edb70d2a6626ebe2468446"
+size = 7097
+mtime_ms = 1798282255792
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/128e48e6-f5e9-4a9a-b0b8-71e06ccecd6f/21e1cbf3-dd9c-4df9-8315-8f842e3db01e"
+storage_version_token = "1798282261957405"
+content_type = "text/html"

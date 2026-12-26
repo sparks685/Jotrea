@@ -182,6 +182,15 @@ describe("Bloom Home", () => {
     fireEvent.click(screen.getByLabelText(/^Sunday, 1 of 2/));
     expect(screen.getByText("Logged at 12:30")).toBeTruthy();
   });
+  it("never carries a backdated time from one date into another", () => {
+    localStorage.setItem(key, JSON.stringify({plans:{"2026-12-21":routine()},logs:{}}));
+    render(renderHome());
+    fireEvent.click(screen.getByLabelText(/^Tuesday, 0 of 2/));
+    fireEvent.change(screen.getByLabelText("Check-in time"), {target:{value:"08:45"}});
+    fireEvent.click(screen.getByLabelText(/^Thursday, 0 of 2/));
+    expect((screen.getByLabelText("Check-in time") as HTMLInputElement).value).toBe("");
+    expect((screen.getAllByText("Log")[0] as HTMLButtonElement).disabled).toBe(true);
+  });
   it("does not overwrite invalid storage", () => {
     localStorage.setItem(key, "{");
     render(renderHome());

@@ -111,7 +111,7 @@ function renderApp() {
 // Flow driver — walks the real UI from Welcome to the final (step 14) screen
 // ---------------------------------------------------------------------------
 
-function advanceToFinalScreen() {
+function advanceToFinalScreen(historical = false) {
   // Step 0 → 1
   fireEvent.click(screen.getByText("Start Your Journey"));
   // Tracker-only notice
@@ -124,6 +124,10 @@ function advanceToFinalScreen() {
   // Step 3: measurements (Continue also seeds startWeight)
   fireEvent.click(screen.getByText("Continue"));
   // Step 4: start weight & date
+  if (historical) {
+    fireEvent.change(screen.getByLabelText("Starting Weight"), {target:{value:"215"}});
+    fireEvent.change(screen.getByLabelText("GLP-1 Start Date"), {target:{value:"2020-01-05"}});
+  }
   fireEvent.click(screen.getByText("Continue"));
   // Step 5: goal weight ruler
   fireEvent.click(screen.getByText("Continue"));
@@ -217,6 +221,22 @@ afterEach(() => {
 // ---------------------------------------------------------------------------
 
 describe("Onboarding completion – happy path", () => {
+  it("does not backdate the current measurement to the starting date", () => {
+    renderApp();
+    advanceToFinalScreen(true);
+    const rows=JSON.parse(localStorage.getItem("jotrea_weights")!);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({weight:215,date:"2020-01-05"});
+    expect(rows[1].weight).toBe(190);
+    expect(rows[1].date).not.toBe("2020-01-05");
+  });
+  it("preserves pre-existing measurement history during setup", () => {
+    const history=[{id:"old",date:"2020-01-02",weight:155}];
+    localStorage.setItem("jotrea_weights", JSON.stringify(history));
+    renderApp();
+    advanceToFinalScreen();
+    expect(JSON.parse(localStorage.getItem("jotrea_weights")!)).toEqual(history);
+  });
   it("'Maybe later' persists a valid medication and lands on the Dashboard route", () => {
     const memory = renderApp();
     advanceToFinalScreen();

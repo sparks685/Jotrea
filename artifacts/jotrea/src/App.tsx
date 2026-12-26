@@ -94,13 +94,11 @@ export class PageErrorBoundary extends Component<
 
 
 
-function ResetAndRedirect() {
-  const [, setLoc] = useLocation();
-  useEffect(() => {
-    localStorage.clear();
-    setLoc("/onboarding", { replace: true });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return null;
+// A new visit must not restart setup over an existing tracker. Once started,
+// let onboarding finish even though it saves the medication before the last step.
+function SetupEntry({ returning }: { returning: boolean }) {
+  const [alreadySetUp] = useState(returning);
+  return alreadySetUp ? <Redirect to="/" replace /> : <Onboarding />;
 }
 
 function RouteTracker() {
@@ -210,7 +208,7 @@ function AppRoutes() {
         >
           <PageErrorBoundary key={location}>
               <Switch>
-                <Route path="/onboarding"><Onboarding /></Route>
+                <Route path="/onboarding"><SetupEntry returning={!!medication} /></Route>
                 <Route path="/">
                   {!medication ? <Redirect to="/onboarding" /> : <Dashboard freeConfirmed={freeConfirmed} />}
                 </Route>
@@ -250,7 +248,7 @@ function AppRoutes() {
                   {!medication ? <Redirect to="/onboarding" /> : <VisitNoteDetail />}
                 </Route>
                 <Route path="/sources"><Sources /></Route>
-                <Route path="/reset"><ResetAndRedirect /></Route>
+                <Route path="/reset"><Redirect to="/" replace /></Route>
                 <Route component={NotFound} />
               </Switch>
             </PageErrorBoundary>
