@@ -426,7 +426,7 @@ it('lets Joti say hello before questions and exposes progress without vibration 
   localStorage.setItem('jotrea_bloom_haptics', 'false');
   localStorage.setItem('jotrea_bloom_motion', 'false');
   renderApp();
-  expect(screen.getByText('Created by a pharmacist')).toBeVisible();
+  expect(screen.getByText('Pharmacist-Founded')).toBeVisible();
   const bear = screen.getByRole('button', {name:'Say hello to Joti'});
   expect(bear.querySelector('img')).toHaveAttribute('src','/images/bloom/hello.webp');
   expect(bear.closest('[data-still=true]')).toBeTruthy();

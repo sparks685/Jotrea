@@ -7,7 +7,7 @@ Log GLP-1 doses, weight and symptoms. Check in with Joti’s weekly pillbox.
 ## Full description
 Open Jotrea to see your last recorded dose and the next date on the schedule you entered. On the days between doses, Joti the honey bear is there for quick routine check-ins.
 
-A pharmacist created Jotrea to help you keep track of your own records on Android. You can start without creating an account.
+Jotrea is a pharmacist-founded GLP-1 tracker that keeps your personal records together on Android. You can start without creating an account.
 
 Included at no cost
 • Track one prescribed medication and set a basic reminder.

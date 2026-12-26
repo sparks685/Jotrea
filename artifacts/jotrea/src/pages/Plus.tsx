@@ -140,6 +140,10 @@ export default function Plus() {
         />
       </section>
 
+      <p className="text-center text-xs text-muted-foreground">
+        Thoughtfully designed by a pharmacist to support your tracking journey.
+      </p>
+
       {isPlus && (
         <div className="rounded-2xl border border-secondary/30 bg-secondary/10 p-4" data-testid="status-plus-active">
           <div className="flex items-center gap-2 font-semibold text-foreground">

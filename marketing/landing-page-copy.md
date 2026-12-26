@@ -6,15 +6,13 @@
 ## HERO SECTION
 
 **Eyebrow label:**
-GLP-1 Medication Tracker
+Pharmacist-Founded GLP-1 Tracker
 
 **Headline (H1):**
-> Jot your dose.
-> Read your progress.
+> Pharmacy expertise meets everyday wellness.
 
 **Subheadline:**
-> Jotrea is the calm, beautiful companion for your GLP-1 journey — whether you're on Ozempic, Mounjaro, Wegovy, Zepbound, or any other semaglutide or tirzepatide medication.
-> Log every dose in one tap. Watch your weight story unfold. Stay consistent, week after week.
+> A more personal approach to GLP-1 tracking. Log your prescribed doses, set reminders and follow your weight and symptoms in one place.
 
 **CTA buttons:**
 - Primary: `Download Free on the App Store` → [App Store link]

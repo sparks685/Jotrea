@@ -1214,7 +1214,7 @@ export default function Settings() {
       <SettingsSection title="About" icon={<Info size={14} className="text-muted-foreground" />}>
         <div className="space-y-3">
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Backed by pharmacy expertise for your GLP-1 journey.
+            Pharmacist-founded. Designed around you.
           </p>
           <p className="text-xs text-muted-foreground leading-relaxed">
             This app is for educational and tracking purposes only. It does not provide medical

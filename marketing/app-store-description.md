@@ -10,7 +10,7 @@ Meet Joti, your honey bear companion. Check in with a colorful seven-day pillbox
 ## Description
 When did I last log my injection? Which site did I use? What did I want to ask at my next visit?
 
-Created by a pharmacist, Jotrea helps you keep a personal record of your GLP-1 routine on iPhone or iPad. Start with the prescription details your healthcare professional gave you. No account is required for tracking.
+Jotrea is a pharmacist-founded GLP-1 tracking app designed to bring simplicity, clarity and confidence to your everyday routine on iPhone or iPad. Start with the prescription details your healthcare professional gave you. No account is required for tracking.
 
 YOUR DOSE LOG
 Record doses, dates, times and notes for one medication at no cost. Save injection sites when applicable, check your calendar and set a basic reminder. The countdown reflects the schedule you enter.

@@ -94,7 +94,7 @@ export function SetupWelcome({ start }: { start: () => void }) {
       <Meadow />
       <div>
         <h1>Hi, I’m Joti!</h1>
-        <p className="setup-tagline">Your GLP-1 tracking companion</p>
+        <p className="setup-tagline">Your GLP-1 journey, beautifully organized.</p>
       </div>
       <ul>
         <li>
@@ -122,7 +122,7 @@ export function SetupWelcome({ start }: { start: () => void }) {
         </button>
         <p>
           <BadgeCheck size={17} aria-hidden />
-          Created by a pharmacist
+          Pharmacist-Founded
         </p>
       </div>
     </>
