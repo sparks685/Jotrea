@@ -652,3 +652,31 @@ mtime_ms = 1798225866011
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/ff708751-c0e6-424d-ab8e-1857c3e3c57e/b7ee425f-b909-480f-8254-4d16b1e87607"
 storage_version_token = "1798225938429607"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "M4WzDipcwU3YHv2A5LoXq"
+uri = "file://attached_assets/generated_images/joti-six.png"
+type = "image"
+title = "Meet Joti · Six character concepts"
+description = "Top: Sprout, Honey Bear, Otter. Bottom: Garden Turtle, Botanical Bunny, Golden Halo."
+logical_id = "0e06746b-c08d-4ef6-9f30-071edf086d7c"
+content_hash = "sha256:6365f2e4bc76933262cbe8b7ae25e77a51d30602d832cd21b1cf7b24fc473660"
+size = 5464628
+mtime_ms = 1798274275453
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/0e06746b-c08d-4ef6-9f30-071edf086d7c/2d4a61d7-01a7-4d1c-a875-82c8b198a8e4"
+storage_version_token = "1798274293404676"
+content_type = "image/png"
+
+[[outputs]]
+id = "FnbaCB2w_aXSt3nzCFmhw"
+uri = "file://generated-artifacts/Joti-Honey-Bear.png"
+type = "image"
+title = "Joti · Honey Bear"
+description = "A honey-colored bear wearing a plain cream T-shirt with two sage-green leaves."
+logical_id = "a73608d7-bf78-4aca-85ef-9d49b5a1bf03"
+content_hash = "sha256:729b482781f9b2de229110de1a83f6aa85b02ef06da8385b74fe571fc6783944"
+size = 721928
+mtime_ms = 1798274288461
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/a73608d7-bf78-4aca-85ef-9d49b5a1bf03/f87fa071-c393-4b33-ac33-f05b4ffeff79"
+storage_version_token = "1798274293959651"
+content_type = "image/png"
