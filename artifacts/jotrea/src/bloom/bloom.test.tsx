@@ -236,6 +236,32 @@ describe('Joti daily welcome',()=>{
 });
 
 describe('Joti Plus collection',()=>{
+  it("returns to Cream and Meadow when Plus expires with Bloom open, preserving the saved look", () => {
+    vi.useFakeTimers({ now: Date.now(), toFake: ["Date", "setTimeout", "clearTimeout"] });
+    const look = JSON.stringify({ shirt: 1, garden: 1 });
+    localStorage.setItem("jotrea_bloom_style", look);
+    localStorage.setItem(key, JSON.stringify(base));
+    const premium: UserData = {
+      ...user,
+      subscription: "premium",
+      subscriptionExpiresAt: new Date(Date.now() + 5000).toISOString(),
+    };
+    const { container } = render(<Bloom medication={medication} user={premium} />);
+    const sky = container.querySelector<HTMLElement>(".jb-garden-sky")!;
+    const joti = sky.querySelector("img")!;
+
+    act(() => { vi.advanceTimersByTime(4999); });
+    expect(joti.getAttribute("src")).toMatch(/\/mint-garden\.webp$/);
+    expect(sky.style.background).toMatch(/#ffbea6|rgb\(255, 190, 166\)/i);
+
+    act(() => { vi.advanceTimersByTime(2); });
+    expect(container.contains(joti)).toBe(true);
+    expect(joti.getAttribute("src")).toMatch(/\/garden\.webp$/);
+    // Meadow comes from the stylesheet once the custom sky is removed.
+    expect(sky.style.background).toBe("");
+    expect(localStorage.getItem("jotrea_bloom_style")).toBe(look);
+  });
+
  it('allows free previews, saves offline, restores after expiry and resets',async()=>{
   const {Studio}=await import('./Studio');const premium={...user,subscription:'premium' as const};
   const view=render(<Studio user={user}/>);click('Joti’s wardrobe & garden · Plus');click('Mint');click('Sunset');
