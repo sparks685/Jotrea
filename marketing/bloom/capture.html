@@ -1,1 +1,64 @@
-<!doctype html><style>body{margin:0;display:grid;grid-template-columns:repeat(3,1fr);overflow:hidden}iframe{border:none;width:432px;height:720px;transform:scale(1.5);transform-origin:0 0}div{width:648px;height:1080px;overflow:hidden}.tablet div,.tablet iframe{width:768px;height:1024px;transform:none}</style><style>body:not(.tablet) div:nth-child(-n+2) iframe{height:824px;transform:scale(1.5)}body:not(.tablet) div{height:1236px}body:not(.tablet) div:nth-child(3) iframe{height:724px}</style><body style="position:fixed;inset:0"><script>if(location.search)document.body.className="tablet"</script><div><iframe src="fictional.html?screen=0"></iframe></div><div><iframe src="fictional.html?screen=1"></iframe></div><div><iframe src="fictional.html?screen=2"></iframe></div><div><iframe src="fictional.html?screen=3"></iframe></div><div><iframe src="fictional.html?screen=4"></iframe></div><div><iframe src="fictional.html?screen=5"></iframe></div></body>
+<!doctype html><meta charset="utf-8" /><title>Checking Bloom captures</title
+><style>
+  body {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    overflow: hidden;
+  }
+  iframe {
+    border: none;
+    width: 432px;
+    height: 720px;
+    transform: scale(1.5);
+    transform-origin: 0 0;
+  }
+  div {
+    width: 648px;
+    height: 1080px;
+    overflow: hidden;
+  }
+  .tablet div,
+  .tablet iframe {
+    width: 768px;
+    height: 1024px;
+    transform: none;
+  }</style
+><style>
+  body:not(.tablet) div:nth-child(-n + 2) iframe {
+    height: 824px;
+    transform: scale(1.5);
+  }
+  body:not(.tablet) div {
+    height: 1236px;
+  }
+  body:not(.tablet) div:nth-child(3) iframe {
+    height: 724px;
+  }
+  #status {
+    position: fixed;
+    inset: 0;
+    background: white;
+    color: #191c3b;
+    z-index: 2147483647;
+    padding: 32px;
+    font: 24px system-ui;
+    white-space: pre-wrap;
+  }
+</style>
+<body style="position: fixed; inset: 0">
+  <script>
+    if (location.search) document.body.className = "tablet";
+  </script>
+  <div><iframe src="fictional.html?screen=0"></iframe></div>
+  <div><iframe src="fictional.html?screen=1"></iframe></div>
+  <div><iframe src="fictional.html?screen=2"></iframe></div>
+  <div><iframe src="fictional.html?screen=3"></iframe></div>
+  <div><iframe src="fictional.html?screen=4"></iframe></div>
+  <div><iframe src="fictional.html?screen=5"></iframe></div>
+  <output id="status">Checking all six screens and Joti artwork…</output>
+  <script type="module">
+    import { monitor } from "./readiness.mjs";
+    monitor(document);
+  </script>
+</body>

@@ -14,7 +14,11 @@ All 18 panels use browser renders of the shared production web bundle with isola
 Size references: https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/ and https://support.google.com/googleplay/android-developer/answer/9866151?hl=en
 
 ## Regeneration from the repository root
-With a fresh root-base Vite production build and preview running, run `node marketing/bloom/prepare.mjs`. Capture `/capture.html` at 1944x2316 and `/capture.html?tablet` at 2304x2048 as phone.jpg and tablet.jpg in generated-artifacts/store. Inspect for missing artwork or development banners. Remove the temporary public/capture.html, public/fictional.html and public/store-assets under artifacts/jotrea immediately after capture and before building again. Run `python marketing/bloom/export.py` with ImageMagick 7 and DejaVu Sans installed. Recheck crops if the layout changes.
+With a fresh root-base Vite production build, run `node marketing/bloom/prepare.mjs`. This checks the Joti WebP headers and stages an isolated copy in `generated-artifacts/store/preview`, not in the app. Start the local server using the printed command. Open `http://127.0.0.1:4173/capture.html` at 1944x2316 and `/capture.html?tablet` at 2304x2048. Use a current Chromium browser.
+
+Wait for **Bloom capture ready** (`html[data-capture="ready"]`) before saving each sheet. The cover stays up if any frame fails, with a diagnostic after 15 seconds. Fix the reported problem and reload. Check the crops and artwork visually. Save as `phone.jpg` and `tablet.jpg` in `generated-artifacts/store`. Stop the server and remove only the generated `preview` directory before preparing another build. Run `node --test marketing/bloom/readiness.test.mjs` to check the readiness rules.
+
+Run `python marketing/bloom/export.py` with ImageMagick 7 and DejaVu Sans installed. Recheck crops if the layout changes.
 
 ## Offline comparison
 [Compare the two openings](Comparison.jpg) and use the [experiment checklist](Experiment.md). With the same capture sheets, run `python marketing/bloom/export.py --compare` from the repository root. This refreshes the review image and builds `generated-artifacts/store/comparison/Jotrea-Comparison.zip` with both six-panel sequences per format and the checklist, without replacing the standard listing exports. Without the flag, the original Joti-first workflow remains the default.

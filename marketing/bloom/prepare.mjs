@@ -1,8 +1,15 @@
-// Run from the repo root while the Jotrea Vite preview is running.
-import { readFileSync, writeFileSync, copyFileSync, cpSync, existsSync } from 'node:fs';
+// Run from the repo root after a root-base production build.
+import { readFileSync, writeFileSync, copyFileSync, cpSync, mkdirSync } from 'node:fs';
 const seed=JSON.parse(readFileSync('marketing/google-play/demo-seed.json','utf8'));
 const app='artifacts/jotrea/';
-for (const item of ['store-assets','fictional.html','capture.html']) { if(existsSync(app+'public/'+item)) throw Error('Capture destination already exists: '+item) }
+const preview='generated-artifacts/store/preview';
+for (const name of ['pillbox', 'garden']) {
+  const path = `${app}dist/images/bloom/${name}.webp`;
+  const file = readFileSync(path);
+  if (file.toString('ascii',0,4)!=='RIFF' || file.toString('ascii',8,12)!=='WEBP') {
+    throw Error(`Invalid Joti WebP: ${path}`);
+  }
+}
 function initialize(d) {
   // A window-local store never reads or overwrites a visitor's real records.
   const data=new Map();
@@ -12,6 +19,8 @@ function initialize(d) {
   }});
   const slide=Number(new URLSearchParams(location.search).get("screen"));
   const route=['/','/','/','/weight','/visit-notes','/visit-summary'][slide];
+  if (!route) throw Error('Unknown capture screen');
+  document.documentElement.dataset.screen=String(slide);
   const RealDate=Date;
   window.Date=class extends RealDate {
     static now(){return new RealDate(2026,10,14,10,30).valueOf()}
@@ -47,6 +56,10 @@ function initialize(d) {
   localStorage.setItem('jotrea_theme','light');
 }
 const html=readFileSync(app+'dist/index.html','utf8').replace('<head>',()=>`<head><script>(${initialize})(${JSON.stringify(seed).replaceAll('<','\\u003c')})</script>`);
-cpSync(app+'dist/assets',app+'public/store-assets',{recursive:true});
-writeFileSync(app+'public/fictional.html',html.replaceAll('/assets/','/store-assets/'),{flag:'wx'});
-copyFileSync('marketing/bloom/capture.html',app+'public/capture.html',1);
+// Never stage demo records or capture scripts in public/ or dist/.
+mkdirSync('generated-artifacts/store',{recursive:true});
+mkdirSync(preview); // Refuse to mix builds or overwrite an existing directory.
+for (const dir of ['assets', 'images']) cpSync(app+'dist/'+dir,preview+'/'+dir,{recursive:true});
+writeFileSync(preview+'/fictional.html',html,{flag:'wx'});
+for (const file of ['capture.html','readiness.mjs']) copyFileSync('marketing/bloom/'+file,preview+'/'+file,1);
+console.log(`Serve locally: python -m http.server 4173 --bind 127.0.0.1 --directory ${preview}`);
