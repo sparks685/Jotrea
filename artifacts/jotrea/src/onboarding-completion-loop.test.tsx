@@ -111,7 +111,7 @@ function renderApp() {
 // Flow driver — walks the real UI from Welcome to the final (step 14) screen
 // ---------------------------------------------------------------------------
 
-function advanceToFinalScreen(historical = false, skipReminders = false) {
+function advanceToMedicationList(historical = false) {
   // Step 0 → 1
   fireEvent.click(screen.getByText("Start Your Journey"));
   // Tracker-only notice
@@ -139,6 +139,10 @@ function advanceToFinalScreen(historical = false, skipReminders = false) {
   // Step 8: motivation
   fireEvent.click(screen.getByText("Improve my health"));
   fireEvent.click(screen.getByText(/Continue \(1 selected\)/));
+}
+
+function advanceToFinalScreen(historical = false, skipReminders = false) {
+  advanceToMedicationList(historical);
   // Step 10: medication list
   fireEvent.click(screen.getByText("Ozempic"));
   // Step 11: dose
@@ -442,4 +446,62 @@ it('opens Home without a permission prompt when reminders are off and invites Bl
   expect(requestNotificationPermission).not.toHaveBeenCalled();
   expect(JSON.parse(localStorage.getItem('jotrea_user')!).notificationsEnabled).toBe(false);
   expect(localStorage.getItem('jotrea_joti_intro')).toBe('new');
+});
+
+describe('Medication reselection during setup', () => {
+  const click = (text: string) => fireEvent.click(screen.getByText(text));
+  const back = () => fireEvent.click(screen.getByLabelText('Back'));
+  const submit = () => screen.getByText('Set Up My Tracker →').closest('button')!;
+  const enter = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+  it.each([['Wegovy','0.5 mg',0.5], ['Rybelsus','7 mg',7]] as const)(
+    'requires a fresh selection for %s even if the original amount exists', (brand, label, dose) => {
+      renderApp();
+      advanceToMedicationList();
+      click('Ozempic'); click('0.5 mg'); fireEvent.click(screen.getByRole('button',{name:'Thigh'}));
+      enter('Start date', '2020-01-01');
+      back(); click(brand);
+      expect(submit()).toBeDisabled();
+      expect(screen.getByText(label)).toHaveAttribute('aria-pressed','false');
+      expect(screen.getByLabelText('Start date')).not.toHaveValue('2020-01-01');
+      fireEvent.click(submit());
+      expect(readSavedMedication()).toBeNull();
+      click(label);
+      expect(submit()).toBeEnabled();
+      fireEvent.click(submit());
+      expect(readSavedMedication()).toMatchObject({brandName:brand,dose});
+      expect(readSavedMedication().injectionSite).toBeUndefined();
+    });
+
+  it('preserves answers for the same product but not after a trip through custom setup', () => {
+    renderApp(); advanceToMedicationList();
+    click('Ozempic'); click('1 mg'); fireEvent.click(screen.getByRole('button',{name:'Thigh'})); back(); click('Ozempic');
+    expect(screen.getByText('1 mg')).toHaveAttribute('aria-pressed','true');
+    expect(screen.getByRole('button',{name:'Thigh'})).toHaveAttribute('aria-pressed','true');
+    expect(submit()).toBeEnabled();
+    back(); click('Other medication'); back(); click('Ozempic');
+    expect(submit()).toBeDisabled();
+  });
+
+  it('keeps unchanged custom entries and clears dose and schedule when details change', () => {
+    renderApp(); advanceToMedicationList(); click('Other medication');
+    enter('Brand name','Test A'); click('Continue →'); click('Weekly');
+    for (const amount of ['0','-1']) {
+      enter('Dose amount',amount);
+      expect(submit()).toBeDisabled();
+    }
+    enter('Dose amount','1'); back(); click('Continue →');
+    expect(submit()).toBeEnabled();
+    for (const change of [() => enter('Brand name','Test B'), () => enter('Strength','10 mcg'), () => click('Pill')]) {
+      back(); change(); click('Continue →');
+      expect(screen.getByLabelText('Dose amount')).toHaveValue(null);
+      expect(submit()).toBeDisabled();
+      enter('Dose amount','2');
+      expect(submit()).toBeDisabled();
+      click('Daily');
+      expect(submit()).toBeEnabled();
+    }
+    back(); back(); click('Ozempic'); back(); click('Other medication');
+    expect(screen.getByLabelText('Brand name')).toHaveValue('');
+  });
 });

@@ -142,9 +142,10 @@ export default function Onboarding() {
 
   const [search, setSearch] = useState("");
   const [selectedMed, setSelectedMed] = useState<any>(null);
-  const [selectedDose, setSelectedDose] = useState<number | null>(null);
+  const [doseChoice, setDoseChoice] = useState<{productId: string; amount: number} | null>(null);
+  const selectedDose = doseChoice && doseChoice.productId === selectedMed?.id ? doseChoice.amount : null;
   const [startDate, setStartDate] = useState(format(new Date(), "yyyy-MM-dd"));
-  const [injectionSite, setInjectionSite] = useState(INJECTION_SITES[0]);
+  const [injectionSite, setInjectionSite] = useState<string>();
   const [reminderEnabled, setReminderEnabled] = useState(true);
   const askNotifications = step === 13 && reminderEnabled && isNotificationSupported();
 
@@ -206,6 +207,16 @@ export default function Onboarding() {
     }, {}
   );
 
+  // Only reset the unsaved prescription fields, never the profile or history.
+  const resetPrescription = () => {
+    setDoseChoice(null);
+    setInjectionSite(undefined);
+    setStartDate(format(new Date(), "yyyy-MM-dd"));
+    setCustomDoseAmt("");
+    setCustomFrequency("");
+    setCustomFreqOther("");
+  };
+
   // ── Onboarding completion ───────────────────────────────────────────────
   const committed = useRef<ReturnType<typeof saveSetup>>(null);
   const finishingRef = useRef(false);
@@ -213,12 +224,12 @@ export default function Onboarding() {
   /** Builds the medication record from current onboarding state (null if invalid). */
   const buildMedication = () => {
     if (isCustomMed) {
-      if (!customFrequency) return null;
-      const freq = (customFrequency === "other" ? (customFreqOther || "custom") : customFrequency) as "weekly" | "daily" | "twice-daily";
-      const dose = parseFloat(customDoseAmt) || 0;
+      const dose = Number(customDoseAmt);
+      const freq = (customFrequency === "other" ? customFreqOther.trim() : customFrequency) as "weekly" | "daily" | "twice-daily";
+      if (!customBrand.trim() || !Number.isFinite(dose) || dose <= 0 || !freq) return null;
       return { id: "custom", genericName: customGeneric || customBrand, brandName: customBrand, dose, frequency: freq, startDate, injectionSite: customFormulation === "injection" ? injectionSite : undefined, active: true };
     }
-    if (!selectedMed || !selectedDose) return null;
+    if (!selectedMed || !selectedDose || !selectedMed.doses.includes(selectedDose)) return null;
     return { id: selectedMed.id, genericName: selectedMed.genericName, brandName: selectedMed.brandNames[0], dose: selectedDose, frequency: selectedMed.frequency, startDate, injectionSite: selectedMed.formulation === "injection" ? injectionSite : undefined, active: true };
   };
 
@@ -972,7 +983,18 @@ export default function Onboarding() {
                               <motion.button key={med.id} whileTap={still ? undefined : { scale:0.98 }}
                                 className="w-full text-left rounded-2xl p-4 border-2 transition-all"
                                 style={{ backgroundColor:sel?`${BRAND}0e`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))", boxShadow:sel?`0 4px 16px ${BRAND}25`:"0 1px 4px rgba(0,0,0,0.04)" }}
-                                onClick={() => { setSelectedMed(med); setIsCustomMed(false); nav(11); }}>
+                                onClick={() => {
+                                  if (selectedMed?.id !== med.id) {
+                                    resetPrescription();
+                                    setCustomBrand("");
+                                    setCustomGeneric("");
+                                    setCustomStrength("");
+                                    setCustomFormulation("injection");
+                                  }
+                                  setSelectedMed(med);
+                                  setIsCustomMed(false);
+                                  nav(11);
+                                }}>
                                 <div className="flex items-center justify-between gap-3">
                                   <div className="flex-1 min-w-0">
                                     <p className="font-bold text-foreground truncate">{med.brandNames.join(", ")}</p>
@@ -997,7 +1019,7 @@ export default function Onboarding() {
                       <motion.button whileTap={still ? undefined : { scale:0.98 }}
                         className="w-full text-left rounded-2xl p-4 border-2 transition-all"
                         style={{ backgroundColor:"hsl(var(--card))", borderColor:"hsl(var(--border))", boxShadow:"0 1px 4px rgba(0,0,0,0.04)" }}
-                        onClick={() => { setIsCustomMed(true); setSelectedMed(null); haptic(); }}>
+                        onClick={() => { if (selectedMed) resetPrescription(); setIsCustomMed(true); setSelectedMed(null); haptic(); }}>
                         <div className="flex items-center justify-between gap-3">
                           <div>
                             <p className="font-bold text-foreground">Other medication</p>
@@ -1019,21 +1041,21 @@ export default function Onboarding() {
                     {/* Brand name */}
                     <div className="space-y-2">
                       <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Brand Name *</label>
-                      <Input aria-label="Brand name" placeholder="e.g. Ozempic, Wegovy, Mounjaro…" value={customBrand} onChange={e=>setCustomBrand(e.target.value)}
+                      <Input aria-label="Brand name" placeholder="e.g. Ozempic, Wegovy, Mounjaro…" value={customBrand} onChange={e => { resetPrescription(); setCustomBrand(e.target.value); }}
                         className="rounded-xl h-12 bg-card shadow-sm border-border/60"/>
                     </div>
 
                     {/* Generic name */}
                     <div className="space-y-2">
                       <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Generic / Active Ingredient</label>
-                      <Input aria-label="Generic name" placeholder="e.g. Semaglutide, Tirzepatide…" value={customGeneric} onChange={e=>setCustomGeneric(e.target.value)}
+                      <Input aria-label="Generic name" placeholder="e.g. Semaglutide, Tirzepatide…" value={customGeneric} onChange={e => { resetPrescription(); setCustomGeneric(e.target.value); }}
                         className="rounded-xl h-12 bg-card shadow-sm border-border/60"/>
                     </div>
 
                     {/* Strength */}
                     <div className="space-y-2">
                       <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Strength</label>
-                      <Input aria-label="Strength" placeholder="e.g. 2.5 mg, 10 mcg…" value={customStrength} onChange={e=>setCustomStrength(e.target.value)}
+                      <Input aria-label="Strength" placeholder="e.g. 2.5 mg, 10 mcg…" value={customStrength} onChange={e => { resetPrescription(); setCustomStrength(e.target.value); }}
                         className="rounded-xl h-12 bg-card shadow-sm border-border/60"/>
                     </div>
 
@@ -1045,7 +1067,7 @@ export default function Onboarding() {
                           const sel = customFormulation === val;
                           return (
                             <motion.button key={val} aria-pressed={sel} whileTap={still ? undefined : { scale:0.95 }}
-                              onClick={() => { setCustomFormulation(val); haptic(); }}
+                              onClick={() => { if (val !== customFormulation) resetPrescription(); setCustomFormulation(val); haptic(); }}
                               className="flex flex-col items-center gap-1.5 py-3 rounded-2xl border-2 transition-all"
                               style={{ backgroundColor:sel?`${BRAND}12`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))" }}>
                               <span className="text-xl">{emoji}</span>
@@ -1088,22 +1110,21 @@ export default function Onboarding() {
                 <div className="space-y-3">
                   <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Your Prescribed Dose</label>
                   <div className="grid grid-cols-3 gap-2 mt-3">
-                    {selectedMed.doses.map((d: number, i: number) => {
-                      const isStart = i === 0;
+                    {selectedMed.doses.map((d: number) => {
                       const isSelected = selectedDose === d;
                       return (
                         <div key={d} className="relative overflow-visible">
-                          <motion.button whileTap={still ? undefined : { scale:0.95 }}
+                          <motion.button aria-pressed={isSelected} whileTap={still ? undefined : { scale:0.95 }}
                             className="w-full rounded-2xl text-sm font-bold border-2 transition-all min-h-[3rem]"
                             style={{
-                              paddingTop: isStart ? "1.25rem" : "0.875rem",
+                              paddingTop: "0.875rem",
                               paddingBottom: "0.875rem",
                               backgroundColor: isSelected ? BRAND : "hsl(var(--card))",
-                              borderColor: isSelected ? BRAND : isStart ? `${BRAND}60` : "hsl(var(--border))",
-                              color: isSelected ? "white" : "hsl(var(--foreground))",
-                              boxShadow: isSelected ? `0 4px 16px ${BRAND}40` : isStart ? `0 2px 8px ${BRAND}20` : "0 1px 3px rgba(0,0,0,0.04)",
+                              borderColor: isSelected ? BRAND : "hsl(var(--border))",
+                              color: isSelected ? "#1A1D3D" : "hsl(var(--foreground))",
+                              boxShadow: isSelected ? `0 4px 16px ${BRAND}40` : "0 1px 3px rgba(0,0,0,0.04)",
                             }}
-                            onClick={() => { setSelectedDose(d); haptic(); }}>
+                            onClick={() => { setDoseChoice({productId:selectedMed.id, amount:d}); haptic(); }}>
                             {d} {selectedMed.unit}
                           </motion.button>
                         </div>
@@ -1111,11 +1132,11 @@ export default function Onboarding() {
                     })}
                   </div>
 
-                  {/* Pharmacist escalation note */}
-                  <div className="flex items-start gap-3 px-4 py-3 rounded-2xl mt-1"
+                  {/* Tracker-only notice */}
+                  <div className="text-foreground flex items-start gap-3 px-4 py-3 rounded-2xl mt-1"
                     style={{ background:`${BRAND}0d`, border:`1px solid ${BRAND}28` }}>
-                    <Info size={14} className="flex-shrink-0 mt-0.5" style={{ color:BRAND }}/>
-                    <p className="text-xs font-medium leading-relaxed" style={{ color:BRAND }}>
+                    <Info size={14} className="flex-shrink-0 mt-0.5"/>
+                    <p className="text-xs font-medium leading-relaxed">
                       Jotrea does not recommend a dose. Choose the dose shown on your prescription.
                       If you are unsure, confirm it with your healthcare provider.
                     </p>
@@ -1185,7 +1206,7 @@ export default function Onboarding() {
               {/* Injection site — shown for injection formulations */}
               {((!isCustomMed && selectedMed?.formulation==="injection") || (isCustomMed && customFormulation==="injection")) && (
                 <div className="space-y-3">
-                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">First Injection Site</label>
+                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">First Injection Site (optional)</label>
 
                   {/* ── Premium body diagram ── */}
                   <div className="relative w-full rounded-3xl flex items-center justify-center" style={{
@@ -1429,7 +1450,7 @@ export default function Onboarding() {
             </div>
 
             <ContinueBtn
-              disabled={isCustomMed ? (!customDoseAmt.trim() || !customFrequency || (customFrequency==="other" && !customFreqOther.trim())) : !selectedDose}
+              disabled={!buildMedication()}
               onClick={() => { if (handleComplete()) nav(13); }}>
               Set Up My Tracker →
             </ContinueBtn>
