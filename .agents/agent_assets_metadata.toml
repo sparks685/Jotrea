@@ -876,3 +876,17 @@ mtime_ms = 1798307369431
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/607c0373-ec3f-4b5f-a831-7dfeaf0ff03b/0a710d5e-a85a-413c-b91c-198d3062f2bf"
 storage_version_token = "1798307375603506"
 content_type = "text/html"
+
+[[outputs]]
+id = "v97Cx7qaz9LbejMpHt2F5"
+uri = "file://generated-artifacts/Jotrea-visual-review.html"
+type = "html"
+title = "Jotrea visual review and onboarding walkthrough"
+description = "24 screen captures, ranked usability findings, and release recommendations."
+logical_id = "137aea51-5ebe-4bee-b5e4-39174197e355"
+content_hash = "sha256:6c3505a234d5831712aff77d91abcd0d9fc72344e900847ab8c131312c44c01f"
+size = 944074
+mtime_ms = 1798308519410
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/137aea51-5ebe-4bee-b5e4-39174197e355/f86d83a2-ab4c-483b-8289-cb825ad9af57"
+storage_version_token = "1798308524392083"
+content_type = "text/html"
