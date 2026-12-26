@@ -41,6 +41,7 @@ function renderMeasurements() {
   fireEvent.click(screen.getByText("I Understand"));
   fireEvent.click(screen.getByText("Female"));
   fireEvent.click(screen.getByText("Continue"));
+  fireEvent.change(screen.getByLabelText("Year"), {target:{value:"1990"}});
   fireEvent.click(screen.getByText("Continue"));
 }
 
@@ -52,6 +53,10 @@ afterEach(() => {
 describe("rendered onboarding measurement unit switch", () => {
   it("preserves 190 lb at 5 ft 6 in and its BMI through a metric round trip", () => {
     renderMeasurements();
+    expect(screen.queryByText(/BMI/)).toBeNull();
+    expect(screen.getByText("Continue").closest("button")).toBeDisabled();
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(screen.queryByText(/Obese/)).toBeNull();
     expect(screen.getByText(/BMI 30\.7/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("Metric"));
@@ -72,7 +77,10 @@ describe("rendered onboarding measurement unit switch", () => {
     renderMeasurements();
     fireEvent.click(screen.getByText("Metric"));
     let selects = screen.getAllByRole("combobox") as HTMLSelectElement[];
-    fireEvent.change(selects[0], { target: { value: "165" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.change(screen.getByLabelText("Height in centimeters"), { target: { value: "165" } });
+    expect(screen.queryByText(/BMI/)).toBeNull();
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
 
     fireEvent.click(screen.getByText("Imperial"));
     selects = screen.getAllByRole("combobox") as HTMLSelectElement[];
@@ -95,6 +103,8 @@ describe("rendered onboarding birthday validation", () => {
       fireEvent.click(screen.getByText("Continue"));
       const changeBirthday = (index: number, value: string) =>
         fireEvent.change(screen.getAllByRole("combobox")[index], { target: { value } });
+      expect(screen.getByLabelText("Year")).toHaveValue("");
+      changeBirthday(2, "1990");
       changeBirthday(0, "2");
       changeBirthday(1, "31");
       expect(screen.getAllByRole("combobox").map(select => (select as HTMLSelectElement).value)).toEqual(["2", "31", "1990"]);

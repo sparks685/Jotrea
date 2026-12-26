@@ -42,6 +42,7 @@ import {
 import "./bloom.css";
 
 type Props = {
+  hasTrackerCard?: boolean;
   openDose?: () => void;
   user: UserData;
   medication: MedicationData;
@@ -69,6 +70,7 @@ export function Bloom(props: Props) {
   );
 }
 function Week({
+  hasTrackerCard,
   openDose,
   user,
   medication,
@@ -299,7 +301,7 @@ function Week({
       {dialog}
       <section className="jb-top" aria-label="Bloom" style={tint(day)}>
         <div className="jb-line">
-          <button
+          {hasTrackerCard ? <strong className="text-sm">My weekly pillbox</strong> : <button
             className="jb-jump"
             onClick={
               openDose ??
@@ -311,7 +313,7 @@ function Week({
           >
             {openDose ? "Log GLP-1 dose" : "Dose tracker"}{" "}
             <ChevronRight size={16} />
-          </button>
+          </button>}
           <button className="jb-control" onClick={() => configure(true)}>
             <Settings2 size={16} />
             Edit routine

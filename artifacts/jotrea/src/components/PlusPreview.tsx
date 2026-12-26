@@ -50,7 +50,7 @@ export function PlusPreview({ saved, onSave, accessUnavailable }: {
           <h2 key={view}>
             {
               [
-                "Make Joti yours.",
+                "Make Jotrea yours.",
                 "Your garden, your way.",
                 "A month at a glance.",
               ][view]
@@ -78,6 +78,7 @@ export function PlusPreview({ saved, onSave, accessUnavailable }: {
         </div>
       </div>
       <div className="plus-preview-body bg-card">
+        <p className="text-center text-sm font-semibold text-foreground mb-3">More organization, deeper insights, and a little more Joti.</p>
         <div className="plus-modes" role="group" aria-label="Preview feature">
           {views.map(({ title, icon: Icon }, i) => (
             <button

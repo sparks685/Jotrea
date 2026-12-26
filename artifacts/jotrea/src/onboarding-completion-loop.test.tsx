@@ -120,8 +120,10 @@ function advanceToMedicationList(historical = false) {
   fireEvent.click(screen.getByText("Female"));
   fireEvent.click(screen.getByText("Continue"));
   // Step 2: birthday
+  fireEvent.change(screen.getByLabelText("Year"), {target:{value:"1990"}});
   fireEvent.click(screen.getByText("Continue"));
   // Step 3: measurements (Continue also seeds startWeight)
+  fireEvent.click(screen.getByLabelText("These are my current measurements"));
   fireEvent.click(screen.getByText("Continue"));
   // Step 4: start weight & date
   if (historical) {

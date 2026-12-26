@@ -1,4 +1,5 @@
 import { milestone } from "@/lib/milestones";
+import { visibilityKey } from "@/bloom/Settings";
 import { Bloom } from "@/bloom/Bloom";
 import { useState, useEffect } from "react";
 import "./dashboard-layout.css";
@@ -77,6 +78,7 @@ export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: b
   const [pendingDoseId, setPendingDoseId] = useState<string | null>(null);
   const [selectedSideEffects, setSelectedSideEffects] = useState<string[]>([]);
 
+  const [showBloom] = useLocalStorage(visibilityKey, true);
   const [whyDismissed, setWhyDismissed] = useLocalStorage<boolean>("jotrea_why_dismissed", false);
   const currentDoses = medication
     ? dosesForMedication(doses, medication, user.legacyDoseMedicationId)
@@ -114,7 +116,7 @@ export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: b
   const medInfo = medications.find((m) => m.id === medication.id);
   const nextDoseDate = getNextDoseDate(medication.startDate, medication.frequency, currentDoses);
   const daysUntil = getDaysUntilDose(nextDoseDate);
-  const isDueToday = daysUntil === 0;
+  const hasSchedule = ["daily", "weekly", "twice-daily"].includes(medication.frequency);
   const streak = calculateStreak(currentDoses, medication.startDate, medication.frequency);
   const lastDose = getLastDose(currentDoses);
   const safeWeights = validWeightEntries(weights, user.units);
@@ -336,47 +338,33 @@ export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: b
 
   return (
     <PageContainer className="dashboard-layout">
-      {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">
-            Good {getGreeting()}{user.name && user.name !== "User" ? `, ${user.name}` : ""}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            {medication.brandName} · {medication.dose} {medInfo?.unit}
-          </p>
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold text-foreground [overflow-wrap:anywhere]">
+          Good {getGreeting()}{user.name && user.name !== "User" ? `, ${user.name}` : ""}
+        </h1>
+        {user.activityLevel && <span className="bg-amber-100 rounded-full px-3 py-1 text-xs font-semibold text-amber-900">
+          {formatActivityLevel(user.activityLevel)}
+        </span>}
+      </header>
+      <section id="dose-countdown" aria-label="Medication tracker" className="home-tracker">
+        <div className="flex flex-wrap gap-2 justify-between items-center">
+          <h2 className="text-base sm:text-lg font-bold">{medication.brandName} · {medication.dose} {medInfo?.unit ?? medication.doseUnit}</h2>
+          <span className="home-frequency">{getFrequencyLabel(medication.frequency)}</span>
         </div>
-        <div className="flex items-center gap-2">
-          {user.activityLevel && (
-            <div className="bg-amber-100/80 rounded-full px-2.5 py-1">
-              <p className="text-[11px] font-medium text-amber-800">⚡ {formatActivityLevel(user.activityLevel)}</p>
-            </div>
-          )}
-          <div className="bg-primary/10 rounded-2xl px-3 py-1.5">
-            <p className="text-xs font-semibold text-primary">{getFrequencyLabel(medication.frequency)}</p>
+        <dl className="grid grid-cols-2 gap-2 my-3">
+          <div><dt>Last logged</dt><dd>{lastDose ? format(parseISO(lastDose.date), "MMM d, yyyy") : "No entries yet"}</dd></div>
+          <div className="border-l border-border pl-2"><dt>Next tracked date</dt>
+            <dd>{hasSchedule ? format(nextDoseDate, "MMM d, yyyy") : "Custom schedule"}</dd>
           </div>
-        </div>
-      </div>
-
-      <Bloom openDose={openDose} user={user} medication={medication} />
-      {/* Countdown ring + primary CTA */}
-      <div id="dose-countdown" style={{scrollMarginTop:"calc(env(safe-area-inset-top) + 16px)"}} className="bg-card rounded-3xl p-5 shadow-md border border-border flex flex-col items-center gap-4">
-        <p className="text-sm font-medium text-muted-foreground">
-          {isDueToday ? "Your tracked dose is due today" : "Next tracked dose in"}
-        </p>
-        <CountdownRing daysUntil={daysUntil} intervalDays={intervalDays} size={160} />
-
-          <Button
-            className={`w-full h-14 rounded-2xl text-base font-semibold shadow-lg${isDueToday ? " dose-pulse" : ""}`}
-            onClick={() => {
-              openDose();
-            }}
-            data-testid="log-dose-btn"
-          >
-            <Syringe size={18} className="mr-2" />
-            Log My Dose
-          </Button>
-      </div>
+        </dl>
+        {!showBloom && hasSchedule && <div className="flex justify-center pb-3">
+          <CountdownRing daysUntil={daysUntil} intervalDays={intervalDays} size={160} />
+        </div>}
+        <Button className="home-log" onClick={openDose} data-testid="log-dose-btn">
+          <BookOpen size={18} aria-hidden /> Log GLP-1 dose
+        </Button>
+      </section>
+      <Bloom hasTrackerCard user={user} medication={medication} />
 
       {/* Quick action row */}
       <div className="grid grid-cols-2 gap-3">
@@ -450,7 +438,7 @@ export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: b
         <StatCard
           label="Current Dose"
           value={`${medication.dose}`}
-          sub={medInfo?.unit ?? "mg"}
+          sub={medInfo?.unit ?? medication.doseUnit ?? "Recorded"}
         />
         <StatCard
           label="Streak"
@@ -552,7 +540,7 @@ export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: b
                       {format(parseISO(dateStr), "EEEE, MMM d")}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {medication.dose} {medInfo?.unit} · {medication.brandName}
+                      {medication.dose} {medInfo?.unit ?? medication.doseUnit} · {medication.brandName}
                     </p>
                   </div>
                 </div>
@@ -653,7 +641,7 @@ export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: b
                       </div>
                       <div className="text-center">
                         <p className="font-semibold text-foreground">
-                          {logDoseAmount} {medInfo?.unit ?? "mg"} logged
+                          {logDoseAmount} {medInfo?.unit ?? medication.doseUnit} logged
                         </p>
                         <p className="text-xs text-muted-foreground mt-0.5">{medication.brandName}</p>
                       </div>
@@ -799,7 +787,7 @@ export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: b
                       );
                     })()}
 
-                    {(medInfo?.formulation === "injection" || medication.injectionSite !== undefined) && (
+                    {!isOralMedication(medication, medInfo) && (
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
                           <label className="text-xs font-semibold text-muted-foreground">Injection Site</label>

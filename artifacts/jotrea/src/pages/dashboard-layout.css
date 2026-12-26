@@ -56,3 +56,60 @@
   height: 4px;
   flex: none;
 }
+.home-tracker {
+  scroll-margin-top: calc(env(safe-area-inset-top) + 16px);
+  padding: 16px;
+  margin-top: -8px;
+  overflow-wrap: anywhere;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 23px;
+  box-shadow: 0 4px 14px #14483e0c;
+}
+.home-tracker dt {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.8rem;
+}
+.home-tracker dd {
+  font-weight: 650;
+  font-size: 0.938rem;
+  margin-top: 2px;
+}
+.home-frequency {
+  font-size: 0.75rem;
+  font-weight: 650;
+  border-radius: 12px;
+  background: #fff0d7;
+  color: #764418;
+  padding: 4px 9px;
+}
+.dark .home-frequency {
+  background: #322c30;
+  color: #ffda9f;
+}
+.home-tracker .home-log {
+  border: none;
+  border-radius: 14px;
+  min-height: 46px;
+  white-space: normal;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 650;
+  background: #206052;
+  color: white;
+}
+.dark .home-tracker .home-log {
+  background: #a6ddc9;
+  color: #171932;
+}
+@media (max-width: 355px) {
+  .home-tracker {
+    padding: 12px;
+  }
+  .home-tracker dt {
+    font-size: 0.75rem;
+  }
+  .home-frequency {
+    padding: 4px 7px;
+  }
+}

@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  ClipboardList,
   Bell,
   HeartPulse,
   NotebookPen,
@@ -134,13 +135,7 @@ export function SetupProgress({ step }: { step: number }) {
   return (
     <header className="setup-progress">
       <div aria-live="polite" aria-atomic="true">
-        <img
-          key={current}
-          alt=""
-          width="44"
-          height="44"
-          src={portrait(0, ["hello", "garden", "pillbox", "hello"][current])}
-        />
+        {step !== 13 && <SetupFriend key={step} step={step} />}
         <strong>{stages[current]}</strong>
         <span>Part {current + 1} of 4</span>
       </div>
@@ -150,5 +145,42 @@ export function SetupProgress({ step }: { step: number }) {
         ))}
       </div>
     </header>
+  );
+}
+
+function SetupFriend({ step }: { step: number }) {
+  const notebook = step === 3 || step === 4;
+  const clipboard = step === 10 || step === 11;
+  const garden = step === 5 || step === 6;
+  const pose =
+    notebook || clipboard
+      ? "pillbox"
+      : garden
+        ? "garden"
+        : step === 7
+          ? "celebration"
+          : "hello";
+  return (
+    <div
+      aria-hidden
+      className="setup-friend"
+      data-gesture={garden ? "plant" : step === 7 ? "bounce" : "nod"}
+    >
+      <img alt="" width="64" height="64" src={portrait(0, pose)} />
+      {notebook && <NotebookPen className="setup-book" />}
+      {clipboard && <ClipboardList className="setup-book board" />}
+      {garden && <i className="setup-seed" />}
+    </div>
+  );
+}
+
+export function SetupSuccess() {
+  return (
+    <div className="setup-success">
+      <Joti shirt={0} pose="hello" greeting="hello" />
+      <i aria-hidden />
+      <i aria-hidden />
+      <i aria-hidden />
+    </div>
   );
 }

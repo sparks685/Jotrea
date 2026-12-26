@@ -1,4 +1,4 @@
-import { SetupWelcome, SetupProgress } from "@/components/SetupWelcome";
+import { SetupWelcome, SetupProgress, SetupSuccess } from "@/components/SetupWelcome";
 import { motionKey, hapticKey } from "@/bloom/Settings";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { inviteJoti } from "@/bloom/Welcome";
@@ -9,7 +9,7 @@ import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronLeft, Search, Syringe, Pill, Check, Info, Bell,
-  Droplets, Target, Activity, CheckCircle2,
+  Droplets, Target, Activity,
   TrendingDown, Star
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -68,7 +68,7 @@ const StepBadge = ({ icon }: { icon: React.ReactNode }) => (
 const ContinueBtn = ({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: React.ReactNode }) => (
   <Button
     className="w-full h-14 rounded-2xl text-base font-bold shadow-lg text-[#1A1D3D] mt-8 disabled:opacity-40 disabled:cursor-not-allowed"
-    style={{ backgroundColor: BRAND }}
+
     disabled={disabled}
     onClick={onClick}
   >
@@ -120,7 +120,10 @@ export default function Onboarding() {
   const [gender, setGender] = useState("");
   const [bMonth, setBMonth] = useState("1");
   const [bDay, setBDay] = useState("1");
-  const [bYear, setBYear] = useState("1990");
+  const [bYear, setBYear] = useState("");
+  const [measurementsConfirmed, confirmMeasurements] = useState(false);
+  const [startEdited, editStart] = useState(false);
+  const birthAge = bYear ? birthdayAge(`${bYear}-${bMonth.padStart(2,"0")}-${bDay.padStart(2,"0")}`) : null;
   const [birthdayError, setBirthdayError] = useState("");
   const [measurementError, setMeasurementError] = useState("");
 
@@ -155,6 +158,7 @@ export default function Onboarding() {
   const [customGeneric, setCustomGeneric] = useState("");
   const [customStrength, setCustomStrength] = useState("");
   const [customFormulation, setCustomFormulation] = useState<"injection"|"pill"|"other">("injection");
+  const customUnit = customStrength.replace(/[\d.]/g, "").trim() || "mg";
   const [customDoseAmt, setCustomDoseAmt] = useState("");
   const [customFrequency, setCustomFrequency] = useState("");
   const [customFreqOther, setCustomFreqOther] = useState("");
@@ -227,7 +231,7 @@ export default function Onboarding() {
       const dose = Number(customDoseAmt);
       const freq = (customFrequency === "other" ? customFreqOther.trim() : customFrequency) as "weekly" | "daily" | "twice-daily";
       if (!customBrand.trim() || !Number.isFinite(dose) || dose <= 0 || !freq) return null;
-      return { id: "custom", genericName: customGeneric || customBrand, brandName: customBrand, dose, frequency: freq, startDate, injectionSite: customFormulation === "injection" ? injectionSite : undefined, active: true };
+      return { id: "custom", formulation:customFormulation, doseUnit:customUnit, genericName: customGeneric || customBrand, brandName: customBrand, dose, frequency: freq, startDate, injectionSite: customFormulation === "injection" ? injectionSite : undefined, active: true };
     }
     if (!selectedMed || !selectedDose || !selectedMed.doses.includes(selectedDose)) return null;
     return { id: selectedMed.id, genericName: selectedMed.genericName, brandName: selectedMed.brandNames[0], dose: selectedDose, frequency: selectedMed.frequency, startDate, injectionSite: selectedMed.formulation === "injection" ? injectionSite : undefined, active: true };
@@ -237,11 +241,12 @@ export default function Onboarding() {
 
   const handleComplete = (): boolean => {
     if (committed.current) return verified(committed.current);
-    if (birthdayAge(`${bYear}-${bMonth.padStart(2,"0")}-${bDay.padStart(2,"0")}`) === null) {
+    if (birthAge === null) {
       setBirthdayError("Enter a valid birthday that is not in the future.");
       setStep(2);
       return false;
     }
+    if (!measurementsConfirmed) { setStep(3); return false; }
     for (const [value, target] of [[currentWeight, 3], [startWeight, 4], [goalWeight, 5]] as const) {
       const error = weightError(value, weightUnit);
       if (error) {
@@ -428,7 +433,7 @@ export default function Onboarding() {
                     style={{ backgroundColor:sel?`${BRAND}12`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))" }}>
                     <span aria-hidden className="text-3xl">{opt.emoji}</span>
                     <span className={`font-bold text-sm ${sel?"text-foreground":"text-muted-foreground"}`}>{opt.label}</span>
-                    {sel && <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{ backgroundColor:BRAND }}><Check size={11} className="text-white" strokeWidth={3}/></div>}
+                    {sel && <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{ backgroundColor:BRAND }}><Check size={11} className="text-[#1A1D3D]" strokeWidth={3}/></div>}
                   </motion.button>
                 );
               })}
@@ -454,6 +459,7 @@ export default function Onboarding() {
                 <div key={ci} className="flex-1 flex flex-col items-center gap-1">
                   <span className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">{col.label}</span>
                   <select aria-label={col.label} value={col.value} onChange={e=>col.set(e.target.value)} className="bg-transparent text-xl font-bold text-center appearance-none outline-none w-full">
+                    {col.label === "Year" && <option value="" disabled>Year</option>}
                     {col.options.map(o=><option key={o.v} value={o.v}>{o.l}</option>)}
                   </select>
                 </div>
@@ -461,11 +467,11 @@ export default function Onboarding() {
             </div>
 
             <p className="text-center text-sm text-muted-foreground mb-2">
-              Age: <strong className="text-foreground">{birthdayAge(`${bYear}-${bMonth.padStart(2,"0")}-${bDay.padStart(2,"0")}`) ?? "—"}</strong>
+              Age: <strong className="text-foreground">{birthAge ?? "—"}</strong>
             </p>
             {birthdayError && <p role="alert" className="text-sm text-destructive">{birthdayError}</p>}
             <ContinueBtn onClick={() => {
-              if (birthdayAge(`${bYear}-${bMonth.padStart(2,"0")}-${bDay.padStart(2,"0")}`) === null) {
+              if (birthAge === null) {
                 setBirthdayError("Enter a valid birthday that is not in the future."); return;
               }
               setBirthdayError(""); nav(3);
@@ -475,11 +481,11 @@ export default function Onboarding() {
 
         {/* ─── Step 3: Height & Weight ─────────────────────────────── */}
         {step === 3 && (
-          <motion.div key="s3" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
+          <motion.div key="s3" data-measurements custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
             className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
             <div className="mb-6"><BackBtn onBack={back} /></div>
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">Your measurements</h2>
-            <p className="text-muted-foreground mb-6 text-sm">Used to show BMI and personalise your tracking insights.</p>
+            <p className="text-muted-foreground mb-6 text-sm">Every journey has a starting point. Tap to edit your height and weight.</p>
 
             <div className="flex bg-muted/60 p-1 rounded-xl w-fit mx-auto mb-6">
               {(["imperial","metric"] as const).map(u => (
@@ -495,10 +501,10 @@ export default function Onboarding() {
                 <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider mb-2 text-center">Height</p>
                 {heightUnit==="imperial" ? (
                   <div className="flex gap-1 justify-center">
-                    <select aria-label="Height in feet" value={heightFt} onChange={e=>{setHeightFt(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center">
+                    <select aria-label="Height in feet" value={heightFt} onChange={e=>{confirmMeasurements(false);setHeightFt(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center">
                       {[3,4,5,6,7].map(v=><option key={v} value={v}>{v} ft</option>)}
                     </select>
-                    <select aria-label="Additional inches" value={heightIn} onChange={e=>{setHeightIn(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center">
+                    <select aria-label="Additional inches" value={heightIn} onChange={e=>{confirmMeasurements(false);setHeightIn(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center">
                       {(() => {
                         const values = Array.from({ length: 12 }, (_, i) => String(i));
                         if (!values.includes(heightIn)) values.push(heightIn);
@@ -509,7 +515,7 @@ export default function Onboarding() {
                     </select>
                   </div>
                 ) : (
-                  <select aria-label="Height in centimeters" value={heightCm} onChange={e=>{setHeightCm(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center w-full">
+                  <select aria-label="Height in centimeters" value={heightCm} onChange={e=>{confirmMeasurements(false);setHeightCm(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center w-full">
                     {(() => {
                       const values = Array.from({ length: 100 }, (_, i) => String(i + 130));
                       if (!values.includes(heightCm)) values.push(heightCm);
@@ -522,7 +528,7 @@ export default function Onboarding() {
               </div>
               <div className="flex-1 bg-card rounded-2xl border border-border/60 shadow-sm p-4">
                 <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider mb-2 text-center">Weight</p>
-                <select aria-label="Current weight" value={currentWeight} onChange={e=>{setCurrentWeight(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center w-full">
+                <select aria-label="Current weight" value={currentWeight} onChange={e=>{confirmMeasurements(false);setCurrentWeight(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center w-full">
                   {(() => {
                     const min = heightUnit === "imperial" ? 100 : 40;
                     const max = heightUnit === "imperial" ? 400 : 200;
@@ -540,30 +546,22 @@ export default function Onboarding() {
               </div>
             </div>
 
-            {(() => {
-              const bmi = heightUnit==="imperial"
-                ? calculateBMI(parseFloat(currentWeight), parseFloat(heightFt)*12+parseFloat(heightIn))
-                : calculateBMIFromKg(parseFloat(currentWeight), parseFloat(heightCm));
-              let label="Healthy", color="#22c55e";
-              if(bmi<18.5){label="Underweight";color="#3b82f6";}
-              else if(bmi>=25&&bmi<30){label="Overweight";color="#f59e0b";}
-              else if(bmi>=30){label="Obese";color="#ef4444";}
-              return (
-                <div className="flex justify-center">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border"
-                    style={{ background:`${color}12`, borderColor:`${color}30`, color }}>
-                    <Activity size={13}/>
-                    BMI {bmi.toFixed(1)} — {label}
-                  </div>
-                </div>
-              );
-            })()}
-
+            <label className="setup-confirm">
+              <input type="checkbox" checked={measurementsConfirmed} onChange={e => confirmMeasurements(e.target.checked)} />
+              These are my current measurements
+            </label>
+            {measurementsConfirmed && (
+              <p role="status" className="mt-3 text-center text-sm font-semibold text-foreground">
+                BMI {(heightUnit === "imperial"
+                  ? calculateBMI(Number(currentWeight), Number(heightFt) * 12 + Number(heightIn))
+                  : calculateBMIFromKg(Number(currentWeight), Number(heightCm))).toFixed(1)}
+              </p>
+            )}
             {measurementError && <p role="alert" className="text-sm text-destructive">{measurementError}</p>}
-            <ContinueBtn onClick={() => {
+            <ContinueBtn disabled={!measurementsConfirmed} onClick={() => {
               const error = weightError(currentWeight, weightUnit);
               if (error) { setMeasurementError(error); return; }
-              setMeasurementError(""); if (!startWeight) setStartWeight(currentWeight); nav(4);
+              setMeasurementError(""); if (!startEdited || !startWeight) setStartWeight(currentWeight); nav(4);
             }}>Continue</ContinueBtn>
           </motion.div>
         )}
@@ -579,7 +577,7 @@ export default function Onboarding() {
             <div className="space-y-5">
               <div className="space-y-2">
                 <label className="text-sm font-bold text-foreground">Starting Weight ({heightUnit==="imperial"?"lbs":"kg"})</label>
-                <Input type="number" aria-label="Starting Weight" value={startWeight} onChange={e=>setStartWeight(e.target.value)} placeholder={currentWeight}
+                <Input type="number" aria-label="Starting Weight" value={startWeight} onChange={e=>{editStart(true);setStartWeight(e.target.value);}} placeholder={currentWeight}
                   className="h-14 rounded-2xl text-lg px-4 bg-card shadow-sm border-border/60 font-bold" />
               </div>
               <div className="space-y-2">
@@ -593,8 +591,8 @@ export default function Onboarding() {
               <motion.div initial={still ? false : { opacity:0, y:8 }} animate={{ opacity:1, y:0 }}
                 className="mt-5 flex items-center gap-3 px-4 py-3 rounded-2xl"
                 style={{ background:`${BRAND}12`, border:`1px solid ${BRAND}25` }}>
-                <TrendingDown size={16} style={{ color:BRAND }} className="flex-shrink-0"/>
-                <p className="text-sm font-semibold" style={{ color:BRAND }}>
+                <TrendingDown size={16} style={{ color:"var(--sage)" }} className="flex-shrink-0"/>
+                <p className="text-sm font-semibold" style={{ color:"var(--sage)" }}>
                   You've already lost {(parseFloat(startWeight)-parseFloat(currentWeight)).toFixed(1)} {heightUnit==="imperial"?"lbs":"kg"}. Keep going!
                 </p>
               </motion.div>
@@ -629,7 +627,7 @@ export default function Onboarding() {
               const diff = sw - gw;
               return (
                 <div className="text-center mb-4">
-                  <span style={{ fontSize:'12px', fontWeight:800, color:BRAND, letterSpacing:'0.1em', textTransform:'uppercase' }}>Tracking goal</span>
+                  <span style={{ fontSize:'12px', fontWeight:800, color:"var(--sage)", letterSpacing:'0.1em', textTransform:'uppercase' }}>Tracking goal</span>
                   <div className="mt-1 flex items-baseline justify-center gap-2">
                     <motion.span key={goalWeight} initial={still ? false : { opacity:0.7, y:-6 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.1 }}
                       className="text-7xl font-black text-foreground tracking-tight">{gw}</motion.span>
@@ -696,7 +694,7 @@ export default function Onboarding() {
                       background:`${BRAND}0e`, border:`1px solid ${BRAND}2e`,
                     }}/>
                     {/* Centre needle */}
-                    <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 z-30 pointer-events-none rounded-full" style={{
+                    <div className="absolute top-0 bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-none rounded-full" style={{
                       width:'2.5px',
                       background:`linear-gradient(to bottom, transparent 0%, ${BRAND} 10%, ${BRAND} 74%, ${BRAND}20 100%)`,
                       boxShadow:`0 0 12px ${BRAND}55, 0 2px 6px ${BRAND}35`,
@@ -732,11 +730,11 @@ export default function Onboarding() {
                         const nearR = 212, nearG = 165, nearB = 116;
                         const [farR, farG, farB] = resolvedTheme === 'dark'
                           ? [100, 110, 145]   // cool blue-grey, visible on dark card
-                          : [200, 210, 210];  // warm light-grey, visible on white card
+                          : [112, 126, 126];  // warm light-grey, visible on white card
                         const cr = Math.round(nearR + (farR - nearR) * t);
                         const cg = Math.round(nearG + (farG - nearG) * t);
                         const cb = Math.round(nearB + (farB - nearB) * t);
-                        const ca = dist===0 ? 1 : Math.max(0.15, 0.88 - dist*0.1);
+                        const ca = dist===0 ? 1 : Math.max(0.68, 0.96 - dist*0.04);
 
                         return (
                           <div key={i} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'flex-end' }}>
@@ -754,18 +752,18 @@ export default function Onboarding() {
                     </div>
 
                     {/* Labels row */}
-                    <div className="absolute bottom-[6px] left-0 right-0 flex pointer-events-none">
+                    <div className="absolute bottom-[6px] left-0 right-0 flex pointer-events-none z-40">
                       {Array.from({ length: TOTAL }, (_, i) => {
                         const offset = i - HALF;
                         const val = gw + offset;
                         const dist = Math.abs(offset);
-                        if (val % 5 !== 0 || val < rMin || val > rMax) return <div key={i} style={{ flex:1 }}/>;
+                        if (dist > 17 || val % 5 !== 0 || val < rMin || val > rMax) return <div key={i} style={{ flex:1 }}/>;
                         return (
                           <div key={i} style={{ flex:1, display:'flex', justifyContent:'center' }}>
                             <span style={{
                               fontSize:'11px',
                               fontWeight: dist===0 ? 800 : 500,
-                              color: dist===0 ? 'hsl(var(--foreground))' : `rgba(${resolvedTheme === 'dark' ? '160,170,200' : '156,163,175'},${Math.max(0.2, 0.65-dist*0.05)})`,
+                              color: dist===0 ? 'hsl(var(--foreground))' : 'var(--soft-ink)',
                               userSelect:'none',
                             }}>{val}</span>
                           </div>
@@ -783,7 +781,7 @@ export default function Onboarding() {
                       <motion.button key={btn.label} aria-label={`${btn.delta > 0 ? "Increase" : "Decrease"} goal by ${Math.abs(btn.delta)} ${weightUnit}`} whileTap={still ? undefined : { scale:0.92 }}
                         onClick={() => changeBy(btn.delta)}
                         className="w-14 h-11 rounded-xl text-sm font-bold border-2 transition-all"
-                        style={{ borderColor:`${BRAND}40`, color:BRAND, background:`${BRAND}0a` }}>
+                        style={{ borderColor:`${BRAND}40`, color:"var(--sage)", background:`${BRAND}0a` }}>
                         {btn.label}
                       </motion.button>
                     ))}
@@ -798,7 +796,7 @@ export default function Onboarding() {
               const weeks = Math.max(0, diff / goalPace);
               return (
                 <div className="text-center mt-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold" style={{ background:`${BRAND}14`, color:BRAND }}>
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold" style={{ background:`${BRAND}14`, color:"var(--sage)" }}>
                     <Target size={13}/>
                     Tracking estimate: {format(addWeeks(new Date(), weeks), "MMMM yyyy")}
                   </div>
@@ -845,7 +843,7 @@ export default function Onboarding() {
                     </div>
                     <div className="w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all"
                       style={{ borderColor:sel?BRAND:"hsl(var(--border))", backgroundColor:sel?BRAND:"transparent" }}>
-                      {sel && <Check size={10} className="text-white" strokeWidth={3}/>}
+                      {sel && <Check size={10} className="text-[#1A1D3D]" strokeWidth={3}/>}
                     </div>
                   </motion.button>
                 );
@@ -857,7 +855,7 @@ export default function Onboarding() {
               const weeks=Math.max(0,diff/goalPace);
               return (
                 <div className="flex justify-center mb-2">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-white shadow-md"
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-[#1A1D3D] shadow-md"
                     style={{ backgroundColor:BRAND, boxShadow:`0 4px 16px ${BRAND}45` }}>
                     <Star size={13}/>
                     Estimated date: {format(addWeeks(new Date(),weeks),"MMMM yyyy")}
@@ -927,7 +925,7 @@ export default function Onboarding() {
                     onClick={() => { haptic(); setMotivations(prev=>sel?prev.filter(m=>m!==opt.text):[...prev,opt.text]); }}
                     className="relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all min-h-[90px] shadow-sm"
                     style={{ backgroundColor:sel?`${BRAND}10`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))" }}>
-                    {sel && <div className="absolute -top-2 -right-2 w-5 h-5 rounded-full flex items-center justify-center shadow-md" style={{ backgroundColor:BRAND }}><Check size={10} className="text-white" strokeWidth={3}/></div>}
+                    {sel && <div className="absolute -top-2 -right-2 w-5 h-5 rounded-full flex items-center justify-center shadow-md" style={{ backgroundColor:BRAND }}><Check size={10} className="text-[#1A1D3D]" strokeWidth={3}/></div>}
                     <span className="text-2xl">{opt.emoji}</span>
                     <span className={`text-xs font-semibold text-center leading-tight ${sel?"text-foreground":"text-muted-foreground"}`}>{opt.text}</span>
                   </motion.button>
@@ -1001,7 +999,7 @@ export default function Onboarding() {
                                     <p className="text-xs text-muted-foreground mt-0.5">{generic}</p>
                                   </div>
                                   <span className="inline-flex items-center gap-1 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider flex-shrink-0"
-                                    style={{ background:isPill?"#3b82f618":`${BRAND}18`, color:isPill?"#3b82f6":BRAND }}>
+                                    style={{ background:isPill?"#3b82f618":`${BRAND}18`, color:"var(--sage)" }}>
                                     {isPill ? <Pill size={10}/> : <Syringe size={10}/>}
                                     {isPill ? "PILL" : "SHOT"}
                                   </span>
@@ -1080,7 +1078,6 @@ export default function Onboarding() {
 
                     <Button
                       className="w-full h-14 rounded-2xl text-base font-bold shadow-lg text-[#1A1D3D] mt-2 disabled:opacity-40"
-                      style={{ backgroundColor:BRAND }}
                       disabled={!customBrand.trim()}
                       onClick={() => { nav(11); }}>
                       Continue →
@@ -1155,7 +1152,7 @@ export default function Onboarding() {
                         value={customDoseAmt} onChange={e=>setCustomDoseAmt(e.target.value)}
                         className="flex-1 rounded-xl h-12 bg-card shadow-sm border-border/60"/>
                       <div className="flex items-center justify-center px-4 rounded-xl border border-border/60 bg-card shadow-sm text-sm font-bold text-muted-foreground">
-                        {customStrength ? customStrength.replace(/[\d.]/g,"").trim() || "mg" : "mg"}
+                        {customUnit}
                       </div>
                     </div>
                   </div>
@@ -1178,7 +1175,7 @@ export default function Onboarding() {
                           <motion.button key={opt.val} aria-pressed={sel} whileTap={still ? undefined : { scale:0.96 }}
                             onClick={() => { setCustomFrequency(opt.val); haptic(); }}
                             className="py-3 rounded-2xl text-sm font-bold border-2 transition-all"
-                            style={{ backgroundColor:sel?`${BRAND}12`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))", color:sel?BRAND:"hsl(var(--muted-foreground))" }}>
+                            style={{ backgroundColor:sel?`${BRAND}12`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))", color:sel?"var(--sage)":"hsl(var(--muted-foreground))" }}>
                             {opt.label}
                           </motion.button>
                         );
@@ -1400,7 +1397,7 @@ export default function Onboarding() {
                       return (
                         <motion.button key={site} aria-pressed={sel} whileTap={still ? undefined : { scale:0.97 }}
                           className="rounded-2xl py-3.5 text-sm font-bold border-2 transition-all"
-                          style={{ backgroundColor:sel?`${BRAND}14`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))", color:sel?BRAND:"hsl(var(--foreground))", boxShadow:sel?`0 2px 10px ${BRAND}28`:"0 1px 3px rgba(0,0,0,0.04)" }}
+                          style={{ backgroundColor:sel?`${BRAND}14`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))", color:sel?"var(--sage)":"hsl(var(--foreground))", boxShadow:sel?`0 2px 10px ${BRAND}28`:"0 1px 3px rgba(0,0,0,0.04)" }}
                           onClick={() => { setInjectionSite(site); haptic(); }}>
                           {site}
                         </motion.button>
@@ -1428,17 +1425,17 @@ export default function Onboarding() {
               {/* Prescription confirmation */}
               <div className="flex items-start gap-3 px-4 py-3.5 rounded-2xl"
                 style={{ background:`${BRAND}12`, border:`1px solid ${BRAND}30` }}>
-                <Info size={15} style={{ color:BRAND }} className="flex-shrink-0 mt-0.5"/>
+                <Info size={15} style={{ color:"var(--sage)" }} className="flex-shrink-0 mt-0.5"/>
                 <div>
-                  <p className="text-xs font-bold mb-1" style={{ color:BRAND }}>Check Your Prescription</p>
-                  <p className="text-xs leading-relaxed" style={{ color:BRAND }}>
+                  <p className="text-xs font-bold mb-1" style={{ color:"var(--sage)" }}>Check Your Prescription</p>
+                  <p className="text-xs leading-relaxed" style={{ color:"var(--sage)" }}>
                     Confirm that the medication, dose, and frequency above match your prescription.
                     Jotrea records your entries; it does not recommend or change dosages.
                   </p>
                   {!isCustomMed && selectedMed && FDA_LABEL_URLS[selectedMed.id] && (
                     <button
                       className="text-[10px] underline underline-offset-2 mt-1.5 opacity-80"
-                      style={{ color:BRAND }}
+                      style={{ color:"var(--sage)" }}
                       data-testid="pharmacist-note-source-link"
                       onClick={() => window.open(FDA_LABEL_URLS[selectedMed.id], "_blank", "noreferrer")}
                     >
@@ -1462,7 +1459,7 @@ export default function Onboarding() {
           <motion.div key="s13" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
             className="flex-auto flex flex-col shrink-0 px-6 pt-4 pb-6">
             <div className="text-center mb-7">
-              {!saveFailed && <CheckCircle2 size={44} className="mx-auto mb-3 text-[var(--sage)]" aria-hidden />}
+              {!saveFailed && <SetupSuccess />}
               <h2 className="text-[28px] font-black text-foreground mb-2">{saveFailed ? "Review your setup" : "Your tracker is ready!"}</h2>
               <p className="text-muted-foreground text-sm">{saveFailed ? "Continue to retry saving your details." : "You can update these details in Settings."}</p>
             </div>
@@ -1505,7 +1502,7 @@ export default function Onboarding() {
             )}
 
             <Button className="w-full h-14 rounded-2xl text-base font-bold text-[#1A1D3D]"
-              style={{ backgroundColor:BRAND, boxShadow:`0 8px 32px ${BRAND}45` }}
+
               onClick={() => {
                 if (askNotifications) return nav(14);
                 if (finishingRef.current || !finishOnboarding()) return;
@@ -1522,7 +1519,7 @@ export default function Onboarding() {
             <motion.div animate={still ? undefined : { rotate:[0,-12,12,-8,8,0] }} transition={{ delay:0.6, duration:0.8 }}
               className="w-24 h-24 rounded-3xl flex items-center justify-center mb-8 shadow-xl"
               style={{ background:`linear-gradient(135deg, ${BRAND}22, ${BRAND}08)`, border:`2px solid ${BRAND}30` }}>
-              <Bell size={40} style={{ color:BRAND }} strokeWidth={1.8}/>
+              <Bell size={40} style={{ color:"var(--sage)" }} strokeWidth={1.8}/>
             </motion.div>
 
             <h2 className="text-[28px] font-black text-foreground mb-3 leading-tight">Set your reminder preferences</h2>
@@ -1534,7 +1531,7 @@ export default function Onboarding() {
             <div className="w-full max-w-xs bg-card rounded-2xl p-4 text-left border border-border/60 mb-10" style={{ boxShadow:"0 8px 32px rgba(0,0,0,0.08)" }}>
               <div className="flex items-center gap-3 mb-1">
                 <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background:`${BRAND}20` }}>
-                  <Syringe size={15} style={{ color:BRAND }} strokeWidth={1.8}/>
+                  <Syringe size={15} style={{ color:"var(--sage)" }} strokeWidth={1.8}/>
                 </div>
                 <div><p className="text-xs font-bold text-foreground">Jotrea · Example</p></div>
               </div>
@@ -1544,7 +1541,7 @@ export default function Onboarding() {
 
             <div className="w-full max-w-xs space-y-3">
                   <Button className="w-full h-14 rounded-2xl text-base font-bold text-[#1A1D3D] shadow-xl"
-                    style={{ backgroundColor:BRAND, boxShadow:`0 8px 32px ${BRAND}45` }}
+
                     onClick={async () => {
                       if (finishingRef.current) return;
                       finishingRef.current = true;

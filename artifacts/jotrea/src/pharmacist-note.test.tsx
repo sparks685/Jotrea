@@ -132,6 +132,17 @@ describe("Dashboard – prescription check after logging a dose", () => {
     localStorage.clear();
   });
 
+  it("keeps the medication summary and a single dose action above Bloom", () => {
+    seedOzempic();
+    render(<Dashboard />);
+    const tracker = screen.getByRole("region", { name: "Medication tracker" });
+    expect(tracker).toHaveTextContent("Ozempic · 0.5 mg");
+    expect(tracker).toHaveTextContent("Last logged");
+    expect(tracker).toHaveTextContent("Next tracked date");
+    expect(screen.getAllByRole("button", {name: "Log GLP-1 dose"})).toHaveLength(1);
+    expect(tracker).toContainElement(screen.getByTestId("log-dose-btn"));
+  });
+
   it("uses the same semantic notice styling for the reminder and prescription check", () => {
     seedOzempic();
     render(<Dashboard />);

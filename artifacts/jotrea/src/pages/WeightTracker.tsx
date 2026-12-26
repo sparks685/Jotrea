@@ -267,7 +267,7 @@ export default function WeightTracker() {
         <div className="flex items-center gap-2">
           <button
             className={`text-xs font-semibold px-2.5 py-1 rounded-lg transition-all ${
-              units === "lbs" ? "bg-primary text-white" : "bg-muted text-muted-foreground"
+              units === "lbs" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
             }`}
             onClick={() => handleToggleUnits("lbs")}
             data-testid="units-lbs"
@@ -276,7 +276,7 @@ export default function WeightTracker() {
           </button>
           <button
             className={`text-xs font-semibold px-2.5 py-1 rounded-lg transition-all ${
-              units === "kg" ? "bg-primary text-white" : "bg-muted text-muted-foreground"
+              units === "kg" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
             }`}
             onClick={() => handleToggleUnits("kg")}
             data-testid="units-kg"

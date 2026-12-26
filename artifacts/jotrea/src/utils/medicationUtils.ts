@@ -26,10 +26,10 @@ interface MedInfo {
  * stale or inconsistent `injectionSite` value (e.g. after switching a custom
  * medication from "injection" to "other") from being misclassified as
  * injection-mode. For custom medications with no catalogue entry (medInfo is
- * null/undefined), the presence of `injectionSite` remains the sole signal.
+ * null/undefined), use explicit custom formulation, falling back to site for legacy entries.
  */
 export function isOralMedication(
-  medication: Pick<MedicationData, "injectionSite">,
+  medication: Pick<MedicationData, "injectionSite" | "formulation"> & {id?: string},
   medInfo: MedInfo | null | undefined,
 ): boolean {
   // Catalogue medications: formulation field is authoritative.
@@ -38,7 +38,7 @@ export function isOralMedication(
   if (medInfo?.formulation !== undefined) {
     return medInfo.formulation !== "injection";
   }
-  // Custom medications (no catalogue entry): injection only when the user
-  // explicitly set an injectionSite.
+  if (medication.id === "custom" && medication.formulation) return medication.formulation !== "injection";
+  // Older entries only stored the site.
   return medication.injectionSite === undefined;
 }

@@ -127,8 +127,10 @@ function advanceToFinalScreenCustom() {
   fireEvent.click(screen.getByText("Female"));
   fireEvent.click(screen.getByText("Continue"));
   // Step 2: birthday
+  fireEvent.change(screen.getByLabelText("Year"), {target:{value:"1990"}});
   fireEvent.click(screen.getByText("Continue"));
   // Step 3: measurements (seeds startWeight on the way out)
+  fireEvent.click(screen.getByLabelText("These are my current measurements"));
   fireEvent.click(screen.getByText("Continue"));
   // Step 4: start weight & GLP-1 start date
   fireEvent.click(screen.getByText("Continue"));
@@ -246,6 +248,7 @@ describe("Onboarding completion (custom med) – happy path", () => {
     expect(saved).not.toBeNull();
     // Custom branch always sets id to "custom"
     expect(saved.id).toBe("custom");
+    expect(saved).toMatchObject({formulation:"injection", doseUnit:"mg"});
     // dose must be a real number derived from parseFloat(customDoseAmt)
     expect(typeof saved.dose).toBe("number");
     expect(isNaN(saved.dose)).toBe(false);

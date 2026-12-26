@@ -34,10 +34,12 @@ export function resolvePlusAccess({
 }
 
 const BENEFITS = [
+  "Name pillbox check-ins manually or from Medication Cabinet",
   "Track multiple prescribed medications",
   "Set extra reminders for each medication",
   "Save private visit notes and follow-up checklists",
-  "Choose Joti outfits and garden skies, and see monthly recaps",
+  "Review monthly check-ins and dose records separately",
+  "Choose Joti’s outfits and garden skies",
   "Prepare provider visit summaries",
   "Export PDF reports and CSV data",
 ];
@@ -129,6 +131,7 @@ export default function Plus() {
       </button>
         <button className="min-h-11 px-2 text-sm font-semibold" onClick={() => setLocation("/")}>Back to Home</button>
       </div>
+      <p className="text-sm leading-relaxed font-medium text-foreground">Name your pillbox check-ins, track multiple medications and prepare a summary for your next visit.</p>
       <section className="plus-hero plus-showcase border border-border bg-gradient-to-br from-primary to-primary/70" aria-label="Explore Plus">
         <PlusPreview
           saved={isPlus && canUseBloom ? saved : undefined}

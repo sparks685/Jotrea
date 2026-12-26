@@ -98,6 +98,8 @@ export interface CompanionMedication {
 }
 
 export interface MedicationData {
+  doseUnit?: string;
+  formulation?: "injection" | "pill" | "other";
   id: string;
   genericName: string;
   brandName: string;

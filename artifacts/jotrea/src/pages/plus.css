@@ -101,7 +101,7 @@
   gap: 6px;
 }
 .plus-title h2 {
-  font-size: clamp(26px, 7.8vw, 40px);
+  font-size: clamp(24px, 6.9vw, 32px);
   font-weight: 800;
   line-height: 1.04;
   letter-spacing: -0.045em;

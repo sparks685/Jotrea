@@ -890,3 +890,17 @@ mtime_ms = 1798308519410
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/137aea51-5ebe-4bee-b5e4-39174197e355/f86d83a2-ab4c-483b-8289-cb825ad9af57"
 storage_version_token = "1798308524392083"
 content_type = "text/html"
+
+[[outputs]]
+id = "9OlYQacPG7aB6hD9e2n5z"
+uri = "file://generated-artifacts/Jotrea-update.jpg"
+type = "image"
+title = "Updated Jotrea setup, Home and Plus"
+description = "Phone-sized web previews with separate fictional examples. The animations are visible in the app."
+logical_id = "55f1e292-871d-4126-8ef8-143b8ea7d41d"
+content_hash = "sha256:2bda4725b329f29150ad24b1b9a89347f6578354515a8df83248b68168a85804"
+size = 125348
+mtime_ms = 1798308929819
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/55f1e292-871d-4126-8ef8-143b8ea7d41d/e8fb5533-3b9b-46b9-8f4d-3e71b6810e48"
+storage_version_token = "1798308987932707"
+content_type = "image/jpeg"
