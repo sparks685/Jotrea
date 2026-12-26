@@ -27,12 +27,34 @@ vi.mock("@/components/ChangeMedicationSheet", () => ({ ChangeMedicationSheet: ()
 vi.mock("@/utils/healthReportPdf", () => ({ exportHealthReportPdfs: vi.fn() }));
 
 import Settings from "@/pages/Settings";
+import * as capacitor from "@/utils/capacitor";
 
 beforeEach(() => {
   localStorage.clear();
   localStorage.setItem("jotrea_user", JSON.stringify({
     name: "Test", units: "lbs", subscription: "free", birthday: "2001-02-31",
   }));
+});
+
+it.each(["ios", "android", "web"])("shows the correct legal links in Settings on %s", platform => {
+  const ios = vi.spyOn(capacitor, "isIosCapacitor").mockReturnValue(platform === "ios");
+  render(<Settings />);
+  ios.mockRestore();
+  const license = screen.queryByRole("link", { name: "Apple EULA" });
+  if (platform === "ios") {
+    expect(license).toHaveAttribute("href", "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/");
+    expect(license).toHaveAttribute("target", "_blank");
+  } else {
+    expect(license).toBeNull();
+  }
+  for (const [name, href] of [
+    ["Privacy Policy", "https://jotrea.carrd.co/#text03"],
+    ["Terms of Service", "https://jotrea.carrd.co/#text05"],
+  ]) {
+    const link = screen.getByRole("link", { name });
+    expect(link).toHaveAttribute("href", href);
+    expect(link).toHaveAttribute("target", "_blank");
+  }
 });
 
 describe("rendered Settings birthday repair", () => {

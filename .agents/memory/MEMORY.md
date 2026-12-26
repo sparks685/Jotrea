@@ -1,3 +1,4 @@
+- [Store license choice](store-license.md) — owner approved Apple’s default EULA for iOS alongside Jotrea’s own terms.
 - [Joti and the pillbox](pillbox.md) — chosen honey bear with two leaves on a cream shirt; encourage recordkeeping, never medication consumption.
 - [IIFE-in-JSX anti-pattern](iife-render-antipattern.md) — side-effectful IIFEs inside Switch JSX run on every render; use a component + useEffect instead.
 - [useLocalStorage cross-component sync](localstorage-cross-component-sync.md) — dispatch a synthetic StorageEvent after every write so same-page consumers stay in sync.

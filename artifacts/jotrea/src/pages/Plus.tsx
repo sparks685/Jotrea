@@ -1,6 +1,7 @@
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { motionKey } from "@/bloom/Settings";
 import { PlusPreview } from "@/components/PlusPreview";
+import { LegalLinks } from "@/components/LegalLinks";
 import { Monthly, Studio, useStyle } from "@/bloom/Studio";
 import { milestone } from "@/lib/milestones";
 import { useEffect, useMemo, useState } from "react";
@@ -247,8 +248,7 @@ export default function Plus() {
         Basic medication, weight, symptom and history tracking, plus one reminder, remain free.
       </p>
       <div className="flex flex-wrap justify-center gap-x-5 text-xs underline underline-offset-4">
-        <a className="py-4" target="_blank" rel="noreferrer" href="https://jotrea.carrd.co">Privacy Policy</a>
-        <a className="py-4" target="_blank" rel="noreferrer" href="https://jotrea.carrd.co">Terms of Service</a>
+        <LegalLinks className="py-4" />
       </div>
     </PageContainer>
   );

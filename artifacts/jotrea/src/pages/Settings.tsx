@@ -1,4 +1,5 @@
 import { BloomSettings } from "@/bloom/Settings";
+import { LegalLinks } from "@/components/LegalLinks";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useLocation } from "wouter";
 import {
@@ -1242,16 +1243,8 @@ export default function Settings() {
                <span className="text-sm font-semibold text-foreground" data-testid="app-version">{appVersion}</span>
             </div>
           </div>
-          <div className="pt-2 border-t border-border flex gap-4 text-xs font-medium text-muted-foreground">
-            <button
-              className="hover:text-foreground transition-colors"
-              onClick={() => window.open("https://jotrea.carrd.co", "_blank", "noreferrer")}
-            >Privacy Policy</button>
-            <span>·</span>
-            <button
-              className="hover:text-foreground transition-colors"
-              onClick={() => window.open("https://jotrea.carrd.co", "_blank", "noreferrer")}
-            >Terms of Service</button>
+          <div className="pt-2 border-t border-border flex flex-wrap gap-2 text-xs font-medium text-muted-foreground">
+            <LegalLinks className="hover:text-foreground transition-colors" separated />
             <span>·</span>
             <button
               className="hover:text-foreground transition-colors"

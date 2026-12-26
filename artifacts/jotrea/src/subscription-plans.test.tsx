@@ -15,6 +15,43 @@ vi.mock("@/utils/capacitor", async orig => ({...await orig<typeof import("@/util
 }));
 
 describe("Plus plan selection", () => {
+  it.each(["ios", "android"])("keeps monthly selected after each legal link on %s", platform => {
+    actions.platform = platform;
+    actions.purchase.mockClear();
+    actions.restore.mockClear();
+    try {
+      const view = render(<Plus />);
+      fireEvent.click(screen.getByTestId("button-product-month"));
+      const documents = [
+        ["Privacy Policy", "https://jotrea.carrd.co/#text03"],
+        ["Terms of Service", "https://jotrea.carrd.co/#text05"],
+      ];
+      if (platform === "ios") {
+        documents.push(["Apple EULA", "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"]);
+      } else {
+        expect(screen.queryByRole("link", { name: "Apple EULA" })).toBeNull();
+      }
+      for (const [name, href] of documents) {
+        const link = screen.getByRole("link", { name });
+        expect(link).toHaveAttribute("href", href);
+        expect(link).toHaveAttribute("target", "_blank");
+        expect(fireEvent.click(link)).toBe(true);
+        // Simulate leaving for the browser and resuming with refreshed products.
+        vi.spyOn(document, "hidden", "get").mockReturnValueOnce(true).mockReturnValue(false);
+        fireEvent(document, new Event("visibilitychange"));
+        fireEvent(document, new Event("visibilitychange"));
+        fireEvent.focus(window);
+        view.rerender(<Plus />);
+        expect(screen.getByTestId("button-product-month")).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByText(/Regular price: \$4.99 per month/)).toBeVisible();
+        expect(actions.purchase).not.toHaveBeenCalled();
+        expect(actions.restore).not.toHaveBeenCalled();
+      }
+    } finally {
+      vi.restoreAllMocks();
+      actions.platform = "ios";
+    }
+  });
   it("uses store amounts, only comparing like currencies", () => {
     expect(annualComparison(annual, monthly)).toMatchObject({savings: 33, equivalent: "$3.33"});
     expect(annualComparison({...annual,price: 24,pricePerMonthString: "2,00 $"}, {...monthly,price:4})).toEqual({savings:50,equivalent:"2,00 $"});
