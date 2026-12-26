@@ -1,3 +1,4 @@
+import { milestone } from "@/lib/milestones";
 import { useEffect, useRef, useState } from "react";
 import { addWeeks, format, getISODay, parseISO } from "date-fns";
 import { motion } from "framer-motion";
@@ -181,6 +182,7 @@ function Week({
     confirm(false);
     time("");
     const fresh = value !== null && !correction;
+    if (fresh) milestone("firstSave");
     setUndo(fresh ? ids : []);
     const finished = dayRecord(next, selected).stage === 4;
     celebrate(fresh && finished);
@@ -232,6 +234,7 @@ function Week({
           plans: { ...data.plans, [effective]: routine },
         };
         if (today === todayKey() && save(next)) {
+          if (!first) milestone("routine");
           choose(today);
           pick(activePeriod(today, next));
           configure(false);

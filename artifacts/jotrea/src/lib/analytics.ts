@@ -1,3 +1,4 @@
+import { isNativeCapacitor } from "@/utils/capacitor";
 // Google Analytics 4
 // Set VITE_GA_MEASUREMENT_ID in your Vercel environment variables (e.g. G-XXXXXXXXXX)
 
@@ -11,7 +12,7 @@ declare global {
 const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined;
 
 export function initGA(): void {
-  if (!GA_ID) return;
+  if (isNativeCapacitor() || !GA_ID) return;
   if (document.getElementById("ga-script")) return;
 
   window.dataLayer = window.dataLayer ?? [];
@@ -29,7 +30,7 @@ export function initGA(): void {
 }
 
 export function pageView(path: string): void {
-  if (!GA_ID || !window.gtag) return;
+  if (isNativeCapacitor() || !GA_ID || !window.gtag) return;
   window.gtag("event", "page_view", {
     page_path: path,
     send_to: GA_ID,
@@ -43,7 +44,7 @@ type AnalyticsEvent =
 // Keep this closed: medication details, measurements and user-entered text
 // must never become analytics parameters. Validate at runtime as well as in TS.
 export function trackEvent(...[name, params]: AnalyticsEvent): void {
-  if (!GA_ID || !window.gtag) return;
+  if (isNativeCapacitor() || !GA_ID || !window.gtag) return;
   switch (name) {
     case "onboarding_complete":
     case "medication_changed":

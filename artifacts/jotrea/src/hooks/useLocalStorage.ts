@@ -21,8 +21,10 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
       // The native `storage` event only fires cross-tab, so we dispatch a
       // synthetic one here so sibling components (e.g. App.tsx) stay in sync.
       window.dispatchEvent(new StorageEvent("storage", { key, newValue: serialized }));
+      return true;
     } catch (error) {
       console.error(error);
+      return false;
     }
   };
 

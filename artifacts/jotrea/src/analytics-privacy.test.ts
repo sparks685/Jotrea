@@ -80,3 +80,12 @@ describe("analytics privacy boundary", () => {
     }
   });
 });
+it('never initializes web reporting inside a native app, even with a configured ID', async () => {
+  vi.stubGlobal('Capacitor',{isNativePlatform:()=>true});
+  try {
+    const { initGA,trackEvent,pageView } = await analytics();
+    initGA(); trackEvent('dose_logged'); pageView('/');
+    expect(window.gtag).not.toHaveBeenCalled();
+    expect(document.getElementById('ga-script')).toBeNull();
+  } finally {vi.unstubAllGlobals()}
+});

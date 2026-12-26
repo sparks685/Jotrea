@@ -1,3 +1,4 @@
+import { milestone } from "@/lib/milestones";
 import { useState, useEffect, useRef } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { useLocation } from "wouter";
@@ -292,12 +293,12 @@ export default function Onboarding() {
     // Ensure completion ran (the step-12 timer normally does this, but iOS
     // can suspend timers if the app is backgrounded mid-animation).
     if (!handleComplete()) return false;
-    if (verifyMedicationSaved()) return true;
+    if (verifyMedicationSaved()) { milestone("setup"); return true; }
     // Retry ONLY the medication write — one-time side effects (weight seeding,
     // analytics) must not re-fire on retry.
     const med = buildMedication();
     if (med) setMedication(med);
-    if (verifyMedicationSaved()) return true;
+    if (verifyMedicationSaved()) { milestone("setup"); return true; }
     alert("We couldn't save your setup. Please check your device storage and tap the button again.");
     return false;
   };

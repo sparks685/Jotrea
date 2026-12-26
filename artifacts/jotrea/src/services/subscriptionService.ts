@@ -23,6 +23,7 @@ type RevenueCatPackage = PurchasesPackage;
 
 type RevenueCatEntitlement = {
   productIdentifier?: string;
+  productPlanIdentifier?: string | null;
   expirationDate?: string | null;
   willRenew?: boolean;
   periodType?: string;
@@ -74,6 +75,7 @@ function mapCustomerInfo(customerInfo: RevenueCatCustomerInfo): SubscriptionStat
     state: active.periodType?.toLowerCase() === "trial" ? "trial" : "active",
     isPlus: true,
     productId: active.productIdentifier,
+    productPlanIdentifier: active.productPlanIdentifier ?? undefined,
     expiresAt: active.expirationDate ?? undefined,
     willRenew: active.willRenew,
   };

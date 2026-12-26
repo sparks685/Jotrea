@@ -1,3 +1,4 @@
+import { milestone } from "@/lib/milestones";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "wouter";
@@ -103,7 +104,7 @@ export default function DoseLog() {
       setShowAdd(false);
     } else {
       const nextDoses = [...doses, newDose];
-      setDoses(nextDoses);
+      if (setDoses(nextDoses)) milestone("firstSave");
       if (user.notificationsEnabled) {
         rescheduleAllNotifications(medication, dosesForMedication(nextDoses, medication, user.legacyDoseMedicationId), user, { allDoses: nextDoses });
       }

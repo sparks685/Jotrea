@@ -1,3 +1,4 @@
+import { milestone } from "@/lib/milestones";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
@@ -192,9 +193,10 @@ export default function WeightTracker() {
 
   // ── Form handlers ─────────────────────────────────────────────────────────
   const persistEntry = (entry: WeightEntry) => {
-    setWeights((previous) => editingId
+    const saved = setWeights((previous) => editingId
       ? previous.map(w => w.id === editingId ? entry : w)
       : [...(Array.isArray(previous) ? previous : []), entry]);
+    if (saved && !editingId) milestone("firstSave");
     setInputWeight("");
     setInputNotes("");
     setWeightError("");

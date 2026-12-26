@@ -820,3 +820,17 @@ mtime_ms = 1798282255792
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/128e48e6-f5e9-4a9a-b0b8-71e06ccecd6f/21e1cbf3-dd9c-4df9-8315-8f842e3db01e"
 storage_version_token = "1798282261957405"
 content_type = "text/html"
+
+[[outputs]]
+id = "aAkA0aKXNPWmDCFL-TxxB"
+uri = "file://marketing/measurement/Jotrea-report.html"
+type = "html"
+title = "Jotrea returns & subscriptions"
+description = "Offline owner worksheet. Choose Load fictional example to explore it, or enter matching aggregate counts and save a CSV."
+logical_id = "55baaa10-5be2-45d0-9e7b-4cefa9a72491"
+content_hash = "sha256:9753e648510229829a9c6ac5d7f0c5c82ad3b0c69884cd7fdbc089b9d43404d4"
+size = 9403
+mtime_ms = 1798282454895
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/55baaa10-5be2-45d0-9e7b-4cefa9a72491/dfd90060-04c9-4dd4-838a-574da7ea9288"
+storage_version_token = "1798282481952316"
+content_type = "text/html"

@@ -4,14 +4,14 @@ import { annualComparison } from "@/services/subscriptionPlans";
 import type { SubscriptionProduct } from "@/types";
 import Plus from "@/pages/Plus";
 
-const actions = vi.hoisted(() => ({ purchase: vi.fn(), restore: vi.fn(), active: false }));
+const actions = vi.hoisted(() => ({ purchase: vi.fn(), restore: vi.fn(), active: false, platform: "ios" }));
 const annual: SubscriptionProduct = { id: "year", displayName: "Annual", interval: "year", displayPrice: "$39.99", currencyCode: "USD", price: 39.99, trialDays: 14, trialAvailability: "eligible" };
 const monthly: SubscriptionProduct = { id: "month", displayName: "Monthly", interval: "month", displayPrice: "$4.99", currencyCode: "USD", price: 4.99, trialAvailability: "unavailable" };
 vi.mock("@/hooks/useSubscription", () => ({useSubscription: () => ({
   products: [monthly, annual], status: { isPlus: actions.active }, ...actions,
 })}));
 vi.mock("@/utils/capacitor", async orig => ({...await orig<typeof import("@/utils/capacitor")>(),
-  isNativeCapacitor: () => true, getCapacitorPlatform: () => "ios", isIosCapacitor: () => true,
+  isNativeCapacitor: () => true, getCapacitorPlatform: () => actions.platform, isIosCapacitor: () => actions.platform === "ios",
 }));
 
 describe("Plus plan selection", () => {
@@ -47,4 +47,38 @@ describe("Plus plan selection", () => {
     monthly.trialAvailability = "unavailable";
     actions.active = false;
   });
+});
+
+it('marks a trial only for a confirmed purchase, not a restore or click', async () => {
+  const {observeLaunch}=await import('./lib/milestones');
+  const {act}=await import('@testing-library/react');
+  localStorage.clear(); observeLaunch()();
+  const flags=()=>JSON.parse(localStorage.getItem('jotrea_milestones_v1')!).flags;
+  const result={state:'trial',productId:'year',isPlus:true};
+  actions.restore.mockResolvedValueOnce(result);
+  actions.purchase.mockResolvedValueOnce(undefined).mockResolvedValueOnce(result);
+  render(<Plus/>);
+  await act(async()=>{fireEvent.click(screen.getByText('Restore Purchases'));fireEvent.click(screen.getByText('Start 14-Day Free Trial'))});
+  expect(flags()).toEqual(['offers']);
+  await act(async()=>{fireEvent.click(screen.getByText('Start 14-Day Free Trial'))});
+  expect(flags()).toEqual(['offers','trial']);
+  localStorage.clear();
+});
+
+it.each(['trial','active'] as const)('matches Google Play subscription and base plan for %s',async state=>{
+  const {observeLaunch}=await import('./lib/milestones');
+  const {act}=await import('@testing-library/react');
+  localStorage.clear();observeLaunch()();
+  const flags=()=>JSON.parse(localStorage.getItem('jotrea_milestones_v1')!).flags;
+  const original=annual.id;
+  try {
+    actions.platform='android';
+    annual.id='jotrea_plus_annual:annual-plan';
+    const result={state,isPlus:true,productId:'jotrea_plus_annual',productPlanIdentifier:'annual-plan'};
+    actions.purchase.mockResolvedValueOnce({...result,productPlanIdentifier:'other'}).mockResolvedValueOnce(result);
+    render(<Plus/>);
+    const buy=()=>act(async()=>{fireEvent.click(screen.getByTestId('button-start-plus'))});
+    await buy();expect(flags()).toEqual(['offers']);
+    await buy();expect(flags()).toEqual(['offers',state==='trial'?'trial':'activePurchase']);
+  } finally {annual.id=original;actions.platform='ios';localStorage.clear()}
 });

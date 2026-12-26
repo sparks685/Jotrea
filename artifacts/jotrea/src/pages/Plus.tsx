@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { milestone } from "@/lib/milestones";
+import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronLeft, Crown, Loader2, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
 import { annualComparison } from "@/services/subscriptionPlans";
@@ -72,10 +73,26 @@ export default function Plus() {
   const action = trialDays ? `Start ${trialDays}-Day Free Trial`
     : selectedPlan?.trialAvailability === "unavailable" ? "Subscribe Now" : "Continue";
 
+  useEffect(() => {
+    if (!native || isPlus || loading || !selectedPlan) return;
+    const viewed = () => { if (!document.hidden) milestone("offers"); };
+    viewed();
+    document.addEventListener("visibilitychange", viewed);
+    return () => document.removeEventListener("visibilitychange", viewed);
+  }, [native, isPlus, loading, selectedPlan]);
+
   const handlePurchase = async () => {
     if (!selectedPlan || pending || loading) return;
     try {
-      await purchase(selectedPlan.id);
+      const confirmed = await purchase(selectedPlan.id);
+      const matchesPlan = confirmed?.productId === selectedPlan.id || (
+        platform === "android" && confirmed?.productId && confirmed.productPlanIdentifier &&
+        `${confirmed.productId}:${confirmed.productPlanIdentifier}` === selectedPlan.id
+      );
+      if (native && confirmed?.isPlus && matchesPlan) {
+        if (confirmed.state === "trial") milestone("trial");
+        if (confirmed.state === "active") milestone("activePurchase");
+      }
     } catch {
       // The hook exposes a clear, user-visible error.
     }

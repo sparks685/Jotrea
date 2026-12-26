@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"><title>Jotrea | Returns & subscriptions</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#fcfaf3;color:#202240;max-width:1000px;padding:4vw 3vw;font:16px/1.5 system-ui}h1{letter-spacing:-.04em;line-height:1.08;font-size:clamp(32px,5vw,52px);margin:20px 0}b,output{color:#215c50}p{max-width:75ch}button,select,input,label.file{background:white;font:inherit;padding:9px 12px;border:1px solid #d6d4cb;color:inherit;border-radius:10px;max-width:100%;min-width:0}button,label.file{cursor:pointer;font-weight:600}button:first-child{background:#202240;color:white}nav,.range{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:16px 0}nav{font-size:14px}input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.file:focus-within{outline:2px solid teal}section,details{background:white;border:1px solid #e2e0da;border-radius:20px;margin:15px 0;padding:1.2rem}h2{font-size:20px;margin:0 0 10px}article{display:grid;grid-template-columns:2.5fr 1fr 1fr 1fr;gap:12px;align-items:center;padding:13px 0;border-top:1px solid #eee}small,label{font-size:13px;color:#595c6c;display:block}label input,label select{display:block;font-size:16px}article input{width:100%;font-variant-numeric:tabular-nums}output{font-weight:700;text-align:right}#state{padding:12px 16px;border-radius:10px;background:#ddf2e9;font-weight:650}#state.sample{background:#ffe2ba;color:#693907}summary{cursor:pointer;font-weight:bold}#warning{color:#9e2929}@media(max-width:650px){article{grid-template-columns:1fr 1fr 1fr;gap:6px}article>div{grid-column:1/-1}output{font-size:13px}section{padding:14px}}@media print{nav,details{display:none}section,article{break-inside:avoid}body{padding:0;font-size:12px}input{border:none}}
+</style></head><body>
+<b>JOTREA &nbsp; / &nbsp; OWNER WORKSHEET</b><h1>Returns & subscriptions</h1>
+<p>Use aggregate counts for one platform and cohort at a time. This file works offline. It cannot see app records or fetch store data. Blank means unavailable, not zero.</p>
+<nav><button id="sample">Load fictional example</button><button id="clear">Clear worksheet</button><label class="file">Import worksheet CSV<input id="file" type="file" accept=".csv"></label><button id="export">Save worksheet CSV</button><button onclick="print()">Print / PDF</button></nav>
+<div id="state" role="status"></div><p id="warning" role="alert"></p>
+<div class="range"><label>Platform<select id="platform"><option>iOS</option><option>Android</option></select></label><label>First open from<input type="date" id="start"></label><label>Through<input type="date" id="end"></label><label>Last complete day<input type="date" id="cut"></label></div>
+<main></main>
+<details open><summary>How to fill in the report</summary>
+<p>Use production aggregates only. Exclude sandbox, reviewers, sample records and repeat installs where identifiable. Count each eligible installation once per row. Use one consistent cohort and cutoff. Rows overlap: Bloom is optional, not a required step. Do not subtract adjacent rows.</p>
+<p><b>Product events.</b> Enter counts only from authorized aggregate reporting with the stated definitions. Setup means successful onboarding exit. First save means a manually added tracking entry or Bloom check-in, not automatic setup, an edit or import. Offers means a distinct viewer of a loaded native plan screen. These local milestones are not uploaded, so leave fields blank if you have no aggregate source.</p>
+<p><b>Returns.</b> A visible launch or foreground resume on exactly the indicated local calendar day counts once. A continuously open app does not. The latest first-open date plus the window must be complete. Use a smaller mature cohort if necessary. Store retention may cover only opted-in devices or retained installs, not return sessions. Never substitute RevenueCat active customers.</p>
+<p><b>Subscriptions.</b> Use production RevenueCat or store cohort reports with matching populations and observation windows. Trial starts must be confirmed, not taps. Count the first successful paid transaction per subscriber, excluding renewals, restores and reviewer access. Trial conversion uses only trials whose full evaluation window, including any billing grace, has ended; count only conversions from that subset. Never divide unrelated totals or mix store accounts and app installations. If only the numerator is known, enter it alone.</p>
+<p><b>Privacy.</b> This worksheet accepts only its own fixed CSV format. Save a blank worksheet for a template. Never upload raw customer reports or individual health records. Changing platform clears all counts. Changes stay in this tab until saved; clearing or loading an example replaces them. Live aggregation would need separate consent, policy, data minimization and store disclosure review.</p></details>
+<script>
+const rows=[
+ ['setup','Completed onboarding','New installations with a first open'],['firstSave','First saved session','Completed onboarding'],['routine','Bloom setup','Completed onboarding'],['offers','Viewed Plus plans','Completed onboarding'],
+ ['d1','Day 1 return','First opens in this cohort',1],['d7','Day 7 return','First opens in this cohort',7],['d30','Day 30 return','First opens in this cohort',30],
+ ['trials','Confirmed trial starts','Eligible offer viewers in the same cohort'],['paid','First paid conversions','New customers in the same billing cohort'],['converted','Trial to paid','Mature trial starters only']];
+const fields=['platform','start','end','cut'];
+function rate(a,b,days,from,to,cut){
+ if([a,b].some(s=>s!==''&&!/^\d{1,9}$/.test(s)))return 'Invalid';
+ if(a===''&&b==='')return 'Unavailable';if(!from||!to||!cut)return 'Set dates';
+ if(from>to||to>cut)return 'Check dates';
+ if(days&&(Date.parse(cut)-Date.parse(to))/86400000<days)return 'Too early';
+ if(a===''||b==='')return 'Unavailable';
+ if(+a>+b)return 'Check counts';
+ return +b?(100*a/b).toFixed(1)+'%':'No base';
+}
+const dateOK=s=>!s||(/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s);
+function parseCSV(text){
+ const lines=text.trim().split(/\r?\n/);if(lines.length!==rows.length+2||lines[0]!=='mode,platform,start,end,cut')throw Error();
+ const meta=lines[1].split(',');if(meta.length!==5||!['sample','owner'].includes(meta[0])||!['iOS','Android'].includes(meta[1])||!meta.slice(2).every(dateOK))throw Error();
+ const pairs=rows.map(([k],i)=>{const [id,a,b,...extra]=lines[i+2].split(',');if(id!==k||extra.length||![a,b].every(s=>/^\d{0,9}$/.test(s)))throw Error();return [a,b]});return [meta,pairs];
+}
+const $=id=>document.getElementById(id);let demo=false,section;
+rows.forEach(([key,name,base],i)=>{
+ if([0,4,7].includes(i)){section=document.createElement('section');section.innerHTML='<h2>'+({0:'Getting started',4:'Returning to Jotrea',7:'Subscription outcomes'})[i]+'</h2>';document.querySelector('main').append(section)}
+ const item=document.createElement('article');item.innerHTML=`<div><strong>${name}</strong><small>Base: ${base}</small></div><label>Count<input aria-label="${name} count" inputmode="numeric" maxlength="9" id="${key}A"></label><label>Base<input aria-label="${name} base" inputmode="numeric" maxlength="9" id="${key}B"></label><output id="${key}"></output>`;section.append(item);
+});
+function update(){
+ $('state').textContent=demo?'Fictional example · not Jotrea results':'Manual totals · no live connection';$('state').className=demo?'sample':'';
+ rows.forEach(([key,,,d])=>{$(key).value=rate($(key+'A').value,$(key+'B').value,d,$('start').value,$('end').value,$('cut').value)});
+}
+function fill([mode,...values],pairs){demo=mode==='sample';fields.forEach((id,i)=>$(id).value=values[i]);rows.forEach(([k],i)=>{[ $(k+'A').value,$(k+'B').value ]=pairs[i]??['','']});$('warning').textContent='';update()}
+$('sample').onclick=()=>fill(['sample','iOS','2026-09-01','2026-09-30','2026-11-15'],[[84,120],[65,84],[42,84],[32,84],[51,120],[36,120],[20,120],[8,24],[5,100],[3,7]]);
+$('clear').onclick=()=>fill(['owner','iOS','','',''],[]);
+$('platform').onchange=()=>fill([demo?'sample':'owner',$('platform').value,'','',''],[]);
+document.addEventListener('input',update);
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>1500)throw Error();fill(...parseCSV(await f.text()))}catch{$('warning').textContent='Use only the unmodified worksheet layout with aggregate counts.'}finally{e.target.value=''}};
+$('export').onclick=()=>{const csv=['mode,platform,start,end,cut',[demo?'sample':'owner',...fields.map(k=>$(k).value)].join(','),...rows.map(([k])=>[k,$(k+'A').value,$(k+'B').value].join(','))].join('\n');try{parseCSV(csv);if(rows.some(([k])=>$(k).value.startsWith('Check')))throw Error()}catch{$('warning').textContent='Check dates and counts before saving.';return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`Jotrea-${demo?'FICTIONAL':'worksheet'}-${$('platform').value}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+$('clear').click();if(location.hash==='#sample')$('sample').click();
+</script></body></html>

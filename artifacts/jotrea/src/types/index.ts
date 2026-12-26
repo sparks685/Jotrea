@@ -53,6 +53,7 @@ export interface SubscriptionStatus {
   state: SubscriptionState;
   isPlus: boolean;
   productId?: string;
+  productPlanIdentifier?: string;
   expiresAt?: string;
   willRenew?: boolean;
 }

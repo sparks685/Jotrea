@@ -1,3 +1,4 @@
+import { milestone } from "@/lib/milestones";
 import { Bloom } from "@/bloom/Bloom";
 import { useState, useEffect } from "react";
 import "./dashboard-layout.css";
@@ -209,7 +210,7 @@ export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: b
       medicationId: getMedicationTrackingId(medication),
     };
     const nextDoses = [...doses, newDose];
-    setDoses(nextDoses);
+    if (setDoses(nextDoses)) milestone("firstSave");
     setPendingDoseId(doseId);
     // Cancel the missed-dose notification for this specific dose day
     cancelNotificationTag(`jotrea-missed-dose-${logDate}`);
@@ -279,7 +280,7 @@ export default function Dashboard({ freeConfirmed = false }: { freeConfirmed?: b
       weight: Number(snapshot.value),
       notes: snapshot.notes || undefined,
     };
-    setWeights((previous) => [...(Array.isArray(previous) ? previous : []), entry]);
+    if (setWeights((previous) => [...(Array.isArray(previous) ? previous : []), entry])) milestone("firstSave");
     trackEvent("weight_logged");
     closeWeightForm();
     setWeightValue("");
