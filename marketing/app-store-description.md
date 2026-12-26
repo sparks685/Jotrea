@@ -1,64 +1,36 @@
-# Jotrea — App Store Description (Version 1.2)
+## App name
+Jotrea: GLP-1 Tracker
 
-## App Name
-Jotrea: GLP-1 Dose Tracker
+## Subtitle
+Dose log, pillbox and weight
 
-## Subtitle (30 chars max)
-Track doses and progress.
+## Promotional text
+Meet Joti, your honey bear companion. Check in with a colorful seven-day pillbox and watch your garden grow, right alongside your GLP-1 dose log.
 
----
+## Description
+When did I last log my injection? Which site did I use? What did I want to ask at my next visit?
 
-## Description (4000 chars max)
+Created by a pharmacist, Jotrea helps you keep a personal record of your GLP-1 routine on iPhone or iPad. Start with the prescription details your healthcare professional gave you. No account is required for tracking.
 
-**Jotrea — Jot your dose. Read your progress.**
+YOUR DOSE LOG
+Record doses, dates, times and notes for one medication at no cost. Save injection sites when applicable, check your calendar and set a basic reminder. The countdown reflects the schedule you enter.
 
-Starting a GLP-1 medication like Ozempic, Mounjaro, Wegovy, or Zepbound is a big step. Jotrea helps you stay on track with every injection, see your weight progress clearly, and understand your medication — all in one calm, beautifully designed app.
+MEET JOTI IN BLOOM
+Set up a colorful Monday-to-Sunday pillbox for everyday check-ins. Pick your days and set a count for morning, lunch, evening or bedtime. Log one entry at a time or confirm the remaining entries for that period together. You can correct a time or undo an entry.
 
-**TRACK EVERY DOSE**
-Never wonder "did I take my injection this week?" again. Jotrea shows a clear countdown to the next dose on the schedule you entered, makes logging as easy as one tap, and records injection sites so you can review your history.
+Joti, a little honey bear, tends a garden that grows as you record check-ins. The garden and count-only pillbox are free. Prefer a simpler Home screen? Hide Bloom anytime.
 
-**SEE YOUR WEIGHT STORY**
-Weigh in after each dose and watch your progress unfold on a gorgeous trend chart. Jotrea calculates your total weight lost, weekly average, BMI, and how close you are to your goal. Celebrate every milestone — even the small ones.
+Bloom counts check-ins, not pills. A check-in does not record a GLP-1 dose, change your schedule or confirm that you took medication. Use the separate dose log for your prescription history.
 
-**KEEP YOUR PRESCRIBED INFORMATION HANDY**
-Record the medication, dosage, and frequency from your prescription, then keep your dose history and reminders together. Jotrea helps you track the plan provided by your healthcare professional; it never calculates or recommends a dosage.
+WEIGHT AND SYMPTOMS
+Record weight in pounds or kilograms, review your trend and note symptoms alongside your dose history. These tools are included without a subscription.
 
-**STAY CONSISTENT WITH STREAKS**
-Your weekly streak counter keeps you motivated. Four weeks on track? Eight weeks? Jotrea sees every dose and celebrates your consistency.
+OPTIONAL JOTREA PLUS SUBSCRIPTION
+• Give Bloom entries names. Choose eligible routine items from Medication Cabinet or enter them manually, then review the list before saving.
+• Organize multiple medications and set additional reminders.
+• Save questions in Visit Notes, prepare a Provider Visit Summary and export PDF reports or CSV files.
+• Sync weight with Apple Health on supported devices with your permission.
 
-**BUILT FOR YOUR JOURNEY**
-• 11 GLP-1 medications: Ozempic, Mounjaro, Wegovy, Zepbound, Rybelsus, Victoza, Saxenda, Trulicity, Bydureon, Byetta, Adlyxin
-• Weekly, daily, and twice-daily schedules
-• Injection site rotation tracking
-• Calendar view with color-coded dose history
-• Fully offline — your data stays private on your device
-• No account required
+Manage your subscription in your Apple Account settings.
 
-**JOTREA PLUS**
-Keep essential medication tracking, history, weight and symptom logging, and a basic reminder free. Plus adds:
-✦ Medication Cabinet for multiple prescribed medications
-✦ Additional reminders
-✦ Private Visit Notes with personal follow-up checklists
-✦ Apple Health weight sync
-✦ Provider Visit Summaries
-✦ PDF reports and CSV data export
-
-Start with a free 14-day trial. $4.99/month or $39.99/year.
-
----
-
-*Jotrea is a personal tracker and reminder, not a medical device. It does not calculate or recommend dosages or provide medical advice. Enter only the medication information prescribed by your healthcare provider and always follow their instructions.*
-
----
-
-## Keywords (100 chars max)
-GLP-1,Ozempic,Mounjaro,Wegovy,dose tracker,weight loss,semaglutide,tirzepatide,injection log
-
-## Category
-Health & Fitness
-
-## Age Rating
-4+
-
-## Copyright
-© 2026 Jotrea
+Jotrea is a personal tracker and reminder, not a medical device. It does not provide medical advice or calculate or recommend doses. Always follow your healthcare professional’s instructions and consult them about treatment decisions.

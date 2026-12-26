@@ -708,3 +708,73 @@ mtime_ms = 1798274559293
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/12e6283f-1cb5-42f2-88cd-b8727b475520/3323f799-4960-4529-a0e7-8cc86a1f273e"
 storage_version_token = "1798274565937326"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "PJa4nI0yepRekFabw9awU"
+uri = "file://generated-artifacts/store/Preview.jpg"
+type = "image"
+title = "Jotrea Bloom · Store preview"
+description = "All 18 images in upload order. Browser renders with fictional records."
+logical_id = "83d2e3f9-2777-4e17-9008-c145470ca5f7"
+content_hash = "sha256:7f9ca1d14fca5d94bf8fb8c72e2c73984a4301b96d650f1e1dbb8d19adf42696"
+size = 1167799
+mtime_ms = 1798278077820
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/83d2e3f9-2777-4e17-9008-c145470ca5f7/be8ab581-39bc-480b-9be2-d2f8055b358b"
+storage_version_token = "1798278098854572"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "h2MNUxKsDvaGEAsRjI7gp"
+uri = "file://generated-artifacts/store/Jotrea-iPhone.zip"
+type = "unspecified"
+title = "iPhone screenshots"
+description = "Six 1320 × 2868 PNGs"
+logical_id = "7a88b5dc-d957-45dd-a835-055cb90968ac"
+content_hash = "sha256:1fb9c0a1badb9397072f45fc39fc097cb1ff0f182be132f9b470bafd2ad2a8b9"
+size = 5025016
+mtime_ms = 1798278061100
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/7a88b5dc-d957-45dd-a835-055cb90968ac/8a67ecca-3407-41e9-a029-efedead3aa2c"
+storage_version_token = "1798278099415523"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "nXRvXI7xBTGo6yGEx5XVB"
+uri = "file://generated-artifacts/store/Jotrea-iPad.zip"
+type = "unspecified"
+title = "iPad screenshots"
+description = "Six 2064 × 2752 PNGs"
+logical_id = "01e7583e-fe7f-4ce3-bb2f-96a03fc96eaf"
+content_hash = "sha256:62b6280d5fa8cd5545ffed8ad80edb82222279d36cc1ab0bea149f16f314f0b4"
+size = 5622412
+mtime_ms = 1798278071092
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/01e7583e-fe7f-4ce3-bb2f-96a03fc96eaf/c03c2701-0374-49b0-b0f3-7b47937ee524"
+storage_version_token = "1798278100010513"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "8RHRZCY06o98cpcl8_qrO"
+uri = "file://generated-artifacts/store/Jotrea-Google-Play.zip"
+type = "unspecified"
+title = "Google Play phone screenshots"
+description = "Six 1080 × 1920 PNGs"
+logical_id = "0ff6d907-b984-479c-893d-0fe8da91a9f4"
+content_hash = "sha256:27fcd0b0badbfbfc6c42832071fec2deb15e614dae25543855521218733cbbde"
+size = 3310108
+mtime_ms = 1798278076996
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/0ff6d907-b984-479c-893d-0fe8da91a9f4/14293141-c02e-4100-9099-97cb6cae68f9"
+storage_version_token = "1798278100570649"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "n6c7Os0xNuieQ-up--00u"
+uri = "file://generated-artifacts/store/Jotrea-Listings.zip"
+type = "unspecified"
+title = "Apple and Google listing copy"
+description = "Ready-to-paste text files, character counts, capture notes and preview sheet."
+logical_id = "276ed4e7-a271-4318-a416-ca5e0d366e99"
+content_hash = "sha256:c73c9d306088e7d99f9d6030510e466f7c7406ec077a588639201c80c5e9994c"
+size = 1174874
+mtime_ms = 1798278084812
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/276ed4e7-a271-4318-a416-ca5e0d366e99/a19f525f-1ed4-4354-819d-8dbfa8a15c00"
+storage_version_token = "1798278101069687"
+content_type = "application/octet-stream"
