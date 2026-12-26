@@ -394,3 +394,29 @@
     margin-top: 16px;
   }
 }
+
+/* Cap the gap below progress without adding scroll on shorter screens. */
+.setup-flow .setup-question {
+  justify-content: flex-start;
+}
+.setup-question::before {
+  content: '';
+  flex: 1 0 0;
+  max-height: 10dvh;
+}
+.setup-question::after {
+  content: '';
+  flex: 1 0 0;
+}
+.setup-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  color: var(--sage);
+  background: #e7f2eb;
+  border-radius: 14px;
+}
+.dark .setup-icon { background: #253e40; }
+[aria-pressed="true"] .setup-icon { background: #226052; color: #fffaf1; }

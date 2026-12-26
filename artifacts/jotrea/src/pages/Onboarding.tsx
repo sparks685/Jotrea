@@ -1,3 +1,4 @@
+import { IdentityMark, ChoiceIcon, PaceMark } from "@/components/SetupIcons";
 import { SetupWelcome, SetupProgress, SetupSuccess } from "@/components/SetupWelcome";
 import { motionKey, hapticKey } from "@/bloom/Settings";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -10,7 +11,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronLeft, Search, Syringe, Pill, Check, Info, Bell,
   Droplets, Target, Activity,
-  TrendingDown, Star
+  TrendingDown, Star, Armchair, Footprints, Dumbbell, Zap, Sparkles, Sprout,
+  HeartPulse, Users, PartyPopper, Shirt, MessageCircle, Package
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -413,27 +415,27 @@ export default function Onboarding() {
         {/* ─── Step 1: Gender ──────────────────────────────────────── */}
         {step === 1 && (
           <motion.div key="s1" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
-            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
+            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center setup-question">
             <div className="mb-6"><BackBtn onBack={back} /></div>
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">How do you identify?</h2>
             <p className="text-muted-foreground mb-8 text-sm">Helps personalise your tracking experience.</p>
 
             <div className="grid grid-cols-2 gap-3">
-              {[
-                { id:"female", label:"Female", emoji:"♀" },
-                { id:"male", label:"Male", emoji:"♂" },
-                { id:"nonbinary", label:"Non-binary", emoji:"⚧" },
-                { id:"prefer_not_to_say", label:"Prefer not to say", emoji:"—" },
-              ].map(opt => {
+              {([
+                { id:"female", label:"Female" },
+                { id:"male", label:"Male" },
+                { id:"nonbinary", label:"Non-binary" },
+                { id:"prefer_not_to_say", label:"Prefer not to say" },
+              ] as const).map(opt => {
                 const sel = gender === opt.id;
                 return (
                   <motion.button key={opt.id} aria-pressed={sel} whileTap={still ? undefined : { scale:0.96 }}
                     onClick={() => { setGender(opt.id); haptic(); }}
-                    className="min-h-[104px] py-2 flex flex-col items-center justify-center gap-2 rounded-3xl border-2 transition-all shadow-sm"
+                    className="relative min-h-[104px] py-2 flex flex-col items-center justify-center gap-2 rounded-3xl border-2 transition-all shadow-sm"
                     style={{ backgroundColor:sel?`${BRAND}12`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))" }}>
-                    <span aria-hidden className="text-3xl">{opt.emoji}</span>
+                    <IdentityMark id={opt.id} />
                     <span className={`font-bold text-sm ${sel?"text-foreground":"text-muted-foreground"}`}>{opt.label}</span>
-                    {sel && <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{ backgroundColor:BRAND }}><Check size={11} className="text-[#1A1D3D]" strokeWidth={3}/></div>}
+                    {sel && <div className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center" style={{ backgroundColor:BRAND }}><Check size={11} className="text-[#1A1D3D]" strokeWidth={3}/></div>}
                   </motion.button>
                 );
               })}
@@ -445,7 +447,7 @@ export default function Onboarding() {
         {/* ─── Step 2: Birthday ────────────────────────────────────── */}
         {step === 2 && (
           <motion.div key="s2" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
-            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
+            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center setup-question">
             <div className="mb-6"><BackBtn onBack={back} /></div>
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">When's your birthday?</h2>
             <p className="text-muted-foreground mb-7 text-sm">Used only to personalise your tracking view.</p>
@@ -482,7 +484,7 @@ export default function Onboarding() {
         {/* ─── Step 3: Height & Weight ─────────────────────────────── */}
         {step === 3 && (
           <motion.div key="s3" data-measurements custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
-            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
+            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center setup-question">
             <div className="mb-6"><BackBtn onBack={back} /></div>
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">Your measurements</h2>
             <p className="text-muted-foreground mb-6 text-sm">Every journey has a starting point. Tap to edit your height and weight.</p>
@@ -569,7 +571,7 @@ export default function Onboarding() {
         {/* ─── Step 4: Start Weight & Date ─────────────────────────── */}
         {step === 4 && (
           <motion.div key="s4" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
-            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
+            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center setup-question">
             <div className="mb-6"><BackBtn onBack={back} /></div>
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">Where did you start?</h2>
             <p className="text-muted-foreground mb-7 text-sm">Used to show the weight progress you have recorded so far.</p>
@@ -615,7 +617,7 @@ export default function Onboarding() {
         {/* ─── Step 5: Goal Weight ─────────────────────────────────── */}
         {step === 5 && (
           <motion.div key="s5" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
-            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
+            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center setup-question">
             <div className="mb-6"><BackBtn onBack={back} /></div>
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">Your tracking goal</h2>
             <p className="text-muted-foreground mb-5 text-sm">Enter a personal goal you have already chosen with your healthcare provider.</p>
@@ -816,31 +818,21 @@ export default function Onboarding() {
         {/* ─── Step 6: Goal Pace ───────────────────────────────────── */}
         {step === 6 && (
           <motion.div key="s6" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
-            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
+            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center setup-question">
             <div className="mb-6"><BackBtn onBack={back} /></div>
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">Choose a tracking pace</h2>
             <p className="text-muted-foreground mb-6 text-sm">Select the pace you want Jotrea to use for your date estimate.</p>
 
             <div className="space-y-3 mb-6">
-              {[
-                { value:0.5, emoji:"🚶", label:"0.5 per week", desc:`Track an estimate using 0.5 ${heightUnit==="imperial"?"lbs":"kg"} per week` },
-                { value:1.0, emoji:"🚗", label:"1.0 per week", desc:`Track an estimate using 1.0 ${heightUnit==="imperial"?"lbs":"kg"} per week` },
-                { value:1.5, emoji:"⚡", label:"1.5 per week", desc:`Track an estimate using 1.5 ${heightUnit==="imperial"?"lbs":"kg"} per week` },
-                { value:2.0, emoji:"🚀", label:"2.0 per week", desc:`Track an estimate using 2.0 ${heightUnit==="imperial"?"lbs":"kg"} per week` },
-              ].map(opt => {
-                const sel = goalPace === opt.value;
+              {[0.5, 1, 1.5, 2].map((pace, index) => {
+                const sel = goalPace === pace;
                 return (
-                  <motion.button key={opt.value} aria-pressed={sel} whileTap={still ? undefined : { scale:0.98 }}
-                    onClick={() => { setGoalPace(opt.value); haptic(); }}
-                    className="w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all shadow-sm"
+                  <motion.button key={pace} aria-pressed={sel} whileTap={still ? undefined : { scale:0.98 }}
+                    onClick={() => { setGoalPace(pace); haptic(); }}
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl border-2 transition-all shadow-sm"
                     style={{ backgroundColor:sel?`${BRAND}12`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))" }}>
-                    <span className="text-2xl">{opt.emoji}</span>
-                    <div className="flex-1 text-left">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-foreground text-sm">{opt.label}</span>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">{opt.desc}</p>
-                    </div>
+                    <PaceMark level={index+1} />
+                    <span className="flex-1 text-left font-bold text-foreground text-base">{pace.toFixed(1)} {weightUnit === "lbs" ? "lb" : "kg"} per week</span>
                     <div className="w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all"
                       style={{ borderColor:sel?BRAND:"hsl(var(--border))", backgroundColor:sel?BRAND:"transparent" }}>
                       {sel && <Check size={10} className="text-[#1A1D3D]" strokeWidth={3}/>}
@@ -871,25 +863,25 @@ export default function Onboarding() {
         {/* ─── Step 7: Activity Level ──────────────────────────────── */}
         {step === 7 && (
           <motion.div key="s7" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
-            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
+            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center setup-question">
             <div className="mb-6"><BackBtn onBack={back} /></div>
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">Your daily activity</h2>
             <p className="text-muted-foreground mb-7 text-sm">Used to personalise your daily tracking targets.</p>
 
             <div className="grid grid-cols-2 gap-3">
               {[
-                { id:"sedentary", label:"Sedentary", desc:"Desk work, mostly sitting", emoji:"💺" },
-                { id:"lightly_active", label:"Lightly Active", desc:"Walks, light movement", emoji:"🚶" },
-                { id:"active", label:"Active", desc:"Regular gym or active job", emoji:"🏃" },
-                { id:"very_active", label:"Very Active", desc:"Daily intense training", emoji:"⚡" },
+                { id:"sedentary", label:"Sedentary", desc:"Desk work, mostly sitting", icon:Armchair },
+                { id:"lightly_active", label:"Lightly Active", desc:"Walks, light movement", icon:Footprints },
+                { id:"active", label:"Active", desc:"Regular gym or active job", icon:Dumbbell },
+                { id:"very_active", label:"Very Active", desc:"Daily intense training", icon:Zap },
               ].map(opt => {
                 const sel = activity === opt.id;
                 return (
                   <motion.button key={opt.id} aria-pressed={sel} whileTap={still ? undefined : { scale:0.96 }}
                     onClick={() => { setActivity(opt.id); haptic(); }}
-                    className="h-[130px] flex flex-col items-center justify-center gap-2 rounded-3xl border-2 transition-all shadow-sm text-center p-4"
+                    className="min-h-[130px] flex flex-col items-center justify-center gap-2 rounded-3xl border-2 transition-all shadow-sm text-center p-3"
                     style={{ backgroundColor:sel?`${BRAND}12`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))" }}>
-                    <span className="text-4xl">{opt.emoji}</span>
+                    <ChoiceIcon icon={opt.icon} />
                     <span className="font-bold text-sm text-foreground leading-tight">{opt.label}</span>
                     <span className="text-xs text-muted-foreground leading-tight">{opt.desc}</span>
                   </motion.button>
@@ -903,21 +895,21 @@ export default function Onboarding() {
         {/* ─── Step 8: Motivation ──────────────────────────────────── */}
         {step === 8 && (
           <motion.div key="s8" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
-            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
+            className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center setup-question">
             <div className="mb-6"><BackBtn onBack={back} /></div>
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">What's driving you?</h2>
             <p className="text-muted-foreground mb-6 text-sm">Select all that resonate with you.</p>
 
             <div className="grid grid-cols-2 gap-3">
               {[
-                { text:"Feel more confident", emoji:"✨" },
-                { text:"Fresh start", emoji:"🌱" },
-                { text:"Boost my energy", emoji:"⚡" },
-                { text:"Improve my health", emoji:"❤️" },
-                { text:"Show up for loved ones", emoji:"👨‍👩‍👧" },
-                { text:"Special event coming up", emoji:"🎉" },
-                { text:"Feel good in my clothes", emoji:"👗" },
-                { text:"Other", emoji:"💬" },
+                { text:"Feel more confident", icon:Sparkles },
+                { text:"Fresh start", icon:Sprout },
+                { text:"Boost my energy", icon:Zap },
+                { text:"Improve my health", icon:HeartPulse },
+                { text:"Show up for loved ones", icon:Users },
+                { text:"Special event coming up", icon:PartyPopper },
+                { text:"Feel good in my clothes", icon:Shirt },
+                { text:"Other", icon:MessageCircle },
               ].map(opt => {
                 const sel = motivations.includes(opt.text);
                 return (
@@ -926,7 +918,7 @@ export default function Onboarding() {
                     className="relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all min-h-[90px] shadow-sm"
                     style={{ backgroundColor:sel?`${BRAND}10`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))" }}>
                     {sel && <div className="absolute -top-2 -right-2 w-5 h-5 rounded-full flex items-center justify-center shadow-md" style={{ backgroundColor:BRAND }}><Check size={10} className="text-[#1A1D3D]" strokeWidth={3}/></div>}
-                    <span className="text-2xl">{opt.emoji}</span>
+                    <ChoiceIcon icon={opt.icon} />
                     <span className={`text-xs font-semibold text-center leading-tight ${sel?"text-foreground":"text-muted-foreground"}`}>{opt.text}</span>
                   </motion.button>
                 );
@@ -1061,14 +1053,14 @@ export default function Onboarding() {
                     <div className="space-y-2">
                       <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Formulation</label>
                       <div className="grid grid-cols-3 gap-2">
-                        {([["injection","💉","Injection"],["pill","💊","Pill"],["other","🔬","Other"]] as const).map(([val,emoji,label]) => {
+                        {([["injection",Syringe,"Injection"],["pill",Pill,"Pill"],["other",Package,"Other"]] as const).map(([val,Icon,label]) => {
                           const sel = customFormulation === val;
                           return (
                             <motion.button key={val} aria-pressed={sel} whileTap={still ? undefined : { scale:0.95 }}
                               onClick={() => { if (val !== customFormulation) resetPrescription(); setCustomFormulation(val); haptic(); }}
                               className="flex flex-col items-center gap-1.5 py-3 rounded-2xl border-2 transition-all"
                               style={{ backgroundColor:sel?`${BRAND}12`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))" }}>
-                              <span className="text-xl">{emoji}</span>
+                              <ChoiceIcon icon={Icon} />
                               <span className={`text-xs font-bold ${sel?"text-foreground":"text-muted-foreground"}`}>{label}</span>
                             </motion.button>
                           );

@@ -507,3 +507,27 @@ describe('Medication reselection during setup', () => {
     expect(screen.getByLabelText('Brand name')).toHaveValue('');
   });
 });
+
+it.each([['Imperial', 'lb'], ['Metric', 'kg']])('shows %s units on every pace choice', (system, unit) => {
+  renderApp();
+  const click = (label: string) => fireEvent.click(screen.getByText(label));
+  click('Start Your Journey');
+  click('I Understand');
+  click('Non-binary');
+  expect(screen.getByRole('button', { name: 'Non-binary' })).toHaveAttribute('aria-pressed', 'true');
+  click('Continue');
+  fireEvent.change(screen.getByLabelText('Year'), {target:{value:'1990'}});
+  click('Continue');
+  click(system);
+  click('These are my current measurements');
+  click('Continue');
+  click('Continue');
+  click('Continue');
+  for (const pace of ['0.5','1.0','1.5','2.0']) {
+    expect(screen.getByRole('button', {name:`${pace} ${unit} per week`})).toBeVisible();
+  }
+  click(`1.5 ${unit} per week`);
+  expect(screen.getByRole('button', {name:`1.5 ${unit} per week`})).toHaveAttribute('aria-pressed','true');
+  click('Continue');
+  expect(screen.getByText('Your daily activity')).toBeVisible();
+});
