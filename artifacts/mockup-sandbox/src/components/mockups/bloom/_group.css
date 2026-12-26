@@ -1,0 +1,177 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root {
+  --button-outline: rgba(0,0,0, .10);
+  --badge-outline: rgba(0,0,0, .05);
+  --opaque-button-border-intensity: -8;
+  --elevate-1: rgba(0,0,0, .03);
+  --elevate-2: rgba(0,0,0, .08);
+
+  --background: 40 100% 98%;
+  --foreground: 240 39% 14%;
+  --border: 32 20% 90%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 39% 14%;
+  --card-border: 32 20% 90%;
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 240 39% 14%;
+  --sidebar-border: 32 20% 90%;
+  --sidebar-primary: 32 55% 64%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 32 20% 95%;
+  --sidebar-accent-foreground: 240 39% 14%;
+  --sidebar-ring: 32 55% 64%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 39% 14%;
+  --popover-border: 32 20% 90%;
+  --primary: 32 55% 64%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 153 21% 60%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 40 50% 95%;
+  --muted-foreground: 220 9% 46%;
+  --accent: 32 20% 95%;
+  --accent-foreground: 240 39% 14%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 32 20% 90%;
+  --ring: 32 55% 64%;
+  --chart-1: 32 55% 64%;
+  --chart-2: 153 21% 60%;
+  --chart-3: 160 68% 67%;
+  --chart-4: 38 96% 56%;
+  --chart-5: 38 91% 50%;
+
+  --app-font-sans: 'Inter', sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: Menlo, monospace;
+  --radius: 1rem;
+  --shadow-2xs: 0px 2px 0px 0px rgba(0,0,0,0.02);
+  --shadow-xs: 0px 2px 0px 0px rgba(0,0,0,0.03);
+  --shadow-sm: 0px 2px 0px 0px rgba(0,0,0,0.02), 0px 1px 2px -1px rgba(0,0,0,0.03);
+  --shadow: 0px 2px 0px 0px rgba(0,0,0,0.02), 0px 1px 2px -1px rgba(0,0,0,0.03);
+  --shadow-md: 0px 2px 0px 0px rgba(0,0,0,0.02), 0px 2px 4px -1px rgba(0,0,0,0.03);
+  --shadow-lg: 0px 2px 0px 0px rgba(0,0,0,0.02), 0px 4px 6px -1px rgba(0,0,0,0.04);
+  --shadow-xl: 0px 2px 0px 0px rgba(0,0,0,0.02), 0px 8px 10px -1px rgba(0,0,0,0.05);
+  --shadow-2xl: 0px 2px 0px 0px rgba(0,0,0,0.02);
+  
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+
+  --sidebar-primary-border: hsl(var(--sidebar-primary));
+  --sidebar-accent-border: hsl(var(--sidebar-accent));
+  --primary-border: hsl(var(--primary));
+  --secondary-border: hsl(var(--secondary));
+  --muted-border: hsl(var(--muted));
+  --accent-border: hsl(var(--accent));
+  --destructive-border: hsl(var(--destructive));
+
+  --injection-diagram-bg: linear-gradient(145deg, #fef9f4, #fdf5ee);
+  --ruler-card-bg: rgba(255,252,248,0.7);
+  --ruler-card-shine: rgba(255,255,255,0.9);
+  --ruler-edge-fade: rgba(255,252,248,0.85);
+  --tip-info-bg: #fef9ec;
+  --tip-info-border: #f3e5b0;
+  --tip-info-text: #78350f;
+  --med-notice-bg: #fdf8ee;
+  --med-notice-border: #eee1c9;
+  --med-notice-heading: #78542b;
+  --med-notice-body: #473a2a;
+  --med-notice-icon-bg: #f8ebd1;
+  --med-notice-icon: #916436;
+  --med-notice-link: #78542b;
+}
+
+.dark {
+  --button-outline: rgba(255,255,255, .10);
+  --badge-outline: rgba(255,255,255, .05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(255,255,255, .04);
+  --elevate-2: rgba(255,255,255, .09);
+
+  --background: 240 39% 10%;
+  --foreground: 40 100% 98%;
+  --border: 240 39% 20%;
+  --card: 240 39% 14%;
+  --card-foreground: 40 100% 98%;
+  --card-border: 240 39% 20%;
+  --sidebar: 240 39% 14%;
+  --sidebar-foreground: 40 100% 98%;
+  --sidebar-border: 240 39% 20%;
+  --sidebar-primary: 32 55% 64%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 240 39% 20%;
+  --sidebar-accent-foreground: 40 100% 98%;
+  --sidebar-ring: 32 55% 64%;
+  --popover: 240 39% 14%;
+  --popover-foreground: 40 100% 98%;
+  --popover-border: 240 39% 20%;
+  --primary: 32 55% 64%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 153 21% 60%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 240 39% 20%;
+  --muted-foreground: 220 9% 60%;
+  --accent: 240 39% 20%;
+  --accent-foreground: 40 100% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 40 100% 98%;
+  --input: 240 39% 20%;
+  --ring: 32 55% 64%;
+  --chart-1: 32 55% 64%;
+  --chart-2: 153 21% 60%;
+  --chart-3: 160 68% 67%;
+  --chart-4: 38 96% 56%;
+  --chart-5: 38 91% 50%;
+
+  --shadow-2xs: 0px 2px 0px 0px rgba(0,0,0,0.2);
+  --shadow-xs: 0px 2px 0px 0px rgba(0,0,0,0.3);
+  --shadow-sm: 0px 2px 0px 0px rgba(0,0,0,0.2), 0px 1px 2px -1px rgba(0,0,0,0.3);
+  --shadow: 0px 2px 0px 0px rgba(0,0,0,0.2), 0px 1px 2px -1px rgba(0,0,0,0.3);
+  --shadow-md: 0px 2px 0px 0px rgba(0,0,0,0.2), 0px 2px 4px -1px rgba(0,0,0,0.3);
+  --shadow-lg: 0px 2px 0px 0px rgba(0,0,0,0.2), 0px 4px 6px -1px rgba(0,0,0,0.4);
+  --shadow-xl: 0px 2px 0px 0px rgba(0,0,0,0.2), 0px 8px 10px -1px rgba(0,0,0,0.5);
+  --shadow-2xl: 0px 2px 0px 0px rgba(0,0,0,0.2);
+
+  --injection-diagram-bg: linear-gradient(145deg, hsl(240 39% 16%), hsl(240 39% 19%));
+  --ruler-card-bg: rgba(30,32,55,0.85);
+  --ruler-card-shine: rgba(255,255,255,0.08);
+  --ruler-edge-fade: rgba(30,32,55,0.85);
+  --tip-info-bg: hsl(240 39% 18%);
+  --tip-info-border: hsl(240 39% 28%);
+  --tip-info-text: hsl(40 100% 85%);
+  --med-notice-bg: #252639;
+  --med-notice-border: #5b4c3e;
+  --med-notice-heading: #f2d49b;
+  --med-notice-body: #eee9df;
+  --med-notice-icon-bg: #403a38;
+  --med-notice-icon: #eacb90;
+  --med-notice-link: #f2d49b;
+}
+/* Home is a natural-height column, not a viewport-sized panel. Each section
+   owns its height, including when text wraps or the system font is enlarged.
+   Keep these structural rules explicit for native WebView CSS compatibility. */
+.dashboard-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  height: auto;
+  min-width: 0;
+}
+
+.dashboard-layout > * {
+  flex: none;
+  min-width: 0;
+}
+.plus-discover, .plus-guide header {
+  background: radial-gradient(ellipse at 100% 110%, #92dfcc, transparent 55%), linear-gradient(110deg,#ffe0b4,#ffbca9 45%,#e4ccff 88%);
+  color: #202042;
+}
+.plus-discover {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  border-radius: 21px; text-align: left; line-height: 1.2;
+}
+.plus-medallion {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 14px; background: #fff7e3; color: #27234b;
+}
+body{font-family:var(--app-font-sans);background:hsl(var(--background));color:hsl(var(--foreground))}
