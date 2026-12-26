@@ -45,12 +45,12 @@ export function Welcome({
   }, [intro]);
   return (
     <section data-still={reduced} className="jb jb-intro" aria-label="Bloom pillbox">
-      <Joti shirt={shirt} pose="hello" greeting={intro ? "first" : "hello"} />
+      <Joti shirt={shirt} pose="hello" greeting={intro ? "return" : "hello"} />
       <div>
-        <h2>{intro ? "Hi, I’m Joti!" : "Bloom pillbox"}</h2>
+        <h2>{intro ? "Welcome to Bloom!" : "Bloom pillbox"}</h2>
         <p>
           {intro
-            ? "Keep a simple record of your routine. Each check-in grows your garden."
+            ? "Your tracker is ready. Want a weekly pillbox and a garden that grows with your check-ins?"
             : "A colorful pillbox and a garden that grows with your check-ins."}
         </p>
         <button

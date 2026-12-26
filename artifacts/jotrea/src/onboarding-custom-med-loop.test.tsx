@@ -158,14 +158,13 @@ function advanceToFinalScreenCustom() {
   const doseInput = screen.getByPlaceholderText(/e\.g\. 2\.5/i);
   fireEvent.change(doseInput, { target: { value: CUSTOM_DOSE } });
   fireEvent.click(screen.getByText("Weekly"));
-  // Advance to loading.
+  // Save setup and review.
   fireEvent.click(screen.getByText("Set Up My Tracker →"));
 
-  // Step 12: loading — 3.1 s timer calls handleComplete() then shows step 13.
-  act(() => {
-    vi.advanceTimersByTime(3200);
-  });
-
+  // No simulated loading timer: the summary is available immediately.
+  expect(screen.getByText("Your Tracking Summary")).toBeInTheDocument();
+  expect(screen.getByText(CUSTOM_BRAND)).toBeInTheDocument();
+  expect(screen.getByText("weekly")).toBeInTheDocument();
   // Step 13 → 14
   fireEvent.click(screen.getByText("Let's Get Started →"));
 
@@ -290,7 +289,7 @@ describe("Onboarding completion (custom med) – failed first write", () => {
   it("retries the medication write once and still navigates to Dashboard", () => {
     const memory = renderApp();
 
-    // The FIRST jotrea_medication write (step-12 handleComplete) fails.
+    // The FIRST jotrea_medication write (initial setup) fails.
     failMedicationWrites = "once";
 
     advanceToFinalScreenCustom();

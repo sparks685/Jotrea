@@ -2,10 +2,29 @@
 
 **HOLD public submission, experiments and any increase in ad spend. GO for internal device testing.** No changes to campaigns, store consoles, production, pricing or trials. No evidence of a retention increase or a winning variant. The earlier release audit is a pre-feature baseline; this report supersedes its test counts.
 
+## First-run release decision
+
+**HOLD for public release.** Internal testing can proceed with fictional records. These are local results, not approval to upload, publish or spend.
+
+### Resolve before release
+
+- **FAIL — privacy wording.** Section 4 of the public privacy policy (September 13 wording at https://jotrea.carrd.co/#text03) says onboarding and medication changes include the selected medication name when Google Analytics is enabled. In the reviewed source those two events take no medication parameter, and native Google Analytics calls return without sending. Confirm the scope of older versions and the website before revising disclosures. This is a documentation mismatch, not evidence of transmission. No policy or analytics setting was changed.
+- **HOLD — changing medication during setup.** Code review found that returning to the medication list and picking a different product can retain a previous dose selection. Require a new explicit selection for a different tracker before shipping. The normal standard and custom setup tests do not cover this path.
+
+### Evidence by area
+
+- **PASS — preview and first use.** The stopped web and API services recovered on restart. The API health endpoint returned 200; no persistent startup failure reproduced. Inspected the light welcome at 320 × 568 and 390 × 844, dark tablet at 820 × 1080 and dark first stage at 375 × 667 with 120% text. After reducing repeated icons, Continue fit in that small viewport. The staged checks used disposable local state. Keyboard clearance and assistive technology still need native testing.
+- **PASS — setup simulation.** Joti’s greeting, pharmacist attribution and tracking-only notice precede questions. No timer is required to save. Verified standard and custom summaries, historical weights, retry, notification denial and opt-out, dismissal, free records and the separate GLP-1 action. Reduced motion and haptic opt-out are tested in simulation.
+- **PASS — store behavior in mocks.** Store amounts, annual comparison, unknown and unavailable trial status, eligible Apple trial and Play default offer, renewal copy, checkout cancellation, restore and expiry/renewal of saved looks. These do not establish the actual local price or eligibility of any customer.
+- **PASS — policy destinations.** Public document headings matched the Privacy Policy and Terms links (#text03 and #text05). Apple’s standard EULA returned HTTP 200 and its license heading. Verify return from the external browser and actual license selection on iOS.
+- **PASS — listing materials.** Reviewed both local descriptions and the contact sheet. Checked dimensions on all 18 PNGs. The weekly count-only pillbox is free; named entries, custom looks and monthly recaps are Plus. The panels show settled Home and tracking screens, not the new onboarding. No live store state was verified or changed.
+- **PASS — reminder logic in simulation.** Includes scheduling, cancellation, calendar times and platform behavior. The setup example now refers to reviewing the log rather than taking medication. No physical notification was sent.
+- **UNAVAILABLE — native and live evidence.** No current signed IPA, APK or AAB, connected phone/tablet, native traffic capture, store sandbox or live console review. Complete the device checklist below before release. A local web build is not a signed mobile binary.
+
 ## Verified here
 
-- 613 Vitest + 28 Node checks passed; five offline package-checker tests passed separately; workspace type checking passed. Five capture and two scorecard checks also passed. Scope includes simulated onboarding/return, free history, setup and skip, cabinet review, local saves/remount, undo, correction and calendar rollover, celebration limits, monthly totals, expiry/restore and cancellation mocks, platform identifiers and deferred native review timing. This does not verify physical motion, delivery, billing or plugin execution.
-- Root-base Vite production build copied to iOS and Android preparation completed. Each packaged assets directory matched its build. Both contain all 12 Joti images, monthly recap, welcome, local milestones and review bridge calls. Source checks cover explicit native registration. Neither JS bundle contained the GA loader. Local Speed Insights script requests failed in the browser preview; that is not a network audit of a signed app.
+- 627 Vitest + 28 Node checks passed; five offline package-checker tests passed separately; workspace type checking passed. Five capture and two scorecard checks also passed. Scope includes simulated onboarding/return, free history, setup and skip, cabinet review, local saves/remount, undo, correction and calendar rollover, celebration limits, monthly totals, expiry/restore and cancellation mocks, platform identifiers and deferred native review timing. This does not verify physical motion, delivery, billing or plugin execution.
+- Root-base Vite production build copied to iOS and Android preparation completed. Each packaged assets directory matched its build. Both contain all 12 Joti images, monthly recap, welcome, local milestones and review bridge calls. Source checks cover explicit native registration. Neither JS bundle contained the GA loader. The browser preview logged Speed Insights debug mode; that is not a network audit of a signed app.
 - All panels: the shared compiled UI in browser frames with isolated fictional data, November 14 demo date. Phone views are shared between stores, not iPhone or Android device proof. Tablet views use the wider layout. The garden panel was captured separately at its revised height to include the recap and every weekday. The appearances shown are free defaults. Panels 5–6 explicitly label Plus. Wardrobe and monthly recap appear in the copy, not as free screenshot promises. Each listing field passed its character cap.
 
 ## Joti and Plus

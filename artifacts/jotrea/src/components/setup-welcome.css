@@ -1,0 +1,217 @@
+.setup-flow {
+  --sage: #226052;
+  --soft-ink: #57586b;
+}
+.dark .setup-flow {
+  --sage: #a6ddc9;
+  --soft-ink: #c4c6da;
+}
+.setup-welcome {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: clamp(16px, 3.2dvh, 34px);
+}
+.setup-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 1.7rem;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+.setup-meadow {
+  position: relative;
+  width: min(100%, 42dvh, 370px);
+  aspect-ratio: 340/252;
+}
+.setup-meadow > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.setup-meadow .joti-friend {
+  position: absolute;
+  width: 72%;
+  left: 14%;
+  bottom: 2%;
+  filter: drop-shadow(0 4px 4px #62432420);
+}
+.setup-welcome h1 {
+  font-size: clamp(2.1rem, 5dvh, 2.85rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.055em;
+}
+.setup-tagline {
+  margin-top: 7px;
+  font-size: 1.0625rem;
+  color: var(--soft-ink);
+  font-weight: 500;
+  text-wrap: balance;
+}
+.setup-welcome ul {
+  display: grid;
+  gap: 12px;
+  text-align: left;
+}
+.setup-welcome li {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  font-weight: 550;
+  font-size: 1rem;
+}
+.setup-welcome li span {
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #d8eee3;
+  color: #206150;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.setup-welcome li:nth-child(2) span {
+  background: #ffeac8;
+  color: #975619;
+}
+.setup-welcome li:last-child span {
+  background: #fbe0e5;
+  color: #a44458;
+}
+.setup-welcome li svg {
+  width: 21px;
+  height: 21px;
+}
+.setup-action {
+  width: min(100%, 355px);
+}
+.setup-action button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  width: 100%;
+  background: var(--sage);
+  color: hsl(var(--background));
+  font-weight: 700;
+  font-size: 1.0625rem;
+  box-shadow: 0 6px 16px #22544722;
+}
+.setup-action button:active {
+  opacity: 0.85;
+}
+.setup-action p {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  font-weight: 550;
+  font-size: 0.875rem;
+  color: var(--soft-ink);
+}
+.setup-action p svg {
+  color: var(--sage);
+}
+.setup-progress {
+  width: min(100%, 480px);
+  align-self: center;
+  padding: 6px 24px 10px;
+}
+.setup-progress div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+.setup-progress img {
+  width: 44px;
+  height: 44px;
+}
+.setup-progress span {
+  margin-left: auto;
+  color: var(--soft-ink);
+  font-size: 0.813rem;
+  flex: none;
+}
+.setup-progress i {
+  height: 4px;
+  flex: 1;
+  border-radius: 8px;
+  background: hsl(var(--border));
+}
+.setup-progress i[data-done="true"] {
+  background: var(--sage);
+}
+.setup-flow :is(button, select, input):focus-visible {
+  outline: 3px solid var(--sage);
+  outline-offset: 3px;
+}
+.setup-flow :is(input, select) {
+  scroll-margin-block: 3rem;
+  min-height: 44px;
+}
+.setup-flow .h-14 {
+  height: auto;
+  min-height: 56px;
+  white-space: normal;
+}
+.setup-flow[data-still="true"] * {
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .setup-progress img {
+    animation: joti-pop 0.35s ease-out;
+  }
+}
+@media (max-height: 755px) {
+  .setup-welcome {
+    padding-block: 14px;
+    gap: 14px;
+  }
+  .setup-meadow {
+    width: min(100%, 36dvh);
+  }
+  .setup-welcome ul {
+    gap: 8px;
+  }
+  .setup-action p {
+    margin-top: 10px;
+  }
+}
+@media (max-height: 635px) {
+  .setup-welcome {
+    gap: 10px;
+  }
+  .setup-meadow {
+    width: 29dvh;
+  }
+  .setup-welcome li span {
+    width: 32px;
+    height: 32px;
+  }
+  .setup-action button {
+    min-height: 48px;
+  }
+  .setup-tagline {
+    font-size: 0.95rem;
+  }
+  .setup-progress {
+    padding-block: 0 4px;
+  }
+  .setup-progress img {
+    width: 32px;
+    height: 32px;
+  }
+}

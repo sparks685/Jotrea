@@ -862,3 +862,17 @@ mtime_ms = 1798283453104
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/343c71fd-a2d4-4178-a9b9-229daf38eacc/6c49e2c4-8362-4c00-88ad-0ce199661746"
 storage_version_token = "1798283518711795"
 content_type = "text/html"
+
+[[outputs]]
+id = "An9UAweC3gf4Ep3EE6q8g"
+uri = "file://generated-artifacts/Jotrea-first-run-review.html"
+type = "html"
+title = "Jotrea onboarding and release review"
+description = "Verified checks, two findings to resolve, and the iOS and Android device checklist."
+logical_id = "607c0373-ec3f-4b5f-a831-7dfeaf0ff03b"
+content_hash = "sha256:8dc4909e8e966545282d7ce4924fe73a43b1090a64d85c07eb39393b95ed5c33"
+size = 14668
+mtime_ms = 1798307369431
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/607c0373-ec3f-4b5f-a831-7dfeaf0ff03b/0a710d5e-a85a-413c-b91c-198d3062f2bf"
+storage_version_token = "1798307375603506"
+content_type = "text/html"

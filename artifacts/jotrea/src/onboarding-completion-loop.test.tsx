@@ -111,7 +111,7 @@ function renderApp() {
 // Flow driver — walks the real UI from Welcome to the final (step 14) screen
 // ---------------------------------------------------------------------------
 
-function advanceToFinalScreen(historical = false) {
+function advanceToFinalScreen(historical = false, skipReminders = false) {
   // Step 0 → 1
   fireEvent.click(screen.getByText("Start Your Journey"));
   // Tracker-only notice
@@ -143,13 +143,13 @@ function advanceToFinalScreen(historical = false) {
   fireEvent.click(screen.getByText("Ozempic"));
   // Step 11: dose
   fireEvent.click(screen.getByText("0.5 mg"));
+  if (skipReminders) fireEvent.click(screen.getByRole("switch", {name:"Dose Reminders"}));
   fireEvent.click(screen.getByText("Set Up My Tracker →"));
-  // Step 12: loading — the 3.1s timer calls handleComplete() then shows step 13
-  act(() => {
-    vi.advanceTimersByTime(3200);
-  });
+  // No simulated loading timer: the summary is available immediately.
+  expect(screen.getByText("Your Tracking Summary")).toBeInTheDocument();
   // Step 13 → 14
   fireEvent.click(screen.getByText("Let's Get Started →"));
+  if (skipReminders) return;
   // Final screen must be visible
   expect(screen.getByText("Maybe later")).toBeInTheDocument();
 }
@@ -286,7 +286,7 @@ describe("Onboarding completion – failed first localStorage write", () => {
     failMedicationWrites = "once";
 
     advanceToFinalScreen();
-    // The step-12 handleComplete write failed silently; verify that:
+    // The initial setup write failed silently; verify that:
     expect(readSavedMedication()).toBeNull();
 
     fireEvent.click(screen.getByText("Maybe later"));
@@ -303,7 +303,7 @@ describe("Onboarding completion – failed first localStorage write", () => {
   it("alerts and stays on onboarding when the write keeps failing, then recovers on a later tap", () => {
     const memory = renderApp();
 
-    // Writes fail from before step 12's handleComplete onward.
+    // Writes fail from before initial setup onward.
     failMedicationWrites = "always";
     advanceToFinalScreen();
 
@@ -340,7 +340,7 @@ describe("Onboarding completion – rapid double-taps", () => {
     fireEvent.click(btn);
     fireEvent.click(btn);
 
-    // onboarding_complete fired exactly once across timer + double tap
+    // onboarding_complete fired exactly once across setup + double tap
     const completeCalls = (trackEvent as ReturnType<typeof vi.fn>).mock.calls.filter(
       ([name]) => name === "onboarding_complete",
     );
@@ -412,4 +412,34 @@ describe("Setup persistence as a group", () => {
     await act(async () => { fireEvent.click(screen.getByText("Allow Notifications")); });
     expect(JSON.parse(localStorage.getItem("jotrea_user")!)).toMatchObject({subscription:"premium", notificationsEnabled:true, currentWeightLbs:190});
   });
+});
+
+it('lets Joti say hello before questions and exposes progress without vibration or animation when disabled', () => {
+  const vibrate = vi.fn();
+  vi.stubGlobal('navigator', {vibrate});
+  localStorage.setItem('jotrea_bloom_haptics', 'false');
+  localStorage.setItem('jotrea_bloom_motion', 'false');
+  renderApp();
+  expect(screen.getByText('Created by a pharmacist')).toBeVisible();
+  const bear = screen.getByRole('button', {name:'Say hello to Joti'});
+  expect(bear.querySelector('img')).toHaveAttribute('src','/images/bloom/hello.webp');
+  expect(bear.closest('[data-still=true]')).toBeTruthy();
+  fireEvent.click(bear);
+  expect(screen.getByText('Hi, friend!')).toBeVisible();
+  expect(localStorage.getItem('jotrea_user')).toBeNull();
+  expect(screen.queryByText('Female')).toBeNull();
+  fireEvent.click(screen.getByText('Start Your Journey'));
+  expect(screen.getByText(/not a medical advisor/)).toBeVisible();
+  fireEvent.click(screen.getByText('I Understand'));
+  expect(screen.getByText('Part 1 of 4')).toBeVisible();
+  expect(vibrate).not.toHaveBeenCalled();
+});
+
+it('opens Home without a permission prompt when reminders are off and invites Bloom once',()=>{
+  const memory=renderApp();
+  advanceToFinalScreen(false,true);
+  expect(currentPath(memory)).toBe('/');
+  expect(requestNotificationPermission).not.toHaveBeenCalled();
+  expect(JSON.parse(localStorage.getItem('jotrea_user')!).notificationsEnabled).toBe(false);
+  expect(localStorage.getItem('jotrea_joti_intro')).toBe('new');
 });

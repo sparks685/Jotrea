@@ -203,7 +203,10 @@ describe('Joti daily welcome',()=>{
   it('offers a single skippable intro, not on upgrade or after dismissal',async()=>{
     const {inviteJoti}=await import('./Welcome');
     const initial=render(renderHome());expect(screen.queryByText('Maybe later')).toBeNull();initial.unmount();
-    inviteJoti();const view=render(renderHome());click('Maybe later');view.unmount();
+    inviteJoti();const view=render(renderHome());
+    expect(screen.getByText('Welcome to Bloom!')).toBeVisible();
+    expect(screen.queryByText('Hi, I’m Joti!')).toBeNull();
+    click('Maybe later');view.unmount();
     render(<>{renderHome()}<BloomSettings/></>);
     expect(screen.queryByText('Set up my pillbox')).toBeNull();
     fireEvent.click(screen.getByLabelText('Show Bloom on Home'));

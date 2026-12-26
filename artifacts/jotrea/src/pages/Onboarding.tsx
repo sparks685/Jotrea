@@ -1,3 +1,6 @@
+import { SetupWelcome, SetupProgress } from "@/components/SetupWelcome";
+import { motionKey, hapticKey } from "@/bloom/Settings";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { inviteJoti } from "@/bloom/Welcome";
 import { milestone } from "@/lib/milestones";
 import { useState, useEffect, useRef } from "react";
@@ -6,8 +9,8 @@ import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronLeft, Search, Syringe, Pill, Check, Info, Bell,
-  Droplets, Target, Activity, CheckCircle2, Flame, Heart,
-  Zap, TrendingDown, Calendar, Star
+  Droplets, Target, Activity, CheckCircle2,
+  TrendingDown, Star
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,10 +36,6 @@ const FDA_LABEL_URLS: Record<string, string> = {
   "tirzepatide-zepbound": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b",
 };
 
-const haptic = (pattern: number | number[] = 10) => {
-  if ("vibrate" in navigator) navigator.vibrate(pattern);
-};
-
 const STEPS_BY_ACTIVITY: Record<string, number> = {
   sedentary: 5000,
   lightly_active: 7000,
@@ -46,16 +45,16 @@ const STEPS_BY_ACTIVITY: Record<string, number> = {
 
 // BODY_SVG replaced by inline SVG in the injection site section
 
-const stepVariants = {
-  enter: (direction: number) => ({ x: direction > 0 ? 48 : -48, opacity: 0 }),
+const slide = {
+  enter: (direction: number) => ({ x: direction > 0 ? 18 : -18, opacity: 0 }),
   center: { x: 0, opacity: 1 },
-  exit: (direction: number) => ({ x: direction < 0 ? 48 : -48, opacity: 0 }),
+  exit: (direction: number) => ({ x: direction < 0 ? 18 : -18, opacity: 0 }),
 };
 const ease = [0.4, 0, 0.2, 1] as const;
 
 // ── Shared micro-components ────────────────────────────────────────────────
 const BackBtn = ({ onBack }: { onBack: () => void }) => (
-  <button aria-label="Back" onClick={onBack} className="w-10 h-10 rounded-full bg-card border border-border shadow-sm flex items-center justify-center hover:bg-muted/60 transition-all active:scale-95">
+  <button aria-label="Back" onClick={onBack} className="w-11 h-11 rounded-full bg-card border border-border shadow-sm flex items-center justify-center hover:bg-muted/60 transition-all active:scale-95">
     <ChevronLeft size={20} className="text-foreground" />
   </button>
 );
@@ -80,6 +79,40 @@ const ContinueBtn = ({ onClick, disabled, children }: { onClick: () => void; dis
 // ── Main component ─────────────────────────────────────────────────────────
 export default function Onboarding() {
   const [, setLocation] = useLocation();
+  const [motionOn] = useLocalStorage(motionKey, true);
+  const [hapticsOn] = useLocalStorage(hapticKey, true);
+  const [systemStill, setSystemStill] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false);
+  useEffect(() => {
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const sync = () => setSystemStill(!!media?.matches);
+    media?.addEventListener?.("change", sync);
+    return () => media?.removeEventListener?.("change", sync);
+  }, []);
+  const still = !motionOn || systemStill;
+  const stepVariants = still ? undefined : slide;
+  const haptic = (pattern: number | number[] = 10) => {
+    if (hapticsOn) navigator.vibrate?.(pattern);
+  };
+  const flow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const adjust = () => {
+      const field = document.activeElement;
+      const editing = field instanceof HTMLInputElement && flow.current?.contains(field);
+      if (!flow.current || !viewport) return;
+      flow.current.style.maxHeight = editing ? `${viewport.height}px` : "";
+      if (editing) field.scrollIntoView?.({block:"nearest"});
+    };
+    viewport?.addEventListener("resize", adjust);
+    document.addEventListener("focusin", adjust);
+    document.addEventListener("focusout", adjust);
+    return () => {
+      viewport?.removeEventListener("resize", adjust);
+      document.removeEventListener("focusin", adjust);
+      document.removeEventListener("focusout", adjust);
+    };
+  }, []);
+  const scroller = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
   const [showTrackerNotice, setShowTrackerNotice] = useState(false);
@@ -113,6 +146,7 @@ export default function Onboarding() {
   const [startDate, setStartDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [injectionSite, setInjectionSite] = useState(INJECTION_SITES[0]);
   const [reminderEnabled, setReminderEnabled] = useState(true);
+  const askNotifications = step === 13 && reminderEnabled && isNotificationSupported();
 
   // ── Custom ("Other") medication state ───────────────────────────────────
   const [isCustomMed, setIsCustomMed] = useState(false);
@@ -123,6 +157,10 @@ export default function Onboarding() {
   const [customDoseAmt, setCustomDoseAmt] = useState("");
   const [customFrequency, setCustomFrequency] = useState("");
   const [customFreqOther, setCustomFreqOther] = useState("");
+
+  useEffect(() => {
+    if (scroller.current) scroller.current.scrollTop = 0;
+  }, [step, showTrackerNotice, isCustomMed]);
 
   const [saveFailed, setSaveFailed] = useState(false);
   const { user, setUser } = useUser();
@@ -184,6 +222,8 @@ export default function Onboarding() {
     return { id: selectedMed.id, genericName: selectedMed.genericName, brandName: selectedMed.brandNames[0], dose: selectedDose, frequency: selectedMed.frequency, startDate, injectionSite: selectedMed.formulation === "injection" ? injectionSite : undefined, active: true };
   };
 
+  const summaryMedication = step === 13 ? buildMedication() : null;
+
   const handleComplete = (): boolean => {
     if (committed.current) return verified(committed.current);
     if (birthdayAge(`${bYear}-${bMonth.padStart(2,"0")}-${bDay.padStart(2,"0")}`) === null) {
@@ -221,6 +261,7 @@ export default function Onboarding() {
       : heightInches * 2.54;
     const completedUser = {
       name: user.name || "User",
+      ...(reminderEnabled ? {} : { notificationsEnabled: false }),
       gender: gender as any,
       birthday: `${bYear}-${bMonth.padStart(2,"0")}-${bDay.padStart(2,"0")}`,
       heightUnit,
@@ -291,7 +332,7 @@ export default function Onboarding() {
       const val = Math.min(rMax, Math.max(rMin, parseInt(raw) || 150));
       setGoalWeight(val.toString());
 
-      if (!hintPlayedRef.current) {
+      if (!still && !hintPlayedRef.current) {
         hintPlayedRef.current = true;
         // Shift the ruler card right (simulating a leftward drag gesture) then snap back.
         // goalWeight is never changed — only the visual position animates.
@@ -304,100 +345,32 @@ export default function Onboarding() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
-  const [loadingTicks, setLoadingTicks] = useState(0);
-  useEffect(() => {
-    if (step !== 12) return;
-    const t1 = setTimeout(() => { setLoadingTicks(1); haptic(); }, 700);
-    const t2 = setTimeout(() => { setLoadingTicks(2); haptic(); }, 1500);
-    const t3 = setTimeout(() => { setLoadingTicks(3); haptic(); }, 2200);
-    const t4 = setTimeout(() => { if (handleComplete()) { haptic([10,30,10]); setStep(13); } }, 3100);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
-  }, [step]);
-
   return (
-    <div className="h-[100dvh] bg-background flex flex-col overflow-hidden" style={{ paddingTop:"env(safe-area-inset-top)", paddingBottom:"env(safe-area-inset-bottom)" }}>
+    <div ref={flow} data-still={still} className="setup-flow h-[100dvh] bg-background flex flex-col overflow-hidden" style={{ paddingTop:"env(safe-area-inset-top)", paddingBottom:"env(safe-area-inset-bottom)" }}>
 
       {saveFailed && <p role="alert" className="px-6 py-3 text-center text-sm font-medium bg-card text-foreground">
         Setup not saved. Check available storage and allow local storage. Your final choice will retry the save.
       </p>}
-      {/* Progress bar */}
-      <div className="flex-shrink-0 h-[3px] bg-muted/50">
-        {step > 0 && step <= 14 && (
-          <motion.div className="h-full rounded-full" style={{ backgroundColor: BRAND }}
-            initial={false} animate={{ width:`${(step/13)*100}%` }} transition={{ duration:0.4, ease }} />
-        )}
-      </div>
+      {step > 0 && <SetupProgress step={step} />}
 
       {/* On iPad/desktop, center the step content in a narrow column */}
       <div className="flex-1 flex flex-col items-center min-h-0 overflow-hidden relative">
 
-        {/* ── iPad side-margin decoration (≥768 px only) ──────────────────── */}
-        <div className="hidden md:block absolute inset-0 pointer-events-none select-none" aria-hidden="true">
-          {/* warm ambient blob — left */}
-          <div className="absolute top-0 bottom-0 left-0 right-1/2"
-            style={{ background:`radial-gradient(ellipse 55% 60% at 20% 45%, ${BRAND}14 0%, transparent 70%)` }} />
-          {/* warm ambient blob — right */}
-          <div className="absolute top-0 bottom-0 right-0 left-1/2"
-            style={{ background:`radial-gradient(ellipse 55% 60% at 80% 45%, ${BRAND}14 0%, transparent 70%)` }} />
-          {/* faint syringe watermark — lower-left corner */}
-          <div className="absolute bottom-16 left-8 opacity-[0.04]">
-            <Syringe size={140} strokeWidth={1} style={{ color: BRAND, transform: "rotate(-30deg)" }} />
-          </div>
-          {/* faint syringe watermark — upper-right corner */}
-          <div className="absolute top-12 right-8 opacity-[0.04]">
-            <Syringe size={100} strokeWidth={1} style={{ color: BRAND, transform: "rotate(150deg)" }} />
-          </div>
-        </div>
-
-      <div className="w-full max-w-[480px] flex-1 flex flex-col min-h-0 relative overflow-y-auto [&>.justify-center]:shrink-0 [&>.justify-center]:basis-auto">
+        <div aria-hidden className="hidden md:block absolute inset-0 pointer-events-none" style={{background:"radial-gradient(ellipse at 0% 100%, #86bea623, transparent 52%), radial-gradient(ellipse at 100% 0%, #eabe8026, transparent 50%)"}} />
+      <div ref={scroller} className="w-full max-w-[480px] flex-1 flex flex-col min-h-0 relative overflow-y-auto [&>.justify-center]:shrink-0 [&>.justify-center]:basis-auto">
       <AnimatePresence mode="wait" initial={false} custom={direction}>
 
         {/* ─── Step 0: Welcome ─────────────────────────────────────── */}
         {step === 0 && !showTrackerNotice && (
-          <motion.div key="s0" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
-            className="flex-1 flex flex-col items-center justify-center px-7 text-center gap-7 py-4 [@media(max-height:650px)]:gap-3 [@media(max-height:650px)]:py-2">
-
-            <div className="space-y-3">
-              <div className="w-24 h-24 [@media(max-height:650px)]:size-14 rounded-[28px] flex items-center justify-center mx-auto shadow-2xl"
-                style={{ background:`linear-gradient(135deg, #e8b989, ${BRAND})`, boxShadow:`0 20px 60px ${BRAND}45` }}>
-                <Syringe size={42} className="text-white" strokeWidth={1.8} />
-              </div>
-              <h1 className="text-4xl font-black text-foreground tracking-tight">Jotrea</h1>
-              <p className="text-base text-muted-foreground font-medium">Your GLP-1 Journey, Simplified</p>
-            </div>
-
-            <div className="w-full max-w-xs bg-card rounded-3xl border border-border/60 p-6 space-y-4 text-left"
-              style={{ boxShadow:"0 6px 28px rgba(0,0,0,0.06)" }}>
-              {[
-                { icon:<CheckCircle2 size={15}/>, text:"Track doses effortlessly" },
-                { icon:<TrendingDown size={15}/>, text:"Monitor your weight progress" },
-                { icon:<Bell size={15}/>, text:"Dose tracking & scheduling" },
-                { icon:<Heart size={15}/>, text:"Record symptoms and notes" },
-              ].map(item => (
-                <div key={item.text} className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background:`${BRAND}18`, color:BRAND }}>{item.icon}</div>
-                  <span className="text-sm font-medium text-foreground">{item.text}</span>
-                </div>
-              ))}
-            </div>
-
-            <p className="text-xs text-muted-foreground">
-              Created by a pharmacist
-            </p>
-
-            <div className="w-full max-w-xs">
-              <Button className="w-full h-14 rounded-2xl text-base font-bold text-[#1A1D3D] shadow-xl"
-                style={{ backgroundColor:BRAND, boxShadow:`0 8px 32px ${BRAND}45` }}
-                onClick={() => { haptic(); setDirection(1); setShowTrackerNotice(true); }}>
-                Start Your Journey
-              </Button>
-            </div>
+          <motion.div key="s0" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
+            className="setup-welcome">
+            <SetupWelcome start={() => { haptic(); setDirection(1); setShowTrackerNotice(true); }} />
           </motion.div>
         )}
 
         {/* ─── Tracker-only notice (before personal setup) ─────────── */}
         {step === 0 && showTrackerNotice && (
-          <motion.div key="tracker-notice" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
+          <motion.div key="tracker-notice" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
             className="flex-1 flex flex-col px-7 pt-8 pb-6 justify-center">
             <div className="mb-6">
               <BackBtn onBack={() => { haptic(); setDirection(-1); setShowTrackerNotice(false); }} />
@@ -423,10 +396,9 @@ export default function Onboarding() {
 
         {/* ─── Step 1: Gender ──────────────────────────────────────── */}
         {step === 1 && (
-          <motion.div key="s1" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
+          <motion.div key="s1" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
             className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
             <div className="mb-6"><BackBtn onBack={back} /></div>
-            <StepBadge icon={<Heart size={20}/>} />
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">How do you identify?</h2>
             <p className="text-muted-foreground mb-8 text-sm">Helps personalise your tracking experience.</p>
 
@@ -439,11 +411,11 @@ export default function Onboarding() {
               ].map(opt => {
                 const sel = gender === opt.id;
                 return (
-                  <motion.button key={opt.id} whileTap={{ scale:0.96 }}
+                  <motion.button key={opt.id} aria-pressed={sel} whileTap={still ? undefined : { scale:0.96 }}
                     onClick={() => { setGender(opt.id); haptic(); }}
-                    className="h-[118px] flex flex-col items-center justify-center gap-2 rounded-3xl border-2 transition-all shadow-sm"
+                    className="min-h-[104px] py-2 flex flex-col items-center justify-center gap-2 rounded-3xl border-2 transition-all shadow-sm"
                     style={{ backgroundColor:sel?`${BRAND}12`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))" }}>
-                    <span className="text-3xl">{opt.emoji}</span>
+                    <span aria-hidden className="text-3xl">{opt.emoji}</span>
                     <span className={`font-bold text-sm ${sel?"text-foreground":"text-muted-foreground"}`}>{opt.label}</span>
                     {sel && <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{ backgroundColor:BRAND }}><Check size={11} className="text-white" strokeWidth={3}/></div>}
                   </motion.button>
@@ -456,10 +428,9 @@ export default function Onboarding() {
 
         {/* ─── Step 2: Birthday ────────────────────────────────────── */}
         {step === 2 && (
-          <motion.div key="s2" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
+          <motion.div key="s2" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
             className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
             <div className="mb-6"><BackBtn onBack={back} /></div>
-            <StepBadge icon={<Calendar size={20}/>} />
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">When's your birthday?</h2>
             <p className="text-muted-foreground mb-7 text-sm">Used only to personalise your tracking view.</p>
 
@@ -471,7 +442,7 @@ export default function Onboarding() {
               ].map((col,ci) => (
                 <div key={ci} className="flex-1 flex flex-col items-center gap-1">
                   <span className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">{col.label}</span>
-                  <select value={col.value} onChange={e=>col.set(e.target.value)} className="bg-transparent text-xl font-bold text-center appearance-none outline-none w-full">
+                  <select aria-label={col.label} value={col.value} onChange={e=>col.set(e.target.value)} className="bg-transparent text-xl font-bold text-center appearance-none outline-none w-full">
                     {col.options.map(o=><option key={o.v} value={o.v}>{o.l}</option>)}
                   </select>
                 </div>
@@ -493,10 +464,9 @@ export default function Onboarding() {
 
         {/* ─── Step 3: Height & Weight ─────────────────────────────── */}
         {step === 3 && (
-          <motion.div key="s3" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
+          <motion.div key="s3" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
             className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
             <div className="mb-6"><BackBtn onBack={back} /></div>
-            <StepBadge icon={<Activity size={20}/>} />
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">Your measurements</h2>
             <p className="text-muted-foreground mb-6 text-sm">Used to show BMI and personalise your tracking insights.</p>
 
@@ -514,10 +484,10 @@ export default function Onboarding() {
                 <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider mb-2 text-center">Height</p>
                 {heightUnit==="imperial" ? (
                   <div className="flex gap-1 justify-center">
-                    <select value={heightFt} onChange={e=>{setHeightFt(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center">
+                    <select aria-label="Height in feet" value={heightFt} onChange={e=>{setHeightFt(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center">
                       {[3,4,5,6,7].map(v=><option key={v} value={v}>{v} ft</option>)}
                     </select>
-                    <select value={heightIn} onChange={e=>{setHeightIn(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center">
+                    <select aria-label="Additional inches" value={heightIn} onChange={e=>{setHeightIn(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center">
                       {(() => {
                         const values = Array.from({ length: 12 }, (_, i) => String(i));
                         if (!values.includes(heightIn)) values.push(heightIn);
@@ -528,7 +498,7 @@ export default function Onboarding() {
                     </select>
                   </div>
                 ) : (
-                  <select value={heightCm} onChange={e=>{setHeightCm(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center w-full">
+                  <select aria-label="Height in centimeters" value={heightCm} onChange={e=>{setHeightCm(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center w-full">
                     {(() => {
                       const values = Array.from({ length: 100 }, (_, i) => String(i + 130));
                       if (!values.includes(heightCm)) values.push(heightCm);
@@ -541,7 +511,7 @@ export default function Onboarding() {
               </div>
               <div className="flex-1 bg-card rounded-2xl border border-border/60 shadow-sm p-4">
                 <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider mb-2 text-center">Weight</p>
-                <select value={currentWeight} onChange={e=>{setCurrentWeight(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center w-full">
+                <select aria-label="Current weight" value={currentWeight} onChange={e=>{setCurrentWeight(e.target.value);haptic();}} className="bg-transparent text-lg font-bold outline-none appearance-none text-center w-full">
                   {(() => {
                     const min = heightUnit === "imperial" ? 100 : 40;
                     const max = heightUnit === "imperial" ? 400 : 200;
@@ -589,10 +559,9 @@ export default function Onboarding() {
 
         {/* ─── Step 4: Start Weight & Date ─────────────────────────── */}
         {step === 4 && (
-          <motion.div key="s4" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
+          <motion.div key="s4" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
             className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
             <div className="mb-6"><BackBtn onBack={back} /></div>
-            <StepBadge icon={<TrendingDown size={20}/>} />
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">Where did you start?</h2>
             <p className="text-muted-foreground mb-7 text-sm">Used to show the weight progress you have recorded so far.</p>
 
@@ -610,7 +579,7 @@ export default function Onboarding() {
             </div>
 
             {startWeight && parseFloat(startWeight) > parseFloat(currentWeight) && (
-              <motion.div initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }}
+              <motion.div initial={still ? false : { opacity:0, y:8 }} animate={{ opacity:1, y:0 }}
                 className="mt-5 flex items-center gap-3 px-4 py-3 rounded-2xl"
                 style={{ background:`${BRAND}12`, border:`1px solid ${BRAND}25` }}>
                 <TrendingDown size={16} style={{ color:BRAND }} className="flex-shrink-0"/>
@@ -636,10 +605,9 @@ export default function Onboarding() {
 
         {/* ─── Step 5: Goal Weight ─────────────────────────────────── */}
         {step === 5 && (
-          <motion.div key="s5" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
+          <motion.div key="s5" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
             className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
             <div className="mb-6"><BackBtn onBack={back} /></div>
-            <StepBadge icon={<Target size={20}/>} />
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">Your tracking goal</h2>
             <p className="text-muted-foreground mb-5 text-sm">Enter a personal goal you have already chosen with your healthcare provider.</p>
 
@@ -652,7 +620,7 @@ export default function Onboarding() {
                 <div className="text-center mb-4">
                   <span style={{ fontSize:'12px', fontWeight:800, color:BRAND, letterSpacing:'0.1em', textTransform:'uppercase' }}>Tracking goal</span>
                   <div className="mt-1 flex items-baseline justify-center gap-2">
-                    <motion.span key={goalWeight} initial={{ opacity:0.7, y:-6 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.1 }}
+                    <motion.span key={goalWeight} initial={still ? false : { opacity:0.7, y:-6 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.1 }}
                       className="text-7xl font-black text-foreground tracking-tight">{gw}</motion.span>
                     <span className="text-xl text-muted-foreground font-normal">{heightUnit==="imperial"?"lbs":"kg"}</span>
                   </div>
@@ -801,9 +769,9 @@ export default function Onboarding() {
                       { label:"−5", delta:-5 }, { label:"−1", delta:-1 },
                       { label:"+1", delta:1 }, { label:"+5", delta:5 },
                     ].map(btn => (
-                      <motion.button key={btn.label} whileTap={{ scale:0.92 }}
+                      <motion.button key={btn.label} aria-label={`${btn.delta > 0 ? "Increase" : "Decrease"} goal by ${Math.abs(btn.delta)} ${weightUnit}`} whileTap={still ? undefined : { scale:0.92 }}
                         onClick={() => changeBy(btn.delta)}
-                        className="w-14 h-10 rounded-xl text-sm font-bold border-2 transition-all"
+                        className="w-14 h-11 rounded-xl text-sm font-bold border-2 transition-all"
                         style={{ borderColor:`${BRAND}40`, color:BRAND, background:`${BRAND}0a` }}>
                         {btn.label}
                       </motion.button>
@@ -838,10 +806,9 @@ export default function Onboarding() {
 
         {/* ─── Step 6: Goal Pace ───────────────────────────────────── */}
         {step === 6 && (
-          <motion.div key="s6" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
+          <motion.div key="s6" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
             className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
             <div className="mb-6"><BackBtn onBack={back} /></div>
-            <StepBadge icon={<Zap size={20}/>} />
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">Choose a tracking pace</h2>
             <p className="text-muted-foreground mb-6 text-sm">Select the pace you want Jotrea to use for your date estimate.</p>
 
@@ -854,7 +821,7 @@ export default function Onboarding() {
               ].map(opt => {
                 const sel = goalPace === opt.value;
                 return (
-                  <motion.button key={opt.value} whileTap={{ scale:0.98 }}
+                  <motion.button key={opt.value} aria-pressed={sel} whileTap={still ? undefined : { scale:0.98 }}
                     onClick={() => { setGoalPace(opt.value); haptic(); }}
                     className="w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all shadow-sm"
                     style={{ backgroundColor:sel?`${BRAND}12`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))" }}>
@@ -894,10 +861,9 @@ export default function Onboarding() {
 
         {/* ─── Step 7: Activity Level ──────────────────────────────── */}
         {step === 7 && (
-          <motion.div key="s7" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
+          <motion.div key="s7" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
             className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
             <div className="mb-6"><BackBtn onBack={back} /></div>
-            <StepBadge icon={<Flame size={20}/>} />
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">Your daily activity</h2>
             <p className="text-muted-foreground mb-7 text-sm">Used to personalise your daily tracking targets.</p>
 
@@ -910,7 +876,7 @@ export default function Onboarding() {
               ].map(opt => {
                 const sel = activity === opt.id;
                 return (
-                  <motion.button key={opt.id} whileTap={{ scale:0.96 }}
+                  <motion.button key={opt.id} aria-pressed={sel} whileTap={still ? undefined : { scale:0.96 }}
                     onClick={() => { setActivity(opt.id); haptic(); }}
                     className="h-[130px] flex flex-col items-center justify-center gap-2 rounded-3xl border-2 transition-all shadow-sm text-center p-4"
                     style={{ backgroundColor:sel?`${BRAND}12`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))" }}>
@@ -927,10 +893,9 @@ export default function Onboarding() {
 
         {/* ─── Step 8: Motivation ──────────────────────────────────── */}
         {step === 8 && (
-          <motion.div key="s8" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
+          <motion.div key="s8" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
             className="flex-1 flex flex-col px-6 pt-3 pb-6 justify-center">
             <div className="mb-6"><BackBtn onBack={back} /></div>
-            <StepBadge icon={<Heart size={20}/>} />
             <h2 className="text-[28px] font-black text-foreground mb-1 leading-tight">What's driving you?</h2>
             <p className="text-muted-foreground mb-6 text-sm">Select all that resonate with you.</p>
 
@@ -947,7 +912,7 @@ export default function Onboarding() {
               ].map(opt => {
                 const sel = motivations.includes(opt.text);
                 return (
-                  <motion.button key={opt.text} whileTap={{ scale:0.96 }}
+                  <motion.button key={opt.text} aria-pressed={sel} whileTap={still ? undefined : { scale:0.96 }}
                     onClick={() => { haptic(); setMotivations(prev=>sel?prev.filter(m=>m!==opt.text):[...prev,opt.text]); }}
                     className="relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all min-h-[90px] shadow-sm"
                     style={{ backgroundColor:sel?`${BRAND}10`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))" }}>
@@ -966,15 +931,14 @@ export default function Onboarding() {
 
         {/* ─── Step 10: Select Medication ──────────────────────────── */}
         {step === 10 && (
-          <motion.div key="s10" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
-            className="flex-1 flex flex-col min-h-0">
+          <motion.div key="s10" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
+            className="flex-auto flex flex-col shrink-0">
 
-            {/* Fixed header */}
-            <div className="px-6 pt-14 pb-3 flex-shrink-0">
+            {/* Medication search */}
+            <div className="px-6 pt-3 pb-3 flex-shrink-0">
               <div className="mb-5">
                 <BackBtn onBack={() => { if (isCustomMed) { setIsCustomMed(false); } else { back(); } }} />
               </div>
-              <StepBadge icon={isCustomMed ? <Pill size={20}/> : <Syringe size={20}/>} />
               <h2 className="text-[28px] font-black text-foreground leading-tight">
                 {isCustomMed ? "Enter your medication" : "Your medication"}
               </h2>
@@ -985,17 +949,17 @@ export default function Onboarding() {
               {!isCustomMed && (
                 <div className="relative">
                   <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"/>
-                  <Input type="search" placeholder="Search medications..." value={search} onChange={e=>setSearch(e.target.value)}
+                  <Input type="search" aria-label="Search medications" placeholder="Search medications..." value={search} onChange={e=>setSearch(e.target.value)}
                     className="pl-10 rounded-xl h-12 bg-card shadow-sm border-border/60"/>
                 </div>
               )}
             </div>
 
             {/* Scrollable body */}
-            <div className="flex-1 overflow-y-auto px-6 pb-8">
+            <div className="px-6 pb-8">
               <AnimatePresence mode="wait" initial={false}>
                 {!isCustomMed ? (
-                  <motion.div key="list" initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }} transition={{ duration:0.15 }}
+                  <motion.div key="list" initial={still ? false : { opacity:0 }} animate={{ opacity:1 }} exit={still ? undefined : { opacity:0 }} transition={{ duration:0.15 }}
                     className="space-y-5">
                     {Object.entries(filteredGrouped).map(([generic, meds]) => (
                       <div key={generic}>
@@ -1005,10 +969,10 @@ export default function Onboarding() {
                             const isPill = med.formulation === "pill";
                             const sel = selectedMed?.id === med.id;
                             return (
-                              <motion.button key={med.id} whileTap={{ scale:0.98 }}
+                              <motion.button key={med.id} whileTap={still ? undefined : { scale:0.98 }}
                                 className="w-full text-left rounded-2xl p-4 border-2 transition-all"
                                 style={{ backgroundColor:sel?`${BRAND}0e`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))", boxShadow:sel?`0 4px 16px ${BRAND}25`:"0 1px 4px rgba(0,0,0,0.04)" }}
-                                onClick={() => { setSelectedMed(med); setIsCustomMed(false); haptic(); nav(11); }}>
+                                onClick={() => { setSelectedMed(med); setIsCustomMed(false); nav(11); }}>
                                 <div className="flex items-center justify-between gap-3">
                                   <div className="flex-1 min-w-0">
                                     <p className="font-bold text-foreground truncate">{med.brandNames.join(", ")}</p>
@@ -1030,7 +994,7 @@ export default function Onboarding() {
                     {/* Other card */}
                     <div>
                       <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">Not listed?</p>
-                      <motion.button whileTap={{ scale:0.98 }}
+                      <motion.button whileTap={still ? undefined : { scale:0.98 }}
                         className="w-full text-left rounded-2xl p-4 border-2 transition-all"
                         style={{ backgroundColor:"hsl(var(--card))", borderColor:"hsl(var(--border))", boxShadow:"0 1px 4px rgba(0,0,0,0.04)" }}
                         onClick={() => { setIsCustomMed(true); setSelectedMed(null); haptic(); }}>
@@ -1049,27 +1013,27 @@ export default function Onboarding() {
                   </motion.div>
                 ) : (
                   /* ── Custom medication form ── */
-                  <motion.div key="custom-form" initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:12 }} transition={{ duration:0.2 }}
+                  <motion.div key="custom-form" initial={still ? false : { opacity:0, y:12 }} animate={{ opacity:1, y:0 }} exit={still ? undefined : { opacity:0, y:12 }} transition={{ duration:0.2 }}
                     className="space-y-5 pt-1">
 
                     {/* Brand name */}
                     <div className="space-y-2">
                       <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Brand Name *</label>
-                      <Input placeholder="e.g. Ozempic, Wegovy, Mounjaro…" value={customBrand} onChange={e=>setCustomBrand(e.target.value)}
+                      <Input aria-label="Brand name" placeholder="e.g. Ozempic, Wegovy, Mounjaro…" value={customBrand} onChange={e=>setCustomBrand(e.target.value)}
                         className="rounded-xl h-12 bg-card shadow-sm border-border/60"/>
                     </div>
 
                     {/* Generic name */}
                     <div className="space-y-2">
                       <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Generic / Active Ingredient</label>
-                      <Input placeholder="e.g. Semaglutide, Tirzepatide…" value={customGeneric} onChange={e=>setCustomGeneric(e.target.value)}
+                      <Input aria-label="Generic name" placeholder="e.g. Semaglutide, Tirzepatide…" value={customGeneric} onChange={e=>setCustomGeneric(e.target.value)}
                         className="rounded-xl h-12 bg-card shadow-sm border-border/60"/>
                     </div>
 
                     {/* Strength */}
                     <div className="space-y-2">
                       <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Strength</label>
-                      <Input placeholder="e.g. 2.5 mg, 10 mcg…" value={customStrength} onChange={e=>setCustomStrength(e.target.value)}
+                      <Input aria-label="Strength" placeholder="e.g. 2.5 mg, 10 mcg…" value={customStrength} onChange={e=>setCustomStrength(e.target.value)}
                         className="rounded-xl h-12 bg-card shadow-sm border-border/60"/>
                     </div>
 
@@ -1080,7 +1044,7 @@ export default function Onboarding() {
                         {([["injection","💉","Injection"],["pill","💊","Pill"],["other","🔬","Other"]] as const).map(([val,emoji,label]) => {
                           const sel = customFormulation === val;
                           return (
-                            <motion.button key={val} whileTap={{ scale:0.95 }}
+                            <motion.button key={val} aria-pressed={sel} whileTap={still ? undefined : { scale:0.95 }}
                               onClick={() => { setCustomFormulation(val); haptic(); }}
                               className="flex flex-col items-center gap-1.5 py-3 rounded-2xl border-2 transition-all"
                               style={{ backgroundColor:sel?`${BRAND}12`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))" }}>
@@ -1096,7 +1060,7 @@ export default function Onboarding() {
                       className="w-full h-14 rounded-2xl text-base font-bold shadow-lg text-[#1A1D3D] mt-2 disabled:opacity-40"
                       style={{ backgroundColor:BRAND }}
                       disabled={!customBrand.trim()}
-                      onClick={() => { haptic(); nav(11); }}>
+                      onClick={() => { nav(11); }}>
                       Continue →
                     </Button>
                   </motion.div>
@@ -1108,10 +1072,9 @@ export default function Onboarding() {
 
         {/* ─── Step 11: Set Dose ───────────────────────────────────── */}
         {step === 11 && (selectedMed || isCustomMed) && (
-          <motion.div key="s11" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
-            className="flex-1 flex flex-col px-6 pt-10 pb-6 overflow-y-auto">
+          <motion.div key="s11" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
+            className="flex-auto flex flex-col shrink-0 px-6 pt-4 pb-6">
             <div className="mb-6"><BackBtn onBack={back} /></div>
-            <StepBadge icon={<Pill size={20}/>} />
             <h2 className="text-[28px] font-black text-foreground mb-0.5 leading-tight">Enter your prescribed dose</h2>
             <p className="text-muted-foreground text-sm mb-7">
               Select only the dose your healthcare provider prescribed for{" "}
@@ -1130,7 +1093,7 @@ export default function Onboarding() {
                       const isSelected = selectedDose === d;
                       return (
                         <div key={d} className="relative overflow-visible">
-                          <motion.button whileTap={{ scale:0.95 }}
+                          <motion.button whileTap={still ? undefined : { scale:0.95 }}
                             className="w-full rounded-2xl text-sm font-bold border-2 transition-all min-h-[3rem]"
                             style={{
                               paddingTop: isStart ? "1.25rem" : "0.875rem",
@@ -1167,7 +1130,7 @@ export default function Onboarding() {
                     <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Dose Amount *</label>
                     <div className="flex gap-3">
                       <Input
-                        type="number" inputMode="decimal" placeholder="e.g. 2.5"
+                        type="number" inputMode="decimal" aria-label="Dose amount" placeholder="e.g. 2.5"
                         value={customDoseAmt} onChange={e=>setCustomDoseAmt(e.target.value)}
                         className="flex-1 rounded-xl h-12 bg-card shadow-sm border-border/60"/>
                       <div className="flex items-center justify-center px-4 rounded-xl border border-border/60 bg-card shadow-sm text-sm font-bold text-muted-foreground">
@@ -1191,7 +1154,7 @@ export default function Onboarding() {
                       ].map(opt => {
                         const sel = customFrequency === opt.val;
                         return (
-                          <motion.button key={opt.val} whileTap={{ scale:0.96 }}
+                          <motion.button key={opt.val} aria-pressed={sel} whileTap={still ? undefined : { scale:0.96 }}
                             onClick={() => { setCustomFrequency(opt.val); haptic(); }}
                             className="py-3 rounded-2xl text-sm font-bold border-2 transition-all"
                             style={{ backgroundColor:sel?`${BRAND}12`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))", color:sel?BRAND:"hsl(var(--muted-foreground))" }}>
@@ -1202,8 +1165,8 @@ export default function Onboarding() {
                     </div>
                     <AnimatePresence>
                       {customFrequency === "other" && (
-                        <motion.div initial={{ opacity:0, height:0 }} animate={{ opacity:1, height:"auto" }} exit={{ opacity:0, height:0 }} className="overflow-hidden">
-                          <Input placeholder="e.g. Every 10 days, twice weekly…"
+                        <motion.div initial={still ? false : { opacity:0, height:0 }} animate={{ opacity:1, height:"auto" }} exit={still ? undefined : { opacity:0, height:0 }} className="overflow-hidden">
+                          <Input aria-label="Other prescribed frequency" placeholder="e.g. Every 10 days, twice weekly…"
                             value={customFreqOther} onChange={e=>setCustomFreqOther(e.target.value)}
                             className="rounded-xl h-12 bg-card shadow-sm border-border/60 mt-2"/>
                         </motion.div>
@@ -1216,7 +1179,7 @@ export default function Onboarding() {
               {/* Start date — shared */}
               <div className="space-y-2">
                 <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Start Date</label>
-                <Input type="date" value={startDate} onChange={e=>setStartDate(e.target.value)} className="rounded-xl h-12 bg-card shadow-sm border-border/60"/>
+                <Input type="date" aria-label="Start date" value={startDate} onChange={e=>setStartDate(e.target.value)} className="rounded-xl h-12 bg-card shadow-sm border-border/60"/>
               </div>
 
               {/* Injection site — shown for injection formulations */}
@@ -1385,8 +1348,8 @@ export default function Onboarding() {
                             <motion.circle cx={site.cx} cy={site.cy}
                               fill="none" stroke={BRAND} strokeWidth="1.5"
                               initial={{ r: 6, opacity: 0 }}
-                              animate={active ? { r:[6,18], opacity:[0.75,0] } : { r:6, opacity:0 }}
-                              transition={{ duration:1.8, repeat:active?Infinity:0, ease:"easeOut", repeatDelay:0.15 }}
+                              animate={active && !still ? { r:[6,18], opacity:[0.75,0] } : { r:6, opacity:0 }}
+                              transition={{ duration:1.8, repeat:active && !still ? 1 : 0, ease:"easeOut", repeatDelay:0.15 }}
                             />
                             {/* Site dot */}
                             <circle cx={site.cx} cy={site.cy}
@@ -1414,7 +1377,7 @@ export default function Onboarding() {
                     {INJECTION_SITES.map(site => {
                       const sel = injectionSite === site;
                       return (
-                        <motion.button key={site} whileTap={{ scale:0.97 }}
+                        <motion.button key={site} aria-pressed={sel} whileTap={still ? undefined : { scale:0.97 }}
                           className="rounded-2xl py-3.5 text-sm font-bold border-2 transition-all"
                           style={{ backgroundColor:sel?`${BRAND}14`:"hsl(var(--card))", borderColor:sel?BRAND:"hsl(var(--border))", color:sel?BRAND:"hsl(var(--foreground))", boxShadow:sel?`0 2px 10px ${BRAND}28`:"0 1px 3px rgba(0,0,0,0.04)" }}
                           onClick={() => { setInjectionSite(site); haptic(); }}>
@@ -1432,10 +1395,10 @@ export default function Onboarding() {
                   <p className="text-sm font-bold text-foreground">Dose Reminders</p>
                   <p className="text-xs text-muted-foreground mt-0.5">We'll help you stay on schedule</p>
                 </div>
-                <button onClick={() => { setReminderEnabled(!reminderEnabled); haptic(); }}
+                <button role="switch" aria-label="Dose Reminders" aria-checked={reminderEnabled} onClick={() => { setReminderEnabled(!reminderEnabled); haptic(); }}
                   className="relative w-12 h-6 rounded-full overflow-hidden transition-colors"
                   style={{ backgroundColor:reminderEnabled?BRAND:"hsl(var(--muted))" }}>
-                  <motion.span layout transition={{ type:"spring", stiffness:700, damping:30 }}
+                  <motion.span layout={!still} transition={{ type:"spring", stiffness:700, damping:30 }}
                     className="absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-md"
                     style={{ left:reminderEnabled?"calc(100% - 22px)":"2px" }}/>
                 </button>
@@ -1467,85 +1430,33 @@ export default function Onboarding() {
 
             <ContinueBtn
               disabled={isCustomMed ? (!customDoseAmt.trim() || !customFrequency || (customFrequency==="other" && !customFreqOther.trim())) : !selectedDose}
-              onClick={() => nav(12)}>
+              onClick={() => { if (handleComplete()) nav(13); }}>
               Set Up My Tracker →
             </ContinueBtn>
           </motion.div>
         )}
 
-        {/* ─── Step 12: Loading ────────────────────────────────────── */}
-        {step === 12 && (
-          <motion.div key="s12" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
-            className="flex-1 flex flex-col items-center justify-center px-8 text-center">
-            <div className="relative w-28 h-28 mb-10">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 112 112">
-                <circle cx="56" cy="56" r="50" stroke="hsl(var(--muted))" strokeWidth="6" fill="none"/>
-                <motion.circle cx="56" cy="56" r="50" stroke={BRAND} strokeWidth="6" fill="none" strokeLinecap="round"
-                  initial={{ strokeDasharray:314, strokeDashoffset:314 }}
-                  animate={{ strokeDashoffset:0 }}
-                  transition={{ duration:3.1, ease:"linear" }}/>
-              </svg>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <motion.div animate={{ rotate:360 }} transition={{ duration:2, repeat:Infinity, ease:"linear" }}>
-                  <Syringe size={28} style={{ color:BRAND }} strokeWidth={1.5}/>
-                </motion.div>
-              </div>
-            </div>
-            <h2 className="text-2xl font-black text-foreground mb-2">Setting up your tracker…</h2>
-            <p className="text-sm text-muted-foreground mb-10">Personalised tracking for you</p>
-            <div className="space-y-4 w-full max-w-xs text-left">
-              {[
-                { label:"Confirming your prescribed dose", icon:<Calendar size={12}/> },
-                { label:"Setting your weight goals", icon:<TrendingDown size={12}/> },
-                { label:"Preparing your tracking tips", icon:<Heart size={12}/> },
-              ].map((item,i) => {
-                const done = loadingTicks > i;
-                return (
-                  <motion.div key={i} className="flex items-center gap-3" animate={{ opacity:loadingTicks>=i?1:0.35 }} transition={{ duration:0.3 }}>
-                    <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 transition-colors duration-300"
-                      style={{ backgroundColor:done?BRAND:"hsl(var(--muted))" }}>
-                      {done?<Check size={11} className="text-white" strokeWidth={3}/>:<span style={{ color:"hsl(var(--muted-foreground))" }}>{item.icon}</span>}
-                    </div>
-                    <span className="text-sm font-medium text-foreground">{item.label}</span>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </motion.div>
-        )}
-
         {/* ─── Step 13: Plan Ready ─────────────────────────────────── */}
         {step === 13 && (
-          <motion.div key="s13" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
-            className="flex-1 flex flex-col px-6 pt-16 pb-6 overflow-y-auto">
+          <motion.div key="s13" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
+            className="flex-auto flex flex-col shrink-0 px-6 pt-4 pb-6">
             <div className="text-center mb-7">
-              <motion.div initial={{ scale:0.7, opacity:0 }} animate={{ scale:1, opacity:1 }} transition={{ type:"spring", stiffness:280, damping:20 }}
-                className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-5 shadow-xl"
-                style={{ background:`radial-gradient(circle, ${BRAND}30, ${BRAND}0e)`, border:`2px solid ${BRAND}40` }}>
-                <CheckCircle2 size={36} style={{ color:BRAND }}/>
-              </motion.div>
-              <h2 className="text-[28px] font-black text-foreground mb-2">{saveFailed ? "Review your setup" : "Your tracker is ready! 🎉"}</h2>
-              <p className="text-muted-foreground text-sm">A personalised GLP-1 tracker for your prescribed medication.</p>
+              {!saveFailed && <CheckCircle2 size={44} className="mx-auto mb-3 text-[var(--sage)]" aria-hidden />}
+              <h2 className="text-[28px] font-black text-foreground mb-2">{saveFailed ? "Review your setup" : "Your tracker is ready!"}</h2>
+              <p className="text-muted-foreground text-sm">{saveFailed ? "Continue to retry saving your details." : "You can update these details in Settings."}</p>
             </div>
 
-            <div className="bg-card rounded-3xl p-5 border border-border/60 mb-5" style={{ boxShadow:"0 4px 20px rgba(0,0,0,0.05)" }}>
-              <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-4">Your Tracking Summary</p>
-              <div className="flex justify-between text-xs font-semibold text-muted-foreground mb-1.5">
-                <span>Today</span><span>Goal</span>
-              </div>
-              <div className="w-full h-2 bg-muted/60 rounded-full mb-5 overflow-hidden">
-                <motion.div className="h-full rounded-full" style={{ backgroundColor:BRAND }}
-                  initial={{ width:"0%" }} animate={{ width:"12%" }} transition={{ duration:0.8, ease:"easeOut", delay:0.3 }}/>
-              </div>
+            <div className="bg-card rounded-3xl p-5 border border-border/60 mb-5 shadow-sm">
+              <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-2">Your Tracking Summary</p>
               <div className="divide-y divide-border/40">
                 {[
-                  { label:"Medication", value:selectedMed?.brandNames[0] },
-                  { label:"Schedule", value:selectedMed?.frequency ? selectedMed.frequency.charAt(0).toUpperCase() + selectedMed.frequency.slice(1) : "—" },
+                  { label:"Medication", value:summaryMedication?.brandName },
+                  { label:"Schedule", value:summaryMedication?.frequency },
                   { label:"Goal Weight", value:`${goalWeight} ${heightUnit==="imperial"?"lbs":"kg"}` },
                 ].map(row => (
                   <div key={row.label} className="flex items-center justify-between py-3">
                     <span className="text-sm text-muted-foreground font-medium">{row.label}</span>
-                    <span className="text-sm font-bold">{row.value}</span>
+                    <span className="text-sm font-bold text-right break-all ml-3 first-letter:uppercase">{row.value}</span>
                   </div>
                 ))}
               </div>
@@ -1556,7 +1467,7 @@ export default function Onboarding() {
               {[
                 { icon:<Droplets size={17} className="text-blue-500"/>, label:"Water", value:"8 cups" },
                 // Protein calculated from body weight × 0.8g/kg; update with activity-adjusted formula when available
-                { icon:<Activity size={17} className="text-red-500"/>, label:"Protein", value:`${Math.round((heightUnit==="imperial"?parseFloat(currentWeight)/2.2:parseFloat(currentWeight))*0.8)}g` },
+                { icon:<Activity size={17} className="text-red-500"/>, label:"Protein", value:`${Math.round((heightUnit==="imperial"?parseFloat(currentWeight)/2.20462:parseFloat(currentWeight))*0.8)}g` },
                 { icon:<Target size={17} className="text-green-500"/>, label:"Steps", value:(STEPS_BY_ACTIVITY[activity] ?? 7000).toLocaleString() },
               ].map(g => (
                 <div key={g.label} className="bg-card rounded-2xl p-4 border border-border/60 text-center shadow-sm">
@@ -1574,15 +1485,20 @@ export default function Onboarding() {
 
             <Button className="w-full h-14 rounded-2xl text-base font-bold text-[#1A1D3D]"
               style={{ backgroundColor:BRAND, boxShadow:`0 8px 32px ${BRAND}45` }}
-              onClick={() => nav(14)}>Let's Get Started →</Button>
+              onClick={() => {
+                if (askNotifications) return nav(14);
+                if (finishingRef.current || !finishOnboarding()) return;
+                finishingRef.current = true;
+                setLocation("/", { replace:true });
+              }}>Let's Get Started →</Button>
           </motion.div>
         )}
 
         {/* ─── Step 14: Notifications ──────────────────────────────── */}
         {step === 14 && (
-          <motion.div key="s14" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:0.28, ease }}
-            className="flex-1 flex flex-col items-center justify-center px-7 text-center">
-            <motion.div animate={{ rotate:[0,-12,12,-8,8,0] }} transition={{ delay:0.6, duration:0.8 }}
+          <motion.div key="s14" custom={direction} variants={stepVariants} initial="enter" animate="center" exit="exit" transition={{ duration:still ? 0 : 0.13, ease }}
+            className="flex-1 flex flex-col items-center justify-center px-7 py-5 text-center">
+            <motion.div animate={still ? undefined : { rotate:[0,-12,12,-8,8,0] }} transition={{ delay:0.6, duration:0.8 }}
               className="w-24 h-24 rounded-3xl flex items-center justify-center mb-8 shadow-xl"
               style={{ background:`linear-gradient(135deg, ${BRAND}22, ${BRAND}08)`, border:`2px solid ${BRAND}30` }}>
               <Bell size={40} style={{ color:BRAND }} strokeWidth={1.8}/>
@@ -1590,7 +1506,7 @@ export default function Onboarding() {
 
             <h2 className="text-[28px] font-black text-foreground mb-3 leading-tight">Set your reminder preferences</h2>
             <p className="text-muted-foreground mb-8 text-sm leading-relaxed max-w-xs">
-              Set your preferred reminder time for dose days and weight check-ins.
+              Allow notifications for your tracker. You can change reminder times in Settings.
             </p>
 
             {/* Mock notification */}
@@ -1599,15 +1515,13 @@ export default function Onboarding() {
                 <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background:`${BRAND}20` }}>
                   <Syringe size={15} style={{ color:BRAND }} strokeWidth={1.8}/>
                 </div>
-                <div><p className="text-xs font-bold text-foreground">Jotrea · now</p></div>
+                <div><p className="text-xs font-bold text-foreground">Jotrea · Example</p></div>
               </div>
-              <p className="text-sm font-semibold text-foreground">Injection day! 💉</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Time to take your {selectedMed?.brandNames[0]||"GLP-1"} dose today.</p>
+              <p className="text-sm font-semibold text-foreground">Tracker reminder</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Open Jotrea to review your dose log.</p>
             </div>
 
             <div className="w-full max-w-xs space-y-3">
-              {isNotificationSupported() ? (
-                <>
                   <Button className="w-full h-14 rounded-2xl text-base font-bold text-[#1A1D3D] shadow-xl"
                     style={{ backgroundColor:BRAND, boxShadow:`0 8px 32px ${BRAND}45` }}
                     onClick={async () => {
@@ -1639,21 +1553,6 @@ export default function Onboarding() {
                     }}>
                     Maybe later
                   </Button>
-                </>
-              ) : (
-                <Button className="w-full h-14 rounded-2xl text-base font-bold text-[#1A1D3D] shadow-xl"
-                  style={{ backgroundColor:BRAND, boxShadow:`0 8px 32px ${BRAND}45` }}
-                  data-testid="onboarding-continue-btn"
-                  onClick={() => {
-                    if (finishingRef.current) return;
-                    finishingRef.current = true;
-                    haptic([10,20,10]);
-                    if (!finishOnboarding()) { finishingRef.current = false; return; }
-                    setLocation("/", { replace:true });
-                  }}>
-                  Continue
-                </Button>
-              )}
               <p className="text-[10px] text-muted-foreground leading-relaxed pt-2">
                 Jotrea is a tracking and reminder tool only. It does not provide medical advice,
                 diagnosis, treatment, or dosage recommendations. Enter and follow only the
