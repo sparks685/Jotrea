@@ -14,9 +14,10 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
   const setValue = (value: T | ((val: T) => T)) => {
     try {
       const valueToStore = value instanceof Function ? value(storedValue) : value;
-      setStoredValue(valueToStore);
       const serialized = JSON.stringify(valueToStore);
       window.localStorage.setItem(key, serialized);
+      if (window.localStorage.getItem(key) !== serialized) return false;
+      setStoredValue(valueToStore);
       // Notify every other useLocalStorage instance on the same page.
       // The native `storage` event only fires cross-tab, so we dispatch a
       // synthetic one here so sibling components (e.g. App.tsx) stay in sync.

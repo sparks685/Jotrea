@@ -12,7 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { medications } from "@/data/medications";
-import { useMedication, useWeights, useUser } from "@/hooks/useMedication";
+import { saveSetup, verified } from "@/lib/setupStorage";
+import { useUser } from "@/hooks/useMedication";
 import { useTheme } from "@/hooks/useTheme";
 import { requestNotificationPermission, scheduleAllNotifications, isNotificationSupported } from "@/utils/notifications";
 import { format, addWeeks } from "date-fns";
@@ -123,8 +124,7 @@ export default function Onboarding() {
   const [customFrequency, setCustomFrequency] = useState("");
   const [customFreqOther, setCustomFreqOther] = useState("");
 
-  const { medication, setMedication } = useMedication();
-  const { setWeights } = useWeights();
+  const [saveFailed, setSaveFailed] = useState(false);
   const { user, setUser } = useUser();
   const { resolved: resolvedTheme } = useTheme();
 
@@ -169,28 +169,8 @@ export default function Onboarding() {
   );
 
   // ── Onboarding completion ───────────────────────────────────────────────
-  // completedRef makes handleComplete idempotent (rapid taps / timer + button
-  // both calling it must not double-seed weights or double-fire analytics).
-  const completedRef = useRef(false);
-
-  // Prevents concurrent finalization from rapid taps on the final buttons.
+  const committed = useRef<ReturnType<typeof saveSetup>>(null);
   const finishingRef = useRef(false);
-
-  /** True only when a structurally valid medication record is persisted. */
-  const verifyMedicationSaved = () => {
-    try {
-      const raw = localStorage.getItem("jotrea_medication");
-      if (!raw) return false;
-      const parsed = JSON.parse(raw);
-      return (
-        typeof parsed === "object" && parsed !== null &&
-        typeof parsed.id === "string" && parsed.id.length > 0 &&
-        typeof parsed.dose === "number"
-      );
-    } catch {
-      return false;
-    }
-  };
 
   /** Builds the medication record from current onboarding state (null if invalid). */
   const buildMedication = () => {
@@ -205,7 +185,7 @@ export default function Onboarding() {
   };
 
   const handleComplete = (): boolean => {
-    if (completedRef.current) return true;
+    if (committed.current) return verified(committed.current);
     if (birthdayAge(`${bYear}-${bMonth.padStart(2,"0")}-${bDay.padStart(2,"0")}`) === null) {
       setBirthdayError("Enter a valid birthday that is not in the future.");
       setStep(2);
@@ -268,40 +248,26 @@ export default function Onboarding() {
       subscriptionExpiresAt: user.subscriptionExpiresAt,
       trialEndDate: user.trialEndDate,
     };
-    setMedication(med);
-    setUser(completedUser);
-    // A returning user may still have history even if their tracker was lost.
     const today = format(new Date(), "yyyy-MM-dd");
-    setWeights((previous) => {
-      if (!Array.isArray(previous) || previous.length) return previous;
-      const current = { id: "w0", date: today, weight: cw };
-      return startDateGlp && startDateGlp < today
-        ? [{ id: "w-start", date: startDateGlp, weight: sw }, current]
-        : [current];
-    });
-    trackEvent("onboarding_complete");
-    completedRef.current = true;
+    const current = { id: "w0", date: today, weight: cw };
+    committed.current = saveSetup(completedUser, med, startDateGlp && startDateGlp < today
+      ? [{ id: "w-start", date: startDateGlp, weight: sw }, current]
+      : [current]);
+    setSaveFailed(!committed.current);
+    if (committed.current) trackEvent("onboarding_complete");
+    // Keep the summary and final retry available even when storage is full.
     return true;
   };
 
-  /**
-   * Called by the final-screen buttons. Guarantees the medication record is
-   * persisted BEFORE navigating to "/", otherwise the root route's
-   * `!medication → /onboarding` redirect loops the user back to the start.
-   * Returns true when it is safe to navigate.
-   */
   const finishOnboarding = (): boolean => {
-    // Ensure completion ran (the step-12 timer normally does this, but iOS
-    // can suspend timers if the app is backgrounded mid-animation).
-    if (!handleComplete()) return false;
-    if (verifyMedicationSaved()) { milestone("setup"); inviteJoti(); return true; }
-    // Retry ONLY the medication write — one-time side effects (weight seeding,
-    // analytics) must not re-fire on retry.
-    const med = buildMedication();
-    if (med) setMedication(med);
-    if (verifyMedicationSaved()) { milestone("setup"); inviteJoti(); return true; }
-    alert("We couldn't save your setup. Please check your device storage and tap the button again.");
-    return false;
+    if (!handleComplete() || !committed.current) {
+      setSaveFailed(true);
+      alert("We couldn't save your setup. Check device storage and try again without clearing app data.");
+      return false;
+    }
+    milestone("setup");
+    inviteJoti();
+    return true;
   };
 
   // ── Goal Weight Ruler — state-driven drag (no scroll position math) ────────
@@ -351,6 +317,9 @@ export default function Onboarding() {
   return (
     <div className="h-[100dvh] bg-background flex flex-col overflow-hidden" style={{ paddingTop:"env(safe-area-inset-top)", paddingBottom:"env(safe-area-inset-bottom)" }}>
 
+      {saveFailed && <p role="alert" className="px-6 py-3 text-center text-sm font-medium bg-card text-foreground">
+        Setup not saved. Check available storage and allow local storage. Your final choice will retry the save.
+      </p>}
       {/* Progress bar */}
       <div className="flex-shrink-0 h-[3px] bg-muted/50">
         {step > 0 && step <= 14 && (
@@ -1555,7 +1524,7 @@ export default function Onboarding() {
                 style={{ background:`radial-gradient(circle, ${BRAND}30, ${BRAND}0e)`, border:`2px solid ${BRAND}40` }}>
                 <CheckCircle2 size={36} style={{ color:BRAND }}/>
               </motion.div>
-              <h2 className="text-[28px] font-black text-foreground mb-2">Your tracker is ready! 🎉</h2>
+              <h2 className="text-[28px] font-black text-foreground mb-2">{saveFailed ? "Review your setup" : "Your tracker is ready! 🎉"}</h2>
               <p className="text-muted-foreground text-sm">A personalised GLP-1 tracker for your prescribed medication.</p>
             </div>
 
@@ -1648,9 +1617,9 @@ export default function Onboarding() {
                       if (!finishOnboarding()) { finishingRef.current = false; return; }
                       try {
                         const result = await requestNotificationPermission();
-                        if (result === "granted" && medication) {
-                          setUser({ ...user, notificationsEnabled: true });
-                          await scheduleAllNotifications(medication, [], user);
+                        if (result === "granted" && committed.current && verified(committed.current)) {
+                          const saved = { ...JSON.parse(localStorage.getItem("jotrea_user")!), notificationsEnabled: true };
+                          if (setUser(saved)) await scheduleAllNotifications(JSON.parse(committed.current.jotrea_medication), [], saved);
                         }
                       } catch (e) {
                         // Permission/scheduling failures must never block entry to the app.

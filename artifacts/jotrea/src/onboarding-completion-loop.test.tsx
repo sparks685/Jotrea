@@ -7,7 +7,7 @@
  * `!medication → /onboarding` redirect looped back.
  *
  * These tests lock in the fix (idempotent handleComplete,
- * verifyMedicationSaved(), finishOnboarding() gate, finishingRef tap lock):
+ * verified(), finishOnboarding() gate, finishingRef tap lock):
  *  1. Happy path — final button persists the medication and lands on the
  *     Dashboard route, never back on Onboarding.
  *  2. A failed first localStorage write triggers the silent retry and still
@@ -376,5 +376,40 @@ describe("Onboarding completion – rapid double-taps", () => {
     const navsToRoot = memory.history.filter((p) => p === "/");
     expect(navsToRoot).toHaveLength(1);
     expect(screen.getByTestId("dashboard-page")).toBeInTheDocument();
+  });
+});
+
+
+describe("Setup persistence as a group", () => {
+  it.each(["jotrea_user", "jotrea_weights", "jotrea_setup_rollback_v1"])("stays retryable when %s cannot be stored", key => {
+    const memory = renderApp();
+    const write = localStorage.setItem;
+    const spy = vi.spyOn(localStorage, "setItem").mockImplementation((k, v) => {
+      if (k !== key) write(k, v); // silent write failure
+    });
+    advanceToFinalScreen(true);
+    fireEvent.click(screen.getByText("Maybe later"));
+    expect(screen.getByRole("alert")).toHaveTextContent("Setup not saved");
+    expect(currentPath(memory)).toBe("/onboarding");
+    for (const k of ["jotrea_user", "jotrea_weights", "jotrea_medication"]) expect(localStorage.getItem(k)).toBeNull();
+    expect(trackEvent).not.toHaveBeenCalledWith("onboarding_complete");
+    spy.mockRestore();
+    fireEvent.click(screen.getByText("Maybe later"));
+    expect(screen.getByTestId("dashboard-page")).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("jotrea_weights")!)).toHaveLength(2);
+    expect(JSON.parse(localStorage.getItem("jotrea_user")!).startingWeightLbs).toBe(215);
+  });
+
+  it("keeps a refreshed subscription and the completed profile on notification approval after retry", async () => {
+    renderApp();
+    failMedicationWrites = "once";
+    advanceToFinalScreen();
+    vi.mocked(requestNotificationPermission).mockImplementationOnce(async () => {
+      const saved = JSON.parse(localStorage.getItem("jotrea_user")!);
+      localStorage.setItem("jotrea_user", JSON.stringify({...saved, subscription:"premium"}));
+      return "granted";
+    });
+    await act(async () => { fireEvent.click(screen.getByText("Allow Notifications")); });
+    expect(JSON.parse(localStorage.getItem("jotrea_user")!)).toMatchObject({subscription:"premium", notificationsEnabled:true, currentWeightLbs:190});
   });
 });
