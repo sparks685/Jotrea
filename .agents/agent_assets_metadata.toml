@@ -904,3 +904,31 @@ mtime_ms = 1798308929819
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/55f1e292-871d-4126-8ef8-143b8ea7d41d/e8fb5533-3b9b-46b9-8f4d-3e71b6810e48"
 storage_version_token = "1798308987932707"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "9dnlMjm1pczov_E2a2_XV"
+uri = "file://generated-artifacts/apple-bloom/Header.png"
+type = "image"
+title = "Jotrea · App Store Header"
+description = "3840 × 1646 PNG — Joti waves at sunrise in the Bloom garden. Upload under Header."
+logical_id = "e4bbbe0c-71f9-4a84-b33e-078285132a7d"
+content_hash = "sha256:514bb27e853114006763eedaf25a2ff320c0741db3ca19463b9f9eea43bd3d28"
+size = 8639955
+mtime_ms = 1798386984043
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/e4bbbe0c-71f9-4a84-b33e-078285132a7d/c9430424-07b8-42b0-88bd-90f57f389c73"
+storage_version_token = "1798387078866370"
+content_type = "image/png"
+
+[[outputs]]
+id = "qNAPd1Z3Z3GzASI34LY8X"
+uri = "file://generated-artifacts/apple-bloom/Search.png"
+type = "image"
+title = "Jotrea · App Store Search Results"
+description = "3840 × 2560 PNG — Joti presents the colorful weekly pillbox. Upload under Search Results."
+logical_id = "bce6dc5c-ae95-4b21-893e-30b99b78b514"
+content_hash = "sha256:6b5e0ad08e66c2081aa7481b68cace9bb7498d07537ce1f71c4480fdfaa2682a"
+size = 15196974
+mtime_ms = 1798387046303
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/bce6dc5c-ae95-4b21-893e-30b99b78b514/1f9617e8-e450-4c63-842b-7ce07a01f7d0"
+storage_version_token = "1798387079809036"
+content_type = "image/png"
