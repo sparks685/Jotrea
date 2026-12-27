@@ -9,3 +9,7 @@ Joti is the honey bear with two little sage-green leaves on a plain cream T-shir
 The owner meant Monday through Sunday and favors a premium-looking, playful pillbox with positive reinforcement.
 **Why:** The goal is to make Jotrea worth returning to daily or weekly beyond paid acquisition.
 **How to apply:** Celebrate keeping records, never taking medication. Keep the bear and garden optional, and preserve the distinction between a count-only check-in and a dose record. The user wants people to enjoy coming back without losing access to the weekly tracker.
+
+Preserve Joti’s animated reactions in the optional Bloom experience.
+**Why:** After testing on the Odin 2, the owner called the animations “a fantastic touch” and described Jotrea as a “hero app that users can use daily and weekly.”
+**How to apply:** Keep feedback reversible when a check-in is undone. The owner confirmed the corrected state persisted on reopening the Odin app without adding a dose record.
