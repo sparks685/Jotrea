@@ -946,3 +946,31 @@ mtime_ms = 1798388052248
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/352a5686-3df4-40b1-ab44-6df2f3422424/36861d82-1e72-4334-ae24-a84e0bf18b01"
 storage_version_token = "1798388057641475"
 content_type = "text/plain"
+
+[[outputs]]
+id = "RKpZMKabEwnMsG07jC1YN"
+uri = "file://generated-artifacts/Apple13/final/Jotrea-1.3-Preview.jpg"
+type = "image"
+title = "Jotrea 1.3 — screenshot preview"
+description = "iPhone above, iPad below. Preview only; use the PNGs in the ZIP for Apple."
+logical_id = "dfb00e4c-990a-42e4-b069-a2fa9c7288e2"
+content_hash = "sha256:2fd4ba70791c7859d7bc9358d92c3e7ff51e9440cea2e560962c70a51faee7b5"
+size = 457057
+mtime_ms = 1798389314677
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/dfb00e4c-990a-42e4-b069-a2fa9c7288e2/63cc8980-f471-4701-af0e-d6786b58a036"
+storage_version_token = "1798389338537784"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "650ElYnDnjzbGAK_CAJB4"
+uri = "file://generated-artifacts/Apple13/final/Jotrea-1.3-App-Store.zip"
+type = "unspecified"
+title = "Jotrea 1.3 — App Store screenshots"
+description = "18 RGB PNGs in three folders, numbered in recommended upload order."
+logical_id = "9a926934-ec64-479e-a1d1-5a135cfd01ea"
+content_hash = "sha256:ba4d5868480e491f6944a077add256d915a042c8a1be8e03f5855e3db4b0a020"
+size = 20882119
+mtime_ms = 1798389314493
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/9a926934-ec64-479e-a1d1-5a135cfd01ea/50b577c4-7376-43ba-8823-9edb91b741df"
+storage_version_token = "1798389339402224"
+content_type = "application/octet-stream"
