@@ -1002,3 +1002,17 @@ mtime_ms = 1798408497987
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/9751f534-9034-4330-aae4-fda8626a0c91/d1c97419-2a42-4735-9357-be39ec6be234"
 storage_version_token = "1798408512749957"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "THZAW0fDA39hNS3JO8-PY"
+uri = "file://generated-artifacts/Jotrea-1.5-Google-Play-Full-Description.txt"
+type = "text"
+title = "Jotrea 1.5 — Google Play full description"
+description = "Copy the entire text into Full description. 3,126 of 4,000 characters."
+logical_id = "a3b62e01-1f7c-4445-84f2-6ac88dc753cf"
+content_hash = "sha256:b78a56d08299ebfb6d779e85fcabb5bf1816295d22dec5e6cdf182ac01ddbb9a"
+size = 3166
+mtime_ms = 1798409524208
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/a3b62e01-1f7c-4445-84f2-6ac88dc753cf/c4c157ad-c012-4eae-a032-781201cabe76"
+storage_version_token = "1798409531140545"
+content_type = "text/plain"
