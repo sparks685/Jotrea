@@ -1,0 +1,9 @@
+---
+name: Xcode 27 archive compatibility
+description: Known working baseline for Jotrea native dependency upgrades.
+---
+Keep the iOS 15 pod floor and RevenueCat compatibility fix until a replacement is verified on the Mac.
+
+**Why:** The owner confirmed an Xcode 27.3 archive succeeded with both fixes. The next Capacitor purchases bridge patch (11.3.3) still uses the affected Swift source.
+
+**How to apply:** Before upgrading the bridge, check the resolved iOS SDK for RevenueCat/purchases-ios #6949 and verify a fresh archive, not just a successful sync.

@@ -28,3 +28,4 @@
 - [Fresh conversion checks](hmr-regression-verification.md) — HMR can preserve values from old conversion logic; verify fixes from explicit fresh inputs.
 - [Android paint verification](android-render-verification.md) — browser geometry and platform shims cannot confirm native WebView painting or system-bar contrast.
 - [Vercel author checks](vercel-author.md) — check the pushed GitHub status before assuming a Replit author blocked deployment.
+- [Xcode 27 compatibility](xcode-compatibility.md) — Mac archive confirmed after aligning pod targets and backporting RevenueCat’s initializer fix.
