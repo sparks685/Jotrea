@@ -27,8 +27,42 @@ target 'App' do
   # Add your Pods here
 end
 
+# Backport RevenueCat/purchases-ios #6949 until the Capacitor bridge ships it.
+# Swift in Xcode 27 synthesizes a conflicting initializer when the private
+# initializer is in an extension instead of the PaywallColor declaration.
+def fix_revenuecat_paywall_color(installer)
+  spec = installer.pod_targets.map(&:root_spec).find { |s| s.name == 'RevenueCat' }
+  return unless spec && spec.version.to_s == '5.51.1'
+
+  require 'digest'
+  require 'tempfile'
+  path = installer.sandbox.pod_dir('RevenueCat').join('Sources/Paywalls/PaywallColor.swift')
+  source = File.binread(path)
+  fixed_hash = 'c24c2c37e341bc2bd33dcdfeb9b0b6f394e1f5eb0609774c3aa50f41b3610344'
+  return if Digest::SHA256.hexdigest(source) == fixed_hash
+
+  initializer = source[/    \/\/\/ "Designated" initializer\n    private init\(stringRepresentation:.*?\n    \}\n/m]
+  if initializer
+    field = "    fileprivate var _underlyingColor: (any Sendable)?\n\n"
+    patched = source.sub(initializer + "\n", '').sub(field, field + initializer)
+  end
+  unless patched && Digest::SHA256.hexdigest(patched) == fixed_hash
+    raise 'Unexpected RevenueCat PaywallColor.swift. Refusing to modify it; check the pinned iOS SDK.'
+  end
+
+  # Replace only this sandbox copy, even if CocoaPods made it read-only.
+  Tempfile.create('paywall-color', path.dirname.to_s) do |file|
+    file.binmode
+    file.write(patched)
+    file.chmod(path.stat.mode & 0777)
+    file.close
+    File.rename(file.path, path)
+  end
+end
+
 post_install do |installer|
   assertDeploymentTarget(installer)
+  fix_revenuecat_paywall_color(installer)
 
   # Capacitor 7 only enforces iOS 14. Align older pods with the app on every sync.
   minimum = Gem::Version.new(ios_minimum)
