@@ -55,6 +55,36 @@ describe("Plus plan selection", () => {
       actions.platform = "ios";
     }
   });
+  it.each(["ios", "android"])("promotes only store-confirmed trials on %s", platform => {
+    actions.platform = platform;
+    actions.purchase.mockClear();
+    const scroll = vi.fn();
+    try {
+      const view = render(<Plus />);
+      const heading = screen.getByText("Choose a plan");
+      heading.scrollIntoView = scroll;
+      fireEvent.click(screen.getByText("Try Jotrea Plus free for 14 days"));
+      expect(heading).toHaveFocus();
+      expect(scroll).toHaveBeenCalled();
+      expect(actions.purchase).not.toHaveBeenCalled();
+      expect(screen.getByTestId("button-product-year")).toHaveTextContent("14-day free trial");
+      annual.trialAvailability = "unavailable";
+      view.rerender(<Plus />);
+      expect(screen.queryByText(/free trial|Try Jotrea Plus free/i)).toBeNull();
+      monthly.trialAvailability = "eligible";
+      monthly.trialDays = 7;
+      view.rerender(<Plus />);
+      expect(screen.getByTestId("button-product-month")).toHaveTextContent("7-day free trial");
+      fireEvent.click(screen.getByTestId("button-product-month"));
+      expect(screen.getByText("Start my 7-day free trial")).toBeVisible();
+      expect(screen.getByText(/7 days free, then \$4.99 per month/)).toBeVisible();
+    } finally {
+      actions.platform = "ios";
+      annual.trialAvailability = "eligible";
+      monthly.trialAvailability = "unavailable";
+      delete monthly.trialDays;
+    }
+  });
   it("uses store amounts, only comparing like currencies", () => {
     expect(annualComparison(annual, monthly)).toMatchObject({savings: 33, equivalent: "$3.33"});
     expect(annualComparison({...annual,price: 24,pricePerMonthString: "2,00 $"}, {...monthly,price:4})).toEqual({savings:50,equivalent:"2,00 $"});
@@ -64,22 +94,26 @@ describe("Plus plan selection", () => {
   });
   it("switches the action, billing text and purchase together; keeps restore accessible", () => {
     render(<Plus />);
-    expect(screen.getByText("Start 14-Day Free Trial")).toBeTruthy();
+    expect(screen.getByText("Start my 14-day free trial")).toBeTruthy();
     expect(screen.getByText(/14 days free, then \$39.99 per year/)).toBeTruthy();
     fireEvent.click(screen.getByTestId("button-product-month"));
-    expect(screen.queryByText(/free trial/i)).toBeNull();
+    expect(screen.getByTestId("button-start-plus")).not.toHaveTextContent(/free trial/i);
+    expect(screen.getByTestId("button-product-month")).not.toHaveTextContent(/free trial/i);
+    expect(screen.queryByText(/Try Jotrea Plus free/)).toBeNull();
     expect(screen.getByText(/Regular price: \$4.99 per month/)).toBeTruthy();
-    fireEvent.click(screen.getByText("Subscribe Now"));
+    fireEvent.click(screen.getByText("Subscribe to Jotrea Plus"));
     expect(actions.purchase).toHaveBeenCalledWith("month");
     fireEvent.click(screen.getByText("Restore Purchases"));
     expect(actions.restore).toHaveBeenCalledOnce();
   });
-  it("uses Continue when eligibility is unknown, then hides checkout for paid users", () => {
+  it("asks the store when eligibility is unknown, then hides checkout for paid users", () => {
     const view = render(<Plus />);
     monthly.trialAvailability = "unknown";
     fireEvent.click(screen.getByTestId("button-product-month"));
-    expect(screen.getByText("Continue")).toBeTruthy();
-    expect(screen.queryByText(/free trial/i)).toBeNull();
+    expect(screen.getByText("Review offer in App Store")).toBeTruthy();
+    expect(screen.getByTestId("button-start-plus")).not.toHaveTextContent(/free trial/i);
+    expect(screen.getByTestId("button-product-month")).not.toHaveTextContent(/free trial/i);
+    expect(screen.queryByText(/Try Jotrea Plus free/)).toBeNull();
     actions.active = true;
     view.rerender(<Plus />);
     expect(screen.queryByTestId("button-start-plus")).toBeNull();
@@ -98,9 +132,9 @@ it('marks a trial only for a confirmed purchase, not a restore or click', async 
   actions.restore.mockResolvedValueOnce(result);
   actions.purchase.mockResolvedValueOnce(undefined).mockResolvedValueOnce(result);
   render(<Plus/>);
-  await act(async()=>{fireEvent.click(screen.getByText('Restore Purchases'));fireEvent.click(screen.getByText('Start 14-Day Free Trial'))});
+  await act(async()=>{fireEvent.click(screen.getByText('Restore Purchases'));fireEvent.click(screen.getByText('Start my 14-day free trial'))});
   expect(flags()).toEqual(['offers']);
-  await act(async()=>{fireEvent.click(screen.getByText('Start 14-Day Free Trial'))});
+  await act(async()=>{fireEvent.click(screen.getByText('Start my 14-day free trial'))});
   expect(flags()).toEqual(['offers','trial']);
   localStorage.clear();
 });

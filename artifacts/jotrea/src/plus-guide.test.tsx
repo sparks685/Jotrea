@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { PlusGuide } from './components/PlusGuide';
 const mocks = vi.hoisted(() => ({ navigate: vi.fn(), ios: false }));
 vi.mock('wouter', () => ({ useLocation: () => ['/', mocks.navigate] }));
-vi.mock('@/utils/capacitor', async importOriginal => ({...await importOriginal<typeof import('@/utils/capacitor')>(), isIosCapacitor: () => mocks.ios }));
+vi.mock('@/utils/capacitor', async importOriginal => ({...await importOriginal<typeof import('@/utils/capacitor')>(), isIosCapacitor: () => mocks.ios, isNativeCapacitor: () => true }));
 const props = { subscription: 'free', hasDose: true, busy: false, freeConfirmed: true };
 beforeEach(() => { localStorage.clear(); mocks.ios = false; });
 it('opens once on return, can be dismissed and reopened to see plans', async () => {
@@ -17,7 +17,7 @@ it('opens once on return, can be dismissed and reopened to see plans', async () 
   await new Promise(resolve => setTimeout(resolve, 750));
   expect(screen.queryByRole('dialog')).toBeNull();
   fireEvent.click(screen.getByText('Explore Jotrea Plus'));
-  fireEvent.click(screen.getByText('See Plus plans'));
+  fireEvent.click(screen.getByRole("button", { name: "Check for a free trial" }));
   expect(mocks.navigate).toHaveBeenCalledWith('/plus');
   expect(screen.queryByRole('dialog')).toBeNull();
 });

@@ -4,7 +4,7 @@ import { PlusPreview } from "@/components/PlusPreview";
 import { LegalLinks } from "@/components/LegalLinks";
 import { Monthly, Studio, useStyle } from "@/bloom/Studio";
 import { milestone } from "@/lib/milestones";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, Crown, Loader2, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
 import { annualComparison } from "@/services/subscriptionPlans";
@@ -77,11 +77,12 @@ export default function Plus() {
     [products]
   );
 
+  const planHeading = useRef<HTMLHeadingElement>(null);
   const selectedPlan = sortedProducts.find(plan => plan.id === selectedId) ?? sortedProducts[0];
   const monthly = sortedProducts.find(plan => plan.interval === "month");
   const trialDays = selectedPlan?.trialAvailability === "eligible" ? selectedPlan.trialDays : undefined;
-  const action = trialDays ? `Start ${trialDays}-Day Free Trial`
-    : selectedPlan?.trialAvailability === "unavailable" ? "Subscribe Now" : "Continue";
+  const action = trialDays ? `Start my ${trialDays}-day free trial`
+    : selectedPlan?.trialAvailability === "unavailable" ? "Subscribe to Jotrea Plus" : "Review offer in " + storeName;
 
   useEffect(() => {
     if (!native || isPlus || loading || !selectedPlan) return;
@@ -132,6 +133,19 @@ export default function Plus() {
         <button className="min-h-11 px-2 text-sm font-semibold" onClick={() => setLocation("/")}>Back to Home</button>
       </div>
       <p className="text-sm leading-relaxed font-medium text-foreground">Name your pillbox check-ins, track multiple medications and prepare a summary for your next visit.</p>
+      {native && !isPlus && !loading && selectedPlan && trialDays && (
+        <button type="button" className="plus-trial-banner" onClick={() => {
+          planHeading.current?.focus({ preventScroll: true });
+          planHeading.current?.scrollIntoView({ block: "start" });
+        }}>
+          <Sparkles size={22} aria-hidden />
+          <span className="flex-1">
+            <strong className="block text-lg">Try Jotrea Plus free for {trialDays} {trialDays === 1 ? "day" : "days"}</strong>
+            <span className="block text-sm">Then {selectedPlan.displayPrice} per {selectedPlan.interval}. Auto-renews unless canceled.</span>
+            <span className="mt-1 block text-sm font-bold underline">View plans</span>
+          </span>
+        </button>
+      )}
       <section className="plus-hero plus-showcase border border-border bg-gradient-to-br from-primary to-primary/70" aria-label="Explore Plus">
         <PlusPreview
           saved={isPlus && canUseBloom ? saved : undefined}
@@ -187,7 +201,7 @@ export default function Plus() {
 
       {!paidSubscriptionActive && (
         <div className="space-y-3">
-          <h2 className="font-bold text-lg">Choose a plan</h2>
+          <h2 ref={planHeading} tabIndex={-1} className="scroll-mt-16 font-bold text-lg">Choose a plan</h2>
           {loading ? (
             <div className="flex justify-center py-7" data-testid="status-products-loading" role="status">
               <Loader2 className="animate-spin" /><span className="sr-only">Checking your plans…</span>
@@ -213,6 +227,9 @@ export default function Plus() {
                       <span className="text-lg font-bold" data-testid={`text-price-${product.interval}`}>
                         {product.displayPrice}<span className="text-xs font-medium">/{product.interval}</span>
                       </span>
+                      {native && product.trialAvailability === "eligible" && product.trialDays && (
+                        <span className="w-full"><span className="plus-trial-tag">{product.trialDays}-day free trial</span></span>
+                      )}
                       {comparison && <span className="w-full text-xs leading-relaxed">≈ {comparison.equivalent}/month, billed annually</span>}
                     </span>
                   </button>
@@ -228,7 +245,7 @@ export default function Plus() {
                   {trialDays ? `${trialDays} days free, then ` : "Regular price: "}{selectedPlan.displayPrice} per {selectedPlan.interval}.
                   {" "}Your {storeName} subscription renews automatically until canceled.
                   {platform === "ios" ? " Cancel at least 24 hours before renewal in your Apple account." : " Cancel before renewal in Google Play."}
-                  {!trialDays && action === "Continue" && " Check the final offer before confirming."}
+                  {!trialDays && selectedPlan.trialAvailability !== "unavailable" && " Check the final offer before confirming."}
                 </p>}
               </div>
             </>
@@ -252,7 +269,7 @@ export default function Plus() {
         <RotateCcw size={14} /> Restore Purchases
       </Button>
       <p className="text-center text-xs text-muted-foreground">
-        Basic medication, weight, symptom and history tracking, plus one reminder, remain free.
+        Your dose log, weight, symptoms, one reminder and Bloom check-ins stay free without a subscription.
       </p>
       <div className="flex flex-wrap justify-center gap-x-5 text-xs underline underline-offset-4">
         <LegalLinks className="py-4" />

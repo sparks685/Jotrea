@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowRight, ChevronRight, Crown, FileDown, HeartPulse, NotebookPen, Pill, Sparkles, X } from "lucide-react";
 import { useLocation } from "wouter";
-import { isIosCapacitor } from "@/utils/capacitor";
+import { isIosCapacitor, isNativeCapacitor } from "@/utils/capacitor";
 import { isPremium } from "@/utils/featureGates";
 import { useReviewerAccess } from "@/hooks/useReviewerAccess";
 import "./plus-guide.css";
@@ -70,7 +70,7 @@ export function PlusGuide({ freeConfirmed, subscription, hasDose, busy }: GuideP
       <Dialog.Trigger className="plus-discover" disabled={busy}>
         <span className="plus-medallion"><Crown size={21} aria-hidden /></span>
         <span className="flex-1"><strong className="block text-sm">Explore Jotrea Plus</strong>
-          <span className="text-xs">Visit notes, reports & extra reminders</span></span>
+          <span className="text-xs">{isNativeCapacitor() ? "Check for a free trial" : "Visit notes, reports & extra reminders"}</span></span>
         <ChevronRight size={20} aria-hidden />
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -95,7 +95,7 @@ export function PlusGuide({ freeConfirmed, subscription, hasDose, busy }: GuideP
               </div>
             ))}
             <div>
-              <button className="plus-plans" onClick={() => { setOpen(false); navigate("/plus"); }}>See Plus plans <ArrowRight size={18} aria-hidden /></button>
+              <button className="plus-plans" onClick={() => { setOpen(false); navigate("/plus"); }}>{isNativeCapacitor() ? "Check for a free trial" : "See Plus plans"} <ArrowRight size={18} aria-hidden /></button>
               <Dialog.Close className="min-h-11 w-full text-sm font-semibold">Keep tracking for free</Dialog.Close>
             </div>
           </div>

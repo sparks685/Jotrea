@@ -316,3 +316,28 @@
     transform: scaleY(0.1);
   }
 }
+
+.plus-trial-banner, .plus-trial-tag {
+  background: #d5f5e8;
+  color: #114c40;
+}
+.dark .plus-trial-banner, .dark .plus-trial-tag {
+  background: #16463f;
+  color: #dbfff3;
+}
+.plus-trial-banner {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 16px;
+  border-radius: 20px;
+}
+.plus-trial-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 14px;
+}

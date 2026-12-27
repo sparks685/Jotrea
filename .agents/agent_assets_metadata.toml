@@ -988,3 +988,17 @@ mtime_ms = 1798390937984
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/696a309b-4ffa-44d0-8c53-574d456cf31a/3c8c55ad-5fbe-449e-871a-429b9f25462e"
 storage_version_token = "1798390951846449"
 content_type = "video/mp4"
+
+[[outputs]]
+id = "YEWPFRvXQDzjNO3zEWrYV"
+uri = "file://generated-artifacts/Trial-example.jpg"
+type = "image"
+title = "Jotrea Plus — 14-day trial example"
+description = "Preview of the banner and plan selector together with sample eligibility and pricing, not a live store offer."
+logical_id = "9751f534-9034-4330-aae4-fda8626a0c91"
+content_hash = "sha256:c53e17a9d8e499cd58f9897dc3cff7b3be8679068adf6df2f87ca0e94ac6d84d"
+size = 28941
+mtime_ms = 1798408497987
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/9751f534-9034-4330-aae4-fda8626a0c91/d1c97419-2a42-4735-9357-be39ec6be234"
+storage_version_token = "1798408512749957"
+content_type = "image/jpeg"
