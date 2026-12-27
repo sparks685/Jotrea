@@ -10,6 +10,6 @@ Keep the iOS 15 pod floor and RevenueCat compatibility fix until a replacement i
 
 Preserve scene-based startup during Capacitor upgrades.
 
-**Why:** An archive passed upload but TestFlight crashed at launch on iOS 27.3.1 with `NoSceneLifecycleAdoption`. The owner confirmed the scene lifecycle fix worked on the physical iPhone when run from Xcode.
+**Why:** An archive passed upload but TestFlight crashed at launch on iOS 27.3.1 with `NoSceneLifecycleAdoption`. The owner confirmed the scene lifecycle fix worked on the physical iPhone from Xcode and reported success in TestFlight.
 
 **How to apply:** Check cold launch on device and independently in TestFlight; archiving alone does not verify startup.
