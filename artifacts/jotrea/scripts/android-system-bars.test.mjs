@@ -9,9 +9,9 @@ test("Android release and edge-to-edge configuration", () => {
   const gradle = read("android/app/build.gradle");
   const vars = read("android/variables.gradle");
   const config = read("capacitor.config.ts");
-  assert.match(gradle, /versionCode 10\b/);
-  assert.match(gradle, /versionName "1\.4"/);
-  assert.equal(JSON.parse(read("package.json")).version, "1.4.0");
+  assert.match(gradle, /versionCode 11\b/);
+  assert.match(gradle, /versionName "1\.5"/);
+  assert.equal(JSON.parse(read("package.json")).version, "1.5.0");
   assert.match(vars, /minSdkVersion = 24/);
   assert.match(vars, /targetSdkVersion = 36/);
   assert.match(config, /adjustMarginsForEdgeToEdge: "auto"/);

@@ -1,7 +1,7 @@
 # Jotrea Android
 
-Package: `com.sparky.jotrea`. Android release: version name **1.4**, version code **10**
-(`@workspace/jotrea` package version **1.4.0**).
+Package: `com.sparky.jotrea`. Android release: version name **1.5**, version code **11**
+(`@workspace/jotrea` package version **1.5.0**).
 This is the existing Capacitor app, not an Expo or React Native rewrite.
 
 ## Mac prerequisites
@@ -87,7 +87,7 @@ Select the **same existing upload keystore used for version code 4**, choose **r
 Keep the keystore and passwords securely backed up outside Git; do not upload them
 to chat. Enable Play App Signing during the Play Console release flow.
 The output is normally `android/app/release/app-release.aab` (use the wizard's
-actual destination). Upload this update to Jotrea's existing **Closed testing – Alpha** track.
+actual destination). Confirm the code exceeds every prior upload in Play Console. Test the signed bundle on an internal track before promoting it to production.
 Increment `versionCode` in `android/app/build.gradle` for each subsequent upload.
 
 ## Scope and remaining release checks
