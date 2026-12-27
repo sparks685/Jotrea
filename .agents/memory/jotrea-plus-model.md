@@ -13,3 +13,7 @@ Launch pricing is $4.99 monthly or $39.99 annually, with a 14-day free trial.
 A configured introductory offer is not proof that a particular customer can redeem it.
 **Why:** Both Apple products had two weeks free configured, yet the annual sandbox sheet showed only the renewal price. The reason was not verified.
 **How to apply:** Never infer eligibility from the offer setup alone. Compare the paywall to the actual store confirmation on eligible and returning test accounts before submitting.
+
+Make “free” prominent in Jotrea marketing and call out the Plus trial clearly to eligible users.
+**Why:** The owner sees “free” as a major marketing angle and wants users to notice when a trial is available.
+**How to apply:** Distinguish always-free tracking from a time-limited Plus trial. Match trial duration, renewal price and billing period to the actual selected store offer.
