@@ -1016,3 +1016,45 @@ mtime_ms = 1798409524208
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/a3b62e01-1f7c-4445-84f2-6ac88dc753cf/c4c157ad-c012-4eae-a032-781201cabe76"
 storage_version_token = "1798409531140545"
 content_type = "text/plain"
+
+[[outputs]]
+id = "JS71sWDSrQDIByHlJJnL9"
+uri = "file://generated-artifacts/play15/feature.png"
+type = "image"
+title = "Jotrea — Google Play feature graphic"
+description = "1024 × 500 PNG. Upload under Feature graphic."
+logical_id = "7edfdb78-d3e7-4011-98d9-bab4f8532294"
+content_hash = "sha256:d92104c7d0607bf9538c6f22e7ab6642dd81744860a42f6d0c744813fe267d7e"
+size = 642123
+mtime_ms = 1798409876635
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/7edfdb78-d3e7-4011-98d9-bab4f8532294/ea27669f-11ad-4ce5-947e-ebbb1afd8ba1"
+storage_version_token = "1798409908477005"
+content_type = "image/png"
+
+[[outputs]]
+id = "hFn6TAqNNIFm8nmENIjOT"
+uri = "file://generated-artifacts/play15/Phone.jpg"
+type = "image"
+title = "Preview the eight phone screenshots"
+description = "Review sheet only. Upload the individual PNGs in the ZIP."
+logical_id = "ba439b8c-1bf0-402f-bbc9-8de4094ab8ec"
+content_hash = "sha256:4043b416b2d81f533b8f298c91a6f914eaf0700df84af9a06881a590cb753602"
+size = 320212
+mtime_ms = 1798409870979
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/ba439b8c-1bf0-402f-bbc9-8de4094ab8ec/52013167-a041-479b-9f0a-2f14b3f2aeb6"
+storage_version_token = "1798409909025978"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "VDy6ROvlKrdHh4WFHVnRk"
+uri = "file://generated-artifacts/play15/Jotrea-1.5-Play-Screenshots.zip"
+type = "unspecified"
+title = "Jotrea 1.5 — Google Play screenshots"
+description = "Eight phone PNGs and eight tablet PNGs in separate folders, numbered in upload order."
+logical_id = "bb001dcd-0973-4606-a9a0-705e1e9a736f"
+content_hash = "sha256:7c334998f7285528d7bc76554246ca8f9a395550ed07829123288ecf013c04fb"
+size = 11717564
+mtime_ms = 1798409900975
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/bb001dcd-0973-4606-a9a0-705e1e9a736f/9d2b84d1-ef75-4d05-a898-8a822fedccc6"
+storage_version_token = "1798409909660851"
+content_type = "application/octet-stream"
