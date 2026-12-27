@@ -17,3 +17,7 @@ A configured introductory offer is not proof that a particular customer can rede
 Make “free” prominent in Jotrea marketing and call out the Plus trial clearly to eligible users.
 **Why:** The owner sees “free” as a major marketing angle and wants users to notice when a trial is available.
 **How to apply:** Distinguish always-free tracking from a time-limited Plus trial. Match trial duration, renewal price and billing period to the actual selected store offer.
+
+Google Play Console showed both annual and monthly offers active on 2026-12-27, each with a 14-day free phase and new-customer eligibility set to “Never had any subscription” in Jotrea.
+**Why:** Both Google test checkouts showed regular pricing starting immediately despite that configuration. Prior subscription history was not established.
+**How to apply:** Check the account’s actual checkout offer separately from the configured trial. Do not assume that installing the app or using reviewer access consumed a trial.
