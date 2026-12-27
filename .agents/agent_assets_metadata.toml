@@ -974,3 +974,17 @@ mtime_ms = 1798389314493
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/9a926934-ec64-479e-a1d1-5a135cfd01ea/50b577c4-7376-43ba-8823-9edb91b741df"
 storage_version_token = "1798389339402224"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "08wvK3AZJBOz-7fZuBg6T"
+uri = "file://generated-artifacts/preview28/Jotrea.mp4"
+type = "video"
+title = "Meet Jotrea — 28-second promo"
+description = "Portrait MP4 with music and captions, edited from Jotrea 1.3 screen captures."
+logical_id = "696a309b-4ffa-44d0-8c53-574d456cf31a"
+content_hash = "sha256:35183c05cec40246c48d47e42f97a11b08c1746fd216805a906988a50f922e9c"
+size = 2607874
+mtime_ms = 1798390937984
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/696a309b-4ffa-44d0-8c53-574d456cf31a/3c8c55ad-5fbe-449e-871a-429b9f25462e"
+storage_version_token = "1798390951846449"
+content_type = "video/mp4"
