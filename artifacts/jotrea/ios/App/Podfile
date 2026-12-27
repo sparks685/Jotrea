@@ -1,6 +1,7 @@
 require_relative '../../../../node_modules/.pnpm/@capacitor+ios@7.6.8_@capacitor+core@7.6.8/node_modules/@capacitor/ios/scripts/pods_helpers'
 
-platform :ios, '15.0'
+ios_minimum = '15.0'
+platform :ios, ios_minimum
 use_frameworks!
 
 # workaround to avoid Xcode caching of Pods that requires
@@ -28,4 +29,16 @@ end
 
 post_install do |installer|
   assertDeploymentTarget(installer)
+
+  # Capacitor 7 only enforces iOS 14. Align older pods with the app on every sync.
+  minimum = Gem::Version.new(ios_minimum)
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      version = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_s
+      next unless version.match?(/\A\d+(?:\.\d+)*\z/)
+      if Gem::Version.new(version) < minimum
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = ios_minimum
+      end
+    end
+  end
 end
