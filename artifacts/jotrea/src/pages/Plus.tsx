@@ -82,7 +82,8 @@ export default function Plus() {
   const monthly = sortedProducts.find(plan => plan.interval === "month");
   const trialDays = selectedPlan?.trialAvailability === "eligible" ? selectedPlan.trialDays : undefined;
   const action = trialDays ? `Start my ${trialDays}-day free trial`
-    : selectedPlan?.trialAvailability === "unavailable" ? "Subscribe to Jotrea Plus" : "Review offer in " + storeName;
+    : selectedPlan?.trialAvailability === "unavailable" ? "Subscribe to Jotrea Plus"
+    : platform === "android" ? "Check offer in Google Play" : "Review offer in " + storeName;
 
   useEffect(() => {
     if (!native || isPlus || loading || !selectedPlan) return;
@@ -242,9 +243,11 @@ export default function Plus() {
                   {native ? action : "Available in the mobile app"}
                 </Button>
                 {native && <p className="px-2 text-center text-xs leading-relaxed text-muted-foreground">
-                  {trialDays ? `${trialDays} days free, then ` : "Regular price: "}{selectedPlan.displayPrice} per {selectedPlan.interval}.
+                  {trialDays ? `${trialDays} ${trialDays === 1 ? "day" : "days"} free, then ` : "Regular price: "}{selectedPlan.displayPrice} per {selectedPlan.interval}.
                   {" "}Your {storeName} subscription renews automatically until canceled.
                   {platform === "ios" ? " Cancel at least 24 hours before renewal in your Apple account." : " Cancel before renewal in Google Play."}
+                  {platform === "android" && trialDays && " Check that Google Play shows the free trial before confirming."}
+                  {platform === "android" && !trialDays && selectedPlan.trialAvailability === "unavailable" && " Billing starts when you confirm in Google Play."}
                   {!trialDays && selectedPlan.trialAvailability !== "unavailable" && " Check the final offer before confirming."}
                 </p>}
               </div>

@@ -365,7 +365,7 @@ function Week({
                 className={`jb-cell${i === day ? " is-selected" : ""}${open ? " is-open" : ""}`}
                 style={tint(i)}
                 aria-pressed={i === day}
-                aria-label={`${d.name}${dates[i] === today ? ", today" : ""}, ${n} of ${week[i].all.length} check-ins, lid ${open ? "open" : "closed"}`}
+                aria-label={`${d.name}${dates[i] === today ? ", today" : ""}, ${n} of ${week[i].all.length} ${week[i].all.length === 1 ? "check-in" : "check-ins"}, lid ${open ? "open" : "closed"}`}
                 onClick={() => selectDay(i)}
               >
                 <span className="jb-well">

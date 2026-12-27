@@ -9,7 +9,7 @@ test("Android release and edge-to-edge configuration", () => {
   const gradle = read("android/app/build.gradle");
   const vars = read("android/variables.gradle");
   const config = read("capacitor.config.ts");
-  assert.match(gradle, /versionCode 11\b/);
+  assert.match(gradle, /versionCode 12\b/);
   assert.match(gradle, /versionName "1\.5"/);
   assert.equal(JSON.parse(read("package.json")).version, "1.5.0");
   assert.match(vars, /minSdkVersion = 24/);
@@ -99,4 +99,17 @@ test("Capacitor insets handler adjusts WebView margins, not icon appearance", ()
   const theme = read("android/app/src/main/res/values/styles.xml");
   assert.match(theme, /name="AppTheme\.NoActionBar"[\s\S]*?android:windowLightStatusBar">true/);
   assert.match(theme, /name="AppTheme\.NoActionBarLaunch"[\s\S]*?android:windowLightStatusBar">true/);
+});
+test('build 12 shrinks release code and resources without dropping runtime lookups', () => {
+  const build = read('android/app/build.gradle');
+  assert.match(build, /release\s*\{\s*minifyEnabled true\s*shrinkResources true\s*proguardFiles getDefaultProguardFile\('proguard-android-optimize.txt'\), 'proguard-rules.pro'/);
+  const rules = read('android/app/proguard-rules.pro');
+  for (const token of ['JavascriptInterface','CapacitorPlugin','PluginMethod','PermissionCallback','ActivityCallback','RuntimeVisibleAnnotations','LineNumberTable']) assert.ok(rules.includes(token));
+  assert.doesNotMatch(rules, /-dont(?:shrink|optimize|obfuscate|warn)/);
+  const keep = read('android/app/src/main/res/raw/com_sparky_jotrea_keep.xml');
+  const icon = read('capacitor.config.ts').match(/smallIcon: "([^"]+)"/)[1];
+  assert.ok(keep.includes('@drawable/' + icon));
+  assert.ok(keep.includes('@drawable/splash'));
+  const bars = read('android/app/src/main/java/com/sparky/jotrea/SystemBarsPlugin.java');
+  assert.match(bars, /SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM\) \{\s*window.setStatusBarColor\(color\);\s*window.setNavigationBarColor\(color\);/);
 });

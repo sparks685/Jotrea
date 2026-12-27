@@ -74,10 +74,16 @@ public class SystemBarsPlugin extends Plugin {
                 bridge.getWebView().setBackgroundColor(color);
             }
         }
-        window.setStatusBarColor(color);
-        window.setNavigationBarColor(color);
+        // Android 15+ owns transparent bar colors. Capacitor applies system
+        // and cutout insets; use the window background and icon controller.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            window.setStatusBarColor(color);
+            window.setNavigationBarColor(color);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.setStatusBarContrastEnforced(false);
+            }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.setStatusBarContrastEnforced(false);
             window.setNavigationBarContrastEnforced(false);
         }
         // On API 30+ the window insets controller owns icon appearance. Writing

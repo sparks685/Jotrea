@@ -285,6 +285,19 @@ describe('Joti Plus collection',()=>{
 });
 
 describe('Joti interaction safety', () => {
+  it('greets in the afternoon and counts zero, one and multiple check-ins', () => {
+    vi.setSystemTime(new Date(2026, 11, 27, 15, 30));
+    localStorage.setItem(key, JSON.stringify(base));
+    const { container } = render(renderHome());
+    expect(screen.getByText("Good afternoon!")).toBeVisible();
+    const count = container.querySelector(".jb-garden-copy p");
+    expect(count).toHaveTextContent("0 check-ins, 0 in bloom");
+    fireEvent.click(screen.getAllByText("Log")[0]);
+    expect(count).toHaveTextContent("1 check-in, 0 in bloom");
+    vi.setSystemTime(Date.now() + 500); // A second tap outside the duplicate-tap guard.
+    fireEvent.click(screen.getAllByText("Log")[0]);
+    expect(count).toHaveTextContent("2 check-ins, 1 in bloom");
+  });
   it('greets and reacts to a garden selection without adding records',()=>{
     localStorage.setItem(key,JSON.stringify(base));
     localStorage.setItem('jotrea_joti_visit','2026-12-21');

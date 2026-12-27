@@ -1,6 +1,6 @@
 # Jotrea Android
 
-Package: `com.sparky.jotrea`. Android release: version name **1.5**, version code **11**
+Package: `com.sparky.jotrea`. Android release: version name **1.5**, version code **12**
 (`@workspace/jotrea` package version **1.5.0**).
 This is the existing Capacitor app, not an Expo or React Native rewrite.
 
@@ -111,3 +111,24 @@ Increment `versionCode` in `android/app/build.gradle` for each subsequent upload
 
 The Replit web build and Capacitor sync do not compile or sign an Android binary.
 An Android Studio/Gradle build and on-device checks are required before release.
+## Optimized release check (1.5, build 12)
+
+Only release builds run R8 and resource shrinking. From `artifacts/jotrea`, after
+preparing Android and generating the signed bundle, run:
+
+```bash
+bash scripts/verify-android-release.sh android/app/release/app-release.aab
+```
+
+Use the actual output path if different. Archive the exact bundle and matching
+`android/app/build/outputs/mapping/release/mapping.txt` privately before cleaning
+or rebuilding. The script checks the embedded mapping, native plugin names and
+synced web assets, not signature validity, billing behavior or Google's DEX score.
+
+On internal testing, check **12 (1.5)** in App Bundle Explorer, not the live 1.3
+bundle. Review all available DEX metrics and edge-to-edge notices. Update over
+the existing test install without clearing data. Check cold launch, records,
+notification icon and delivery, export/share and dark navigation after rotation.
+Test both plans with a trial-eligible and a returning license tester. The trial
+button must match a free phase in the Play sheet (test time is accelerated).
+Stop if a trial CTA opens immediate billing. Also verify restore and cancellation.

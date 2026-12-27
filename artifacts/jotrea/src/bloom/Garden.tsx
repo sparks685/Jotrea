@@ -13,7 +13,7 @@ export function Garden({
   const total = week.reduce((n, d) => n + d.done, 0),
     bloomed = week.filter((d) => d.stage === 4).length;
   return (
-    <section className="jb-garden" aria-labelledby="jb-garden-title">
+    <section data-sky={look.garden === 0 ? "meadow" : "custom"} className="jb-garden" aria-labelledby="jb-garden-title">
       <div
         className="jb-garden-sky"
         style={look.garden ? scenery(look.garden) : undefined}
@@ -21,7 +21,7 @@ export function Garden({
         <div className="jb-garden-copy">
           <h2 id="jb-garden-title">Your week in flower</h2>
           <p>
-            <strong>{total}</strong> check-ins, <strong>{bloomed}</strong> in
+            <strong>{total}</strong> {total === 1 ? "check-in" : "check-ins"}, <strong>{bloomed}</strong> in
             bloom
           </p>
         </div>
@@ -61,7 +61,7 @@ export function Garden({
             <button
               key={d.short}
               type="button"
-              aria-label={`Open ${d.name}, ${n} of ${week[i].all.length} check-ins`}
+              aria-label={`Open ${d.name}, ${n} of ${week[i].all.length} ${week[i].all.length === 1 ? "check-in" : "check-ins"}`}
               onClick={() => onPick(i)}
             >
               <Plant day={i} stage={week[i].stage} />

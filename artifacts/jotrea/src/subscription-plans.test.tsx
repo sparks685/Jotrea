@@ -85,6 +85,31 @@ describe("Plus plan selection", () => {
       delete monthly.trialDays;
     }
   });
+  it("tracks Google Play eligibility for each selected plan and removes stale offers", () => {
+    actions.platform = "android";
+    try {
+      monthly.trialAvailability = "eligible";
+      monthly.trialDays = 14;
+      const view = render(<Plus />);
+      for (const plan of [annual, monthly]) {
+        fireEvent.click(screen.getByTestId(`button-product-${plan.id}`));
+        expect(screen.getByTestId("button-start-plus")).toHaveTextContent("Start my 14-day free trial");
+        expect(screen.getByText(/Check that Google Play shows the free trial/)).toHaveTextContent(`14 days free, then ${plan.displayPrice} per ${plan.interval}`);
+      }
+      monthly.trialAvailability = "unavailable";
+      view.rerender(<Plus />);
+      expect(screen.getByTestId("button-start-plus")).toHaveTextContent("Subscribe to Jotrea Plus");
+      expect(screen.getByText(/Billing starts when you confirm/)).toBeVisible();
+      monthly.trialAvailability = "unknown";
+      view.rerender(<Plus />);
+      expect(screen.getByTestId("button-start-plus")).toHaveTextContent("Check offer in Google Play");
+      expect(screen.queryByText(/Try Jotrea Plus free/)).toBeNull();
+    } finally {
+      actions.platform = "ios";
+      monthly.trialAvailability = "unavailable";
+      delete monthly.trialDays;
+    }
+  });
   it("uses store amounts, only comparing like currencies", () => {
     expect(annualComparison(annual, monthly)).toMatchObject({savings: 33, equivalent: "$3.33"});
     expect(annualComparison({...annual,price: 24,pricePerMonthString: "2,00 $"}, {...monthly,price:4})).toEqual({savings:50,equivalent:"2,00 $"});

@@ -886,3 +886,21 @@
   .jb-bed button:active .jb-plant { rotate:-6deg; transform-origin:bottom; }
 }
 @keyframes jb-unfold {from{opacity:.25;translate:0 -4px}}
+
+/* The standard meadow follows the theme. Keep selected Plus skies intact. */
+.dark .jb-garden[data-sky="meadow"] .jb-garden-sky {
+  background:
+    radial-gradient(ellipse 75% 82px at 14% 100%, #386958 98%, transparent),
+    radial-gradient(ellipse 80% 112px at 92% 100%, #27534f 98%, transparent),
+    radial-gradient(circle at 61% 11%, #fff4ce 13px, #ffedbb38 14px, transparent 42px),
+    radial-gradient(circle at 50% 9%, #fff5d4 1px, transparent 2px),
+    radial-gradient(circle at 90% 13%, #fff5d4 1.5px, transparent 2px),
+    radial-gradient(circle at 54% 31%, #fff5d4 1px, transparent 2px),
+    linear-gradient(#161c47, #555888);
+}
+.dark .jb-garden[data-sky="meadow"] .jb-garden-copy :is(h2,p) {
+  color: #fff9ed;
+}
+.dark .jb-garden[data-sky="meadow"] .jb-bed {
+  background: linear-gradient(#27534f, #386958 66px, #593f3a 67px, #382b33);
+}

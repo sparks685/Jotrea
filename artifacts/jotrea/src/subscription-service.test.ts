@@ -144,7 +144,11 @@ describe("RevenueCat subscription service", () => {
     Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
     vi.mocked(Capacitor.getPlatform).mockReturnValue("android");
     const trial = { isBasePlan: false, freePhase: { price: {amountMicros: 0}, billingCycleCount: 1, billingPeriod: {unit: "DAY", value: 7} } };
-    for (const [option, days] of [[trial, 7], [{isBasePlan: true}, undefined], [null, undefined]] as const) {
+    for (const [option, days] of [[trial, 7],
+      [{...trial, freePhase: {...trial.freePhase, billingPeriod: {unit: "WEEK", value: 2}}}, 14],
+      [{...trial, freePhase: {...trial.freePhase, billingPeriod: {unit: "DAY", value: 14}}}, 14],
+      [{...trial, freePhase: {...trial.freePhase, price: {amountMicros: 4990000}}}, undefined],
+      [{isBasePlan: true}, undefined], [null, undefined]] as const) {
       const product = {...monthlyPackage.product, defaultOption: option, subscriptionOptions: [trial]};
       purchases.getOfferings.mockResolvedValue({ current: { availablePackages: [{...monthlyPackage, product}] } });
       expect((await subscriptionService.getProducts())[0].trialDays).toBe(days);

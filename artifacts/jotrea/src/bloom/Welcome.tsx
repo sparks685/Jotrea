@@ -117,7 +117,7 @@ export function useGreeting(today: string) {
       hour < 12
         ? "Morning sunshine!"
         : hour < 18
-          ? "Hello, afternoon!"
+          ? "Good afternoon!"
           : "Evening, friend!",
     returning,
   };
