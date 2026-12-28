@@ -32,4 +32,4 @@ For TestFlight trial testing, install first, sign out of Media & Purchases (not 
 
 The December 28, 2026 annual Apple sandbox purchase did not start a trial despite the 14-day badge.
 **Why:** Apple's sheet showed only regular pricing and RevenueCat recorded INITIAL_PURCHASE with NORMAL at $39.99. The tester had prior history; the cause was not established.
-**How to apply:** Verify the initial period on a never-used sandbox account. Do not infer a trial from the badge, or generalize this result to monthly or production.
+**How to apply:** Check the account on Apple's actual confirmation sheet, not just Developer settings. On December 28, 2026 the owner confirmed the regular account was still being used. Switching to a fresh sandbox tester brought back both badges and Apple's annual checkout explicitly showed “2-week free trial” with deferred billing. This confirms the offer, not activation; do not infer a trial from a badge alone.
