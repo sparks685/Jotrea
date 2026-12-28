@@ -25,3 +25,7 @@ Google Play Console showed both annual and monthly offers active on 2026-12-27, 
 On 2026-12-27, after the Play Billing Lab trial test, the same Odin showed both 14-day badges without a rebuild. Google Play checkout then showed a 3-minute test trial before billing for both annual and monthly plans.
 **Why:** This supports eligibility-dependent display, not a finding that a prior trial was used.
 **How to apply:** Both rows can say “Starting today” because test periods are accelerated. Check the free phase and cancellation cutoff. Checkout display alone does not verify entitlement activation or production eligibility.
+
+For TestFlight trial testing, install first, sign out of Media & Purchases (not iCloud), sign in to the Sandbox Apple Account under Developer settings, and open Jotrea directly from the Home Screen.
+**Why:** The owner confirmed this worked on December 28, 2026. Both 14-day badges and the annual trial banner appeared without a rebuild after regular pricing had appeared.
+**How to apply:** Do not sign back into Media & Purchases to reopen TestFlight mid-test. Distinguish app offer display from Apple checkout terms and entitlement activation.
