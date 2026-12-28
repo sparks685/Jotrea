@@ -16,6 +16,10 @@ Jotrea was released on Apple's App Store before Google Play testing, as stated b
 **How to apply:** Do not describe Jotrea as entirely unpublished when discussing the Android launch, or treat its Apple listing as an off-Play Android distribution.
 Google Play production release was confirmed on 2026-12-27. **Why:** The owner's Play Console screenshot showed a full rollout in 178 of 178 countries and regions, last updated 2026-10-07. **How to apply:** Treat Android releases as updates to an existing production app, not a first launch. Check the latest bundle before choosing a new code.
 
+The December 27, 2026 Jotrea Android 1.5 (13) production submission was published. Apple showed iOS 1.3 Ready for Distribution on December 28.
+**Why:** The owner shared Play submission activity confirming publication of Production, Store Listing and App Content, and the separate App Store Connect status.
+**How to apply:** Distinguish these updates from the earlier Android 1.3 rollout, and check current store status for future releases.
+
 Keep Google Play managed publishing off unless the owner requests a change.
 **Why:** The owner said, “im ok with managed off. i like the automatic after approval.”
 **How to apply:** Coordinate app and listing readiness before submitting; automatic publishing after approval is not authorization to upload or submit changes.
