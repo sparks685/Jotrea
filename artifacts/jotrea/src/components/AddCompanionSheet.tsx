@@ -167,7 +167,7 @@ export function AddCompanionSheet({ open, onOpenChange, onConfirm }: AddCompanio
           </div>
 
           <Button
-            className="w-full h-12 rounded-2xl text-sm font-bold text-white mt-4"
+            className="w-full h-12 rounded-2xl text-sm font-bold text-primary-foreground mt-4"
             style={{ backgroundColor: BRAND }}
             disabled={!isValid}
             onClick={handleSubmit}

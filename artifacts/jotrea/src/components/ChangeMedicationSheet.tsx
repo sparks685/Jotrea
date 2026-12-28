@@ -484,7 +484,7 @@ export function ChangeMedicationSheet({
                       </div>
 
                       <Button
-                        className="w-full h-12 rounded-2xl text-sm font-bold text-white disabled:opacity-40"
+                        className="w-full h-12 rounded-2xl text-sm font-bold text-primary-foreground disabled:opacity-40"
                         style={{ backgroundColor: BRAND }}
                         disabled={!customBrand.trim()}
                         onClick={() => setView("dose")}
@@ -529,7 +529,7 @@ export function ChangeMedicationSheet({
                               selectedDose === d ? BRAND : "hsl(var(--border))",
                             color:
                               selectedDose === d
-                                ? "white"
+                                ? "hsl(var(--primary-foreground))"
                                 : "hsl(var(--foreground))",
                             boxShadow:
                               selectedDose === d
@@ -668,7 +668,7 @@ export function ChangeMedicationSheet({
                                 className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0"
                                 style={{ backgroundColor: BRAND }}
                               >
-                                <Check size={9} className="text-white" strokeWidth={3} />
+                                <Check size={9} className="text-primary-foreground" strokeWidth={3} />
                               </div>
                             )}
                             {site}
@@ -735,7 +735,7 @@ export function ChangeMedicationSheet({
                   )}
                 </AnimatePresence>
                 <Button
-                  className="w-full h-14 rounded-2xl text-base font-bold text-white shadow-lg disabled:opacity-40"
+                  className="w-full h-14 rounded-2xl text-base font-bold text-primary-foreground shadow-lg disabled:opacity-40"
                   style={{ backgroundColor: BRAND }}
                   disabled={!canConfirmDose}
                   onClick={handleConfirm}

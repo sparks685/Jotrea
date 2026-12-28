@@ -179,11 +179,11 @@ export function Setup({
               </>
             ) : (
               <>
-                <h3>Count-only check-ins</h3>
+                <h3>Unnamed check-ins</h3>
                 <p>
-                  Count entries, not pills or doses. Leave out items you track
-                  by name or in your dose log. Only include regular routines,
-                  not as-needed items.
+                  Track check-ins without entering medication names. Count check-ins,
+                  not pills or doses. Leave out as-needed items and anything you
+                  already track by name or in your dose log.
                 </p>
                 {groups.map((g, i) => {
                   const { name, icon: Icon } = SLOTS[i];

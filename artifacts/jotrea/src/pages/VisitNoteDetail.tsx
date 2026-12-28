@@ -396,9 +396,9 @@ export default function VisitNoteDetail() {
               value={note.duringVisit || ""}
               onChange={(e) => updateField("duringVisit", e.target.value)}
             />
-            <div className="mt-3 flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3">
-              <Info size={16} className="text-amber-600 shrink-0 mt-0.5" />
-              <p className="text-[11px] leading-relaxed text-amber-800 font-medium">
+            <div className="mt-3 flex items-start gap-2 bg-amber-50 border border-amber-200 dark:bg-[#382b22] dark:border-[#84613b] rounded-xl p-3">
+              <Info size={16} className="text-amber-600 dark:text-[#ffda92] shrink-0 mt-0.5" />
+              <p className="text-[11px] leading-relaxed text-amber-800 dark:text-[#ffe3ae] font-medium">
                 Entered by you. Jotrea does not verify, interpret, or replace healthcare-professional instructions.
               </p>
             </div>

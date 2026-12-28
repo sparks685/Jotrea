@@ -13,3 +13,7 @@ The owner meant Monday through Sunday and favors a premium-looking, playful pill
 Preserve Joti’s animated reactions in the optional Bloom experience.
 **Why:** After testing on the Odin 2, the owner called the animations “a fantastic touch” and described Jotrea as a “hero app that users can use daily and weekly.”
 **How to apply:** Keep feedback reversible when a check-in is undone. The owner confirmed the corrected state persisted on reopening the Odin app without adding a dose record.
+
+Check the contrast of both first-run and returning Bloom setup prompts on iOS and Android, separately from the configured pillbox.
+**Why:** The owner saw an invisible setup label on both iPhone and AYN Odin even though the control remained clickable. Text-presence tests alone miss this. In this workspace Vitest's CSS raw import did not apply the styles to jsdom; reading the stylesheet directly enabled computed contrast checks.
+**How to apply:** Keep foreground/background pairs together and verify contrast on the rendered controls. Use a clean test profile rather than erasing an existing user's saved routine.

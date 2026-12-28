@@ -9,7 +9,7 @@ test("Android release and edge-to-edge configuration", () => {
   const gradle = read("android/app/build.gradle");
   const vars = read("android/variables.gradle");
   const config = read("capacitor.config.ts");
-  assert.match(gradle, /versionCode 13\b/);
+  assert.match(gradle, /versionCode 14\b/);
   assert.match(gradle, /versionName "1\.5"/);
   assert.equal(JSON.parse(read("package.json")).version, "1.5.0");
   assert.match(vars, /minSdkVersion = 24/);
@@ -100,7 +100,7 @@ test("Capacitor insets handler adjusts WebView margins, not icon appearance", ()
   assert.match(theme, /name="AppTheme\.NoActionBar"[\s\S]*?android:windowLightStatusBar">true/);
   assert.match(theme, /name="AppTheme\.NoActionBarLaunch"[\s\S]*?android:windowLightStatusBar">true/);
 });
-test('build 13 shrinks release code and resources without dropping runtime lookups', () => {
+test('build 14 shrinks release code and resources without dropping runtime lookups', () => {
   const build = read('android/app/build.gradle');
   assert.match(build, /release\s*\{\s*minifyEnabled true\s*shrinkResources true\s*proguardFiles getDefaultProguardFile\('proguard-android-optimize.txt'\), 'proguard-rules.pro'/);
   const rules = read('android/app/proguard-rules.pro');

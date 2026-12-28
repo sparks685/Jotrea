@@ -250,7 +250,7 @@
   font-weight: 700;
 }
 .jb-cell.is-selected .jb-lip {
-  background: var(--ink);
+  background: #202042;
   color: #fffaf0;
   box-shadow: inset 0 -3px 0 var(--day);
 }
@@ -399,7 +399,7 @@
   flex: 1;
   border: 0;
   background: var(--ink);
-  color: #fffaf0;
+  color: var(--cream);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
     0 5px 0 #0f1029;
@@ -733,7 +733,7 @@
   font-weight: bold;
   color: hsl(var(--foreground));
 }
-.dark .jb:not(.jb-intro) {
+.dark .jb {
   --ink: #fffaf0;
   --soft: #dedbec;
   --cream: #171727;
@@ -747,19 +747,58 @@
 .dark .jb-words p {
   color: #e8eee9;
 }
-.dark .jb .jb-slot,
+/* Keep the action's foreground and background paired, including first use. */
+.dark .jb.jb-intro {
+  background: linear-gradient(125deg, #214840, #20353d 58%, #272443);
+  color: var(--ink);
+  border: 1px solid #42605f;
+}
+.dark .jb.jb-intro .jb-primary {
+  background: #a4e1cd;
+  color: #102b2a;
+  box-shadow: 0 4px 0 #112b30;
+}
+.dark .jb .jb-recap {
+  background: #1b3936;
+  color: #ddf8ec;
+  border: 1px solid #47736b;
+}
+.dark .jb-season { color: #a4e1cd; }
 .dark .jb-box,
-.dark .jb-secondary,
-.dark .jb-garden,
-.dark .jb .jb-primary {
+.dark .jb-garden {
   color: #202042;
+}
+.dark .jb .jb-secondary,
+.dark .jb .jb-slot {
+  background: #25253d;
+  color: #fffaf0;
+  border-color: #676783;
+  box-shadow: none;
+}
+.dark .jb-slot-icon {
+  background: #40405b;
+  color: #ffdfae;
+}
+.dark .jb-setup .jb-save {
+  background: #cfc6ff;
+  color: #24213f;
+}
+.dark .jb-days button[aria-pressed="true"] {
+  background: #a4e1cd;
+  color: #102b2a;
+}
+.dark .jb-setup input, .dark .jb-setup select, .dark .jb input {
+  border-color: #737390;
+  color-scheme: dark;
+}
+.dark .jb-setup :is(input, select, button):focus-visible {
+  outline: 2px solid #ffda92;
+  outline-offset: 2px;
 }
 .dark .jb .jb-slot.is-in {
   background: #302e52;
   color: #fffaf0;
-}
-.dark .jb .jb-slot.is-in .jb-slot-icon {
-  color: #14182e;
+  border-color: var(--day);
 }
 .dark .jb .jb-slot[aria-pressed="true"] {
   outline-color: #ffda92;
@@ -768,9 +807,9 @@
 .dark .jb .jb-cell.is-selected .jb-lip {
   background: #202042;
 }
-.dark .jb .jb-slot,
-.dark .jb-secondary {
-  box-shadow: none;
+.dark .jb .jb-slot.is-in .jb-slot-icon {
+  background: var(--day);
+  color: #14182e;
 }
 @media (max-width: 360px) {
   .jb-words h2 {
@@ -886,7 +925,6 @@
   z-index: 1;
   color: #396e56;
 }
-.jb .jb-intro,
 .jb.jb-intro .jb-primary {
   min-height: 44px;
 }

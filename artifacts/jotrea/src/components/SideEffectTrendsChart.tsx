@@ -214,15 +214,16 @@ export function SideEffectTrendsChart({ doses }: Props) {
               {totalsData.map((d) => (
                 <button
                   key={d.id}
+                  aria-pressed={focusedEffect === d.id}
                   onClick={() => setFocusedEffect(focusedEffect === d.id ? null : d.id)}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold border transition-all ${
                     focusedEffect === null || focusedEffect === d.id
-                      ? "border-transparent text-white"
-                      : "border-border bg-card text-muted-foreground opacity-50"
+                      ? "bg-muted text-foreground"
+                      : "border-border bg-card text-muted-foreground"
                   }`}
                   style={
                     focusedEffect === null || focusedEffect === d.id
-                      ? { backgroundColor: effectColors[d.id] ?? "hsl(var(--primary))" }
+                      ? { borderColor: effectColors[d.id] ?? "hsl(var(--primary))" }
                       : {}
                   }
                 >

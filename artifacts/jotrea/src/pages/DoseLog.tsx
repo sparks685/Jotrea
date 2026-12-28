@@ -564,11 +564,11 @@ export default function DoseLog() {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -4 }}
                                 transition={{ duration: 0.2 }}
-                                className="flex items-start gap-2 rounded-2xl p-3 bg-amber-50 border border-amber-200"
+                                className="flex items-start gap-2 rounded-2xl p-3 bg-amber-50 border border-amber-200 dark:bg-[#382b22] dark:border-[#84613b]"
                                 data-testid="escalation-skip-warning"
                               >
-                                <AlertCircle size={14} className="text-amber-600 flex-shrink-0 mt-0.5" />
-                                <p className="text-xs text-amber-800 leading-relaxed">
+                                <AlertCircle size={14} className="text-amber-600 dark:text-[#ffda92] flex-shrink-0 mt-0.5" />
+                                <p className="text-xs text-amber-800 dark:text-[#ffe3ae] leading-relaxed">
                                   This differs from the {medication.dose} {medInfo.unit} dose you currently track.
                                   Jotrea cannot recommend a dosage change. Only log a different dose if your
                                   healthcare provider prescribed it.

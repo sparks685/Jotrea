@@ -25,3 +25,14 @@
 .plus-guide-body { display: grid; gap: 18px; padding: 18px 22px 6px; }
 .plus-plans { display: flex; align-items: center; justify-content: center; gap: 10px; background: #353070; color: white; width: 100%; min-height: 52px; border-radius: 17px; font-weight: 700; }
 @media (max-width: 360px) { .plus-stars { display: none; } .plus-guide-body { padding-inline: 16px; } }
+
+.dark .plus-discover,
+.dark .plus-guide header {
+  background: linear-gradient(115deg, #563749, #44375f 55%, #254351);
+  color: #fffaf0;
+  border: 1px solid #695880;
+}
+.dark .plus-plans {
+  background: #cfc6ff;
+  color: #24213f;
+}

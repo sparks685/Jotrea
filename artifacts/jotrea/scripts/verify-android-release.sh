@@ -22,7 +22,9 @@ for file in index.html assets/index-*.js assets/index-*.css; do
   done
 done
 unzip -p "$bundle" 'base/assets/public/assets/index-*.js' > "$work/js"
-for text in 'unnamed check-in' 'Your medication history, trackers and reminders in one place.' 'Good afternoon!' 'Start my ' 'day free trial' 'Check offer in Google Play'; do
+unzip -p "$bundle" 'base/assets/public/assets/index-*.css' > "$work/css"
+grep -Fq '.dark .jb.jb-intro .jb-primary' "$work/css" || fail 'missing dark Bloom setup fix'
+for text in 'Unnamed check-ins' 'unnamed check-in' 'Your medication history, trackers and reminders in one place.' 'Good afternoon!' 'Start my ' 'day free trial' 'Check offer in Google Play'; do
   grep -Fq "$text" "$work/js" || fail "missing wording: $text"
 done
-echo 'R8 mapping, plugin names and synced web assets verified. Confirm version 1.5 (13) and DEX scores separately in Play Console.'
+echo 'R8 mapping, plugin names and synced web assets verified. Confirm version 1.5 (14) and DEX scores separately in Play Console.'

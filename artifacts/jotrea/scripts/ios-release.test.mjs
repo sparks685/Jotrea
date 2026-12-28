@@ -19,3 +19,11 @@ test('advances a higher local build and refuses to downgrade a newer release', (
   assert.equal(versionForRelease(local).match(/CURRENT_PROJECT_VERSION = 22;/g)?.length, 2);
   assert.throws(() => versionForRelease(local.replaceAll('MARKETING_VERSION = 1.3;', 'MARKETING_VERSION = 1.5;')));
 });
+
+test('prepares build 15 over the previous TestFlight build 14', () => {
+  const prior = project.replaceAll(/MARKETING_VERSION = [\d.]+;/g, 'MARKETING_VERSION = 1.4;')
+    .replaceAll(/CURRENT_PROJECT_VERSION = \d+;/g, 'CURRENT_PROJECT_VERSION = 14;');
+  const next = versionForRelease(prior);
+  assert.equal(next.match(/CURRENT_PROJECT_VERSION = 15;/g)?.length, 2);
+  assert.equal(versionForRelease(next), next);
+});

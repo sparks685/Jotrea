@@ -96,6 +96,7 @@ describe("Bloom Home", () => {
       </>,
     );
     click("Set up Bloom");
+    expect(screen.getByText("Unnamed check-ins")).toBeVisible();
     expect(screen.queryByText("+ Add manually")).toBeNull();
     for (let i = 0; i < 2; i++)
       fireEvent.click(screen.getByLabelText("Increase Morning"));

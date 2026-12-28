@@ -1072,3 +1072,17 @@ mtime_ms = 1798420592313
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/99cf999e-ea1f-4bf8-965e-9c29ecca67cd/1d566f1a-4752-4e45-b864-d5e004b38996"
 storage_version_token = "1798420597221750"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "mDujNdJytfN4zY9yBeihW"
+uri = "file://generated-artifacts/Jotrea-bloom-15.jpg"
+type = "image"
+title = "Jotrea — updated Bloom buttons and pillbox"
+description = "Browser previews of the rebuilt assets with fictional data: both dark setup states, the light theme and a partially logged day."
+logical_id = "738e2572-6719-4a18-955a-a9e0e7f9addc"
+content_hash = "sha256:fb5a20155edf90aa82417800b695026772080bc9f9b7d87dd6d1bd494633aab9"
+size = 181330
+mtime_ms = 1798481271828
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/738e2572-6719-4a18-955a-a9e0e7f9addc/8aa7131a-f16e-4584-b6a4-235234400656"
+storage_version_token = "1798481334392787"
+content_type = "image/jpeg"
