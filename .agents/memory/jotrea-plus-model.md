@@ -33,3 +33,7 @@ For TestFlight trial testing, install first, sign out of Media & Purchases (not 
 The December 28, 2026 annual Apple sandbox purchase did not start a trial despite the 14-day badge.
 **Why:** Apple's sheet showed only regular pricing and RevenueCat recorded INITIAL_PURCHASE with NORMAL at $39.99. The tester had prior history; the cause was not established.
 **How to apply:** Check the account on Apple's actual confirmation sheet, not just Developer settings. On December 28, 2026 the owner confirmed the regular account was still being used. Switching to a fresh sandbox tester brought back both badges and Apple's annual checkout explicitly showed “2-week free trial” with deferred billing. This confirms the offer, not activation; do not infer a trial from a badge alone.
+
+RevenueCat can show multiple Apple sandbox testers’ transactions on the same anonymous Jotrea customer profile.
+**Why:** On December 28, 2026, after the tester switch, the profile with the expired annual subscription recorded “Converted from a trial” for Monthly at $4.99.
+**How to apply:** Use the product-specific transaction history to confirm an accelerated trial even if Plus already shows regular access. A shared profile alone does not establish the Apple account or a plan switch.
