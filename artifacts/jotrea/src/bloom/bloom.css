@@ -313,7 +313,15 @@
   transform: translateY(3px);
 }
 .jb-slot.is-in {
-  background: color-mix(in srgb, var(--day) 32%, #fffaf0);
+  background: #f4ecdb;
+}
+/* Older WebViews discard unsupported color-mix() at computed-value time. */
+@supports (background: color-mix(in srgb, red, white)) {
+  .jb-slot.is-in {
+    background: color-mix(in srgb, var(--day) 32%, #fffaf0);
+  }
+}
+.jb-slot.is-in {
   border-color: var(--day);
   box-shadow: 0 4px 0 var(--day);
 }
@@ -745,6 +753,13 @@
 .dark .jb-garden,
 .dark .jb .jb-primary {
   color: #202042;
+}
+.dark .jb .jb-slot.is-in {
+  background: #302e52;
+  color: #fffaf0;
+}
+.dark .jb .jb-slot.is-in .jb-slot-icon {
+  color: #14182e;
 }
 .dark .jb .jb-slot[aria-pressed="true"] {
   outline-color: #ffda92;

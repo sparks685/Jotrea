@@ -24,3 +24,6 @@ Opacity compatibility does not cover Tailwind's OKLCH palette tokens. Essential 
 **How to apply:** Avoid unsupported color tokens for critical native indicators, and check shipped values as well as modern-browser appearance.
 
 Physical-device confirmation on 2026-09-26: subsequent Odin photos showed blue Water, coral-red Protein, and green Steps icons in both light and dark modes after the sRGB correction. This validates that compatibility approach on the device, not exact photographic color accuracy. Bright side strips remain visible in dark mode; the separate emulator painting issue is not established as resolved.
+Use an explicit solid background and matching text for completed pillbox tiles; guard dynamic color-mix backgrounds with @supports.
+**Why:** Odin photos showed unreadable text on both selected and unselected completed periods. A color-mix involving var() can become invalid at computed-value time rather than reverting to a preceding declaration.
+**How to apply:** Verify both the label and fraction in each theme on the older WebView, not only the checkmark.

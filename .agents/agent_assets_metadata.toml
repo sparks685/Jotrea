@@ -1058,3 +1058,17 @@ mtime_ms = 1798409900975
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/bb001dcd-0973-4606-a9a0-705e1e9a736f/9d2b84d1-ef75-4d05-a898-8a822fedccc6"
 storage_version_token = "1798409909660851"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "AhWHyt7nlR2Evka8jecj4"
+uri = "file://generated-artifacts/Jotrea-Android-13-preview.jpg"
+type = "image"
+title = "Build 13 — Dark mode preview"
+description = "Completed pillbox tiles, monthly recap and Medication Cabinet. Browser preview with sample data, not a native Android capture."
+logical_id = "99cf999e-ea1f-4bf8-965e-9c29ecca67cd"
+content_hash = "sha256:0e09876edaaa86a5b16d92e5e0c3bc6e7d9d1adc8c393ff09edeebd19ba3cee5"
+size = 95034
+mtime_ms = 1798420592313
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:57b63e9c-8db2-40fa-8bd6-e88bcdaa1487/99cf999e-ea1f-4bf8-965e-9c29ecca67cd/1d566f1a-4752-4e45-b864-d5e004b38996"
+storage_version_token = "1798420597221750"
+content_type = "image/jpeg"

@@ -285,6 +285,16 @@ describe('Joti Plus collection',()=>{
 });
 
 describe('Joti interaction safety', () => {
+  it('clearly distinguishes one and multiple unnamed check-ins in review', () => {
+    localStorage.setItem(key, JSON.stringify(base));
+    render(renderHome());
+    click('Edit routine');
+    fireEvent.click(screen.getByLabelText('Increase Bedtime'));
+    click('Every day');
+    click('Review routine');
+    expect(screen.getByText('Morning · 2 unnamed check-ins')).toBeVisible();
+    expect(screen.getByText('Bedtime · 1 unnamed check-in')).toBeVisible();
+  });
   it('greets in the afternoon and counts zero, one and multiple check-ins', () => {
     vi.setSystemTime(new Date(2026, 11, 27, 15, 30));
     localStorage.setItem(key, JSON.stringify(base));

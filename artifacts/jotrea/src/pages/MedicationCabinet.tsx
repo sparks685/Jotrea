@@ -245,9 +245,9 @@ export default function MedicationCabinet() {
       <PageContainer className="space-y-8 pb-20">
         <BackToSettingsButton />
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Medication History & Context</h1>
+          <h1 className="text-2xl font-bold text-foreground">Medication Cabinet</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            A safe, private record of your trackers and companion medications for your reference.
+            Your medication history, trackers and reminders in one place.
           </p>
         </div>
 
@@ -366,7 +366,7 @@ export default function MedicationCabinet() {
           </section>
         </div>
 
-        <Button className="w-full rounded-2xl h-14 gap-2 text-sm font-bold mt-4" style={{ backgroundColor: "#D4A574", color: "white" }} onClick={() => setChoiceSheetOpen(true)} data-testid="button-add-medication-choice">
+        <Button className="w-full rounded-2xl h-14 gap-2 text-sm font-bold mt-4" style={{ backgroundColor: "#D4A574", color: "#14182e" }} onClick={() => setChoiceSheetOpen(true)} data-testid="button-add-medication-choice">
           <Plus size={18} /> Add to Cabinet
         </Button>
       </PageContainer>

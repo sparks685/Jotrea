@@ -97,7 +97,7 @@ export function Setup({
   const rows = [
     ...groups.flatMap((g, i) =>
       g.count
-        ? [{ label: `${g.count} count only`, days: g.days, slot: i }]
+        ? [{ label: `${g.count} unnamed check-in${g.count === 1 ? "" : "s"}`, days: g.days, slot: i }]
         : [],
     ),
     ...names.map((n) => ({ ...n, label: n.name })),

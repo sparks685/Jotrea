@@ -167,7 +167,7 @@ export function Monthly() {
       ).length
     : null;
   return (
-    <details className="my-3 p-4 rounded-2xl bg-[#e4f2ed] text-[#153f37] text-sm">
+    <details className="my-3 p-4 rounded-2xl bg-[#e4f2ed] text-[#153f37] dark:bg-[#24243e] dark:text-[#f4f4ff] dark:border dark:border-[#484867] text-sm">
       <summary className="font-bold cursor-pointer py-3">Monthly recap</summary>
       <div className="flex items-center justify-between">
         <button
