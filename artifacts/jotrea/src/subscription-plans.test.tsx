@@ -85,8 +85,9 @@ describe("Plus plan selection", () => {
       delete monthly.trialDays;
     }
   });
-  it("tracks Google Play eligibility for each selected plan and removes stale offers", () => {
-    actions.platform = "android";
+  it.each(["ios", "android"])("tracks eligibility for each selected plan and removes stale offers on %s", platform => {
+    actions.platform = platform;
+    const store = platform === "ios" ? "the App Store" : "Google Play";
     try {
       monthly.trialAvailability = "eligible";
       monthly.trialDays = 14;
@@ -94,16 +95,19 @@ describe("Plus plan selection", () => {
       for (const plan of [annual, monthly]) {
         fireEvent.click(screen.getByTestId(`button-product-${plan.id}`));
         expect(screen.getByTestId("button-start-plus")).toHaveTextContent("Start my 14-day free trial");
-        expect(screen.getByText(/Check that Google Play shows the free trial/)).toHaveTextContent(`14 days free, then ${plan.displayPrice} per ${plan.interval}`);
+        expect(screen.getByText(`Check that ${store} shows the free trial`, { exact: false })).toHaveTextContent(`14 days free, then ${plan.displayPrice} per ${plan.interval}`);
       }
       monthly.trialAvailability = "unavailable";
       view.rerender(<Plus />);
       expect(screen.getByTestId("button-start-plus")).toHaveTextContent("Subscribe to Jotrea Plus");
-      expect(screen.getByText(/Billing starts when you confirm/)).toBeVisible();
+      expect(screen.getByText(`Billing starts when you confirm in ${store}`, { exact: false })).toBeVisible();
       monthly.trialAvailability = "unknown";
       view.rerender(<Plus />);
-      expect(screen.getByTestId("button-start-plus")).toHaveTextContent("Check offer in Google Play");
+      expect(screen.getByTestId("button-start-plus")).toHaveTextContent(`Check offer in ${store}`);
       expect(screen.queryByText(/Try Jotrea Plus free/)).toBeNull();
+      expect(screen.queryByText(/Billing starts when you confirm/)).toBeNull();
+      expect(screen.getByText(/Check the final offer before confirming/)).toBeVisible();
+      if (platform === "ios") expect(screen.queryByText(/Google Play/)).toBeNull();
     } finally {
       actions.platform = "ios";
       monthly.trialAvailability = "unavailable";
@@ -135,7 +139,7 @@ describe("Plus plan selection", () => {
     const view = render(<Plus />);
     monthly.trialAvailability = "unknown";
     fireEvent.click(screen.getByTestId("button-product-month"));
-    expect(screen.getByText("Review offer in App Store")).toBeTruthy();
+    expect(screen.getByText("Check offer in the App Store")).toBeTruthy();
     expect(screen.getByTestId("button-start-plus")).not.toHaveTextContent(/free trial/i);
     expect(screen.getByTestId("button-product-month")).not.toHaveTextContent(/free trial/i);
     expect(screen.queryByText(/Try Jotrea Plus free/)).toBeNull();

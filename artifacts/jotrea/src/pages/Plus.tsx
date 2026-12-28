@@ -70,7 +70,7 @@ export default function Plus() {
         ...BENEFITS.slice(2),
       ]
     : BENEFITS;
-  const storeName = getCapacitorPlatform() === "android" ? "Google Play" : "App Store";
+  const storeName = platform === "android" ? "Google Play" : "App Store";
 
   const sortedProducts = useMemo(
     () => [...products].sort((a, b) => (a.interval === "year" ? -1 : b.interval === "year" ? 1 : 0)),
@@ -83,7 +83,7 @@ export default function Plus() {
   const trialDays = selectedPlan?.trialAvailability === "eligible" ? selectedPlan.trialDays : undefined;
   const action = trialDays ? `Start my ${trialDays}-day free trial`
     : selectedPlan?.trialAvailability === "unavailable" ? "Subscribe to Jotrea Plus"
-    : platform === "android" ? "Check offer in Google Play" : "Review offer in " + storeName;
+    : platform === "android" ? "Check offer in Google Play" : "Check offer in the App Store";
 
   useEffect(() => {
     if (!native || isPlus || loading || !selectedPlan) return;
@@ -246,6 +246,8 @@ export default function Plus() {
                   {trialDays ? `${trialDays} ${trialDays === 1 ? "day" : "days"} free, then ` : "Regular price: "}{selectedPlan.displayPrice} per {selectedPlan.interval}.
                   {" "}Your {storeName} subscription renews automatically until canceled.
                   {platform === "ios" ? " Cancel at least 24 hours before renewal in your Apple account." : " Cancel before renewal in Google Play."}
+                  {platform === "ios" && trialDays && " Check that the App Store shows the free trial before confirming."}
+                  {platform === "ios" && !trialDays && selectedPlan.trialAvailability === "unavailable" && " Billing starts when you confirm in the App Store."}
                   {platform === "android" && trialDays && " Check that Google Play shows the free trial before confirming."}
                   {platform === "android" && !trialDays && selectedPlan.trialAvailability === "unavailable" && " Billing starts when you confirm in Google Play."}
                   {!trialDays && selectedPlan.trialAvailability !== "unavailable" && " Check the final offer before confirming."}
