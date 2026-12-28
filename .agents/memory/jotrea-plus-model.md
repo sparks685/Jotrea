@@ -29,3 +29,7 @@ On 2026-12-27, after the Play Billing Lab trial test, the same Odin showed both 
 For TestFlight trial testing, install first, sign out of Media & Purchases (not iCloud), sign in to the Sandbox Apple Account under Developer settings, and open Jotrea directly from the Home Screen.
 **Why:** The owner confirmed this worked on December 28, 2026. Both 14-day badges and the annual trial banner appeared without a rebuild after regular pricing had appeared.
 **How to apply:** Do not sign back into Media & Purchases to reopen TestFlight mid-test. Distinguish app offer display from Apple checkout terms and entitlement activation.
+
+The December 28, 2026 annual Apple sandbox purchase did not start a trial despite the 14-day badge.
+**Why:** Apple's sheet showed only regular pricing and RevenueCat recorded INITIAL_PURCHASE with NORMAL at $39.99. The tester had prior history; the cause was not established.
+**How to apply:** Verify the initial period on a never-used sandbox account. Do not infer a trial from the badge, or generalize this result to monthly or production.
