@@ -22,6 +22,6 @@ Google Play Console showed both annual and monthly offers active on 2026-12-27, 
 **Why:** Both Google test checkouts showed regular pricing starting immediately despite that configuration. Prior subscription history was not established.
 **How to apply:** Check the account’s actual checkout offer separately from the configured trial. Do not assume that installing the app or using reviewer access consumed a trial.
 
-On 2026-12-27, after the Play Billing Lab trial test, the same Odin showed both 14-day badges and the annual trial button without a rebuild.
+On 2026-12-27, after the Play Billing Lab trial test, the same Odin showed both 14-day badges without a rebuild. Google Play checkout then showed a 3-minute test trial before billing for both annual and monthly plans.
 **Why:** This supports eligibility-dependent display, not a finding that a prior trial was used.
-**How to apply:** Distinguish the in-app offer from Google Play’s own confirmation sheet when assessing trial availability.
+**How to apply:** Both rows can say “Starting today” because test periods are accelerated. Check the free phase and cancellation cutoff. Checkout display alone does not verify entitlement activation or production eligibility.
